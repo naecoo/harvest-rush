@@ -81,6 +81,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
   beehive: { id: 'beehive', name: '蜂巢', desc: '召唤蜜蜂', price: 28 },
   frisbee: { id: 'frisbee', name: '回旋飞盘', desc: '回旋穿透', price: 26 },
   chili: { id: 'chili', name: '辣椒炸弹', desc: '范围爆炸灼烧', price: 28 },
+  watering: { id: 'watering', name: '水壶', desc: '扇形湿润减速', price: 20 },
 };
 
 export const WEAPON_IDS = Object.keys(WEAPONS);
@@ -123,25 +124,25 @@ export interface WaveDef {
 const mix = (...types: [string, number][]) => types.map(([type, w]) => ({ type, w }));
 
 export const WAVES: WaveDef[] = [
-  { duration: 15, interval: 0.95, count: 1, types: mix(['aphid', 7], ['snail', 3]) },
-  { duration: 15, interval: 0.9, count: 1, types: mix(['aphid', 6], ['snail', 3], ['ladybug', 1]) },
-  { duration: 18, interval: 0.85, count: 1, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2]) },
-  { duration: 18, interval: 0.82, count: 2, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2]) },
-  { duration: 18, interval: 0.8, count: 2, types: mix(['aphid', 4], ['snail', 3], ['ladybug', 3]), elite: 1 },
-  { duration: 20, interval: 0.8, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
-  { duration: 20, interval: 0.78, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
-  { duration: 22, interval: 0.76, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 3]) },
-  { duration: 22, interval: 0.74, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
+  { duration: 22, interval: 0.95, count: 1, types: mix(['aphid', 7], ['snail', 3]) },
+  { duration: 22, interval: 0.9, count: 1, types: mix(['aphid', 6], ['snail', 3], ['ladybug', 1]) },
+  { duration: 25, interval: 0.85, count: 1, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2]) },
+  { duration: 25, interval: 0.82, count: 2, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2]) },
+  { duration: 25, interval: 0.8, count: 2, types: mix(['aphid', 4], ['snail', 3], ['ladybug', 3]), elite: 1 },
+  { duration: 28, interval: 0.8, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
+  { duration: 28, interval: 0.78, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
+  { duration: 30, interval: 0.76, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 3]) },
+  { duration: 30, interval: 0.74, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
   { duration: 45, interval: 1.0, count: 2, types: mix(['aphid', 4], ['snail', 2]), boss: 'vole' },
-  { duration: 22, interval: 0.74, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 1]) },
-  { duration: 22, interval: 0.72, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 3]) },
-  { duration: 24, interval: 0.7, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2]) },
-  { duration: 24, interval: 0.68, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2]) },
-  { duration: 24, interval: 0.66, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 2], ['snail', 2]), elite: 2 },
-  { duration: 25, interval: 0.64, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
-  { duration: 25, interval: 0.62, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
-  { duration: 26, interval: 0.6, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
-  { duration: 26, interval: 0.58, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
+  { duration: 30, interval: 0.74, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 1]) },
+  { duration: 30, interval: 0.72, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 3]) },
+  { duration: 32, interval: 0.7, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2]) },
+  { duration: 32, interval: 0.7, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2]) },
+  { duration: 32, interval: 0.68, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 2], ['snail', 2]), elite: 2 },
+  { duration: 34, interval: 0.68, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
+  { duration: 34, interval: 0.66, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
+  { duration: 35, interval: 0.66, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
+  { duration: 35, interval: 0.64, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
   { duration: 50, interval: 1.0, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2]), boss: 'vole' },
 ];
 

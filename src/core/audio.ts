@@ -165,6 +165,11 @@ export class Sfx {
 
   // ───────── 游戏音效 ─────────
 
+  splash() {
+    this.noise(0.12, 0.1, 1600);
+    this.tone({ freq: 520, to: 300, dur: 0.1, type: 'triangle', vol: 0.07 });
+  }
+
   dash() {
     this.noise(0.16, 0.12, 2200);
     this.tone({ freq: 380, to: 720, dur: 0.12, type: 'triangle', vol: 0.1 });

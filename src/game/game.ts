@@ -66,6 +66,7 @@ interface Enemy {
   burnTime: number;
   burnDps: number;
   volleyTimer: number;
+  wetTime: number;
 }
 
 interface AfterImage {
@@ -138,6 +139,7 @@ interface Effect {
   life: number;
   maxLife: number;
   radius: number;
+  color?: number;
 }
 
 interface FloatText {
@@ -226,7 +228,7 @@ export class Game {
   private offers: Offer[] = [];
   private boons: ItemDef[] = [];
   private rerolls = 0;
-  private afterLevelup: 'play' | 'shop' = 'play';
+  private afterLevelup: 'play' | 'shop' | 'next' = 'play';
   private bossJustDied = false;
   private time = 0;
   private accum = 0;
@@ -506,6 +508,9 @@ export class Game {
     if (this.afterLevelup === 'shop') {
       this.afterLevelup = 'play';
       this.enterShop();
+    } else if (this.afterLevelup === 'next') {
+      this.afterLevelup = 'play';
+      this.startWave(this.wave + 1);
     } else {
       this.state = 'playing';
       this.ui.hideOverlay();
@@ -622,6 +627,7 @@ export class Game {
     const p = this.player;
     this.enemies = [];
     this.projectiles = [];
+    this.zones = [];
     const harvest = p.stats.harvest;
     if (harvest > 0) {
       p.materials += harvest;
@@ -636,11 +642,15 @@ export class Game {
       p.level += 1;
       p.pendingLevels += 1;
     }
-    this.afterLevelup = 'shop';
+    // 每两波开一次商店，其余波次直接进入下一波
+    const shopTime = this.wave % 2 === 0;
+    this.afterLevelup = shopTime ? 'shop' : 'next';
     if (p.pendingLevels > 0) {
       this.openLevelUp();
-    } else {
+    } else if (shopTime) {
       this.enterShop();
+    } else {
+      this.startWave(this.wave + 1);
     }
   }
 
@@ -808,6 +818,7 @@ export class Game {
       burnTime: 0,
       burnDps: 0,
       volleyTimer: rand(1.5, 3),
+      wetTime: 0,
     };
   }
 
@@ -832,11 +843,16 @@ export class Game {
 
   // ───────────────────────── combat ─────────────────────────
 
-  private hurtEnemy(e: Enemy, raw: number) {
+  private hurtEnemy(e: Enemy, raw: number, fire = false) {
     if (e.dead) return;
     let dmg = raw * this.player.stats.damageMult;
     const crit = Math.random() < this.player.stats.crit;
     if (crit) dmg *= this.player.stats.critDmg;
+    if (fire && e.wetTime > 0) {
+      e.wetTime = 0;
+      dmg *= 1.5;
+      this.spawnSparks(e.x, e.y, 0xdff4ff, 8, 80);
+    }
     e.hp -= dmg;
     e.flash = 0.12;
     // 击退
@@ -1190,6 +1206,37 @@ export class Game {
           tx,
           ty,
         });
+      } else if (w.id === 'watering') {
+        w.timer = 0.8;
+        const target = this.nearestEnemy(p.x, p.y, 160);
+        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
+        const range = 60 + 4 * (w.level - 1);
+        const half = 0.95;
+        for (const e of this.enemies.slice()) {
+          if (e.dead) continue;
+          const dx = e.x - p.x;
+          const dy = e.y - p.y;
+          const d = Math.hypot(dx, dy);
+          if (d > range + e.radius) continue;
+          const ang = Math.atan2(dy, dx);
+          const diff = Math.atan2(Math.sin(ang - aim), Math.cos(ang - aim));
+          if (Math.abs(diff) <= half + e.radius / Math.max(d, 8)) {
+            this.hurtEnemy(e, 6 * lvMult);
+            if (!e.dead) e.wetTime = Math.max(e.wetTime, 2.5);
+            this.spawnSparks(e.x, e.y, 0xa6d8ff, 3, 60);
+          }
+        }
+        this.effects.push({
+          kind: 'slash',
+          x: p.x + Math.cos(aim) * 22,
+          y: p.y + Math.sin(aim) * 22,
+          rot: aim,
+          life: 0.14,
+          maxLife: 0.14,
+          radius: 0,
+          color: 0xa6d8ff,
+        });
+        this.sfx.splash();
       }
     }
   }
@@ -1227,6 +1274,10 @@ export class Game {
       if (e.dead) continue;
       e.flash = Math.max(0, e.flash - dt);
       e.spawnT = Math.min(1, e.spawnT + dt);
+      if (e.wetTime > 0) {
+        e.wetTime -= dt;
+        if (Math.random() < dt * 3) this.spawnSparks(e.x + rand(-3, 3), e.y - 2, 0xa6d8ff, 1, 20);
+      }
       // 灼烧
       if (e.burnTime > 0) {
         e.burnTime -= dt;
@@ -1246,6 +1297,7 @@ export class Game {
       const dx = p.x - e.x;
       const dy = p.y - e.y;
       const dist = Math.hypot(dx, dy) || 1;
+      const wetSlow = e.wetTime > 0 ? (e.boss ? 0.85 : 0.65) : 1;
 
       if (e.type === 'sparrow') {
         const want = 105;
@@ -1264,8 +1316,8 @@ export class Game {
         }
         const len = Math.hypot(mvx, mvy) || 1;
         const moveScale = e.windup > 0 ? 0.25 : 1;
-        e.x += (mvx / len) * e.speed * moveScale * dt;
-        e.y += (mvy / len) * e.speed * moveScale * dt;
+        e.x += (mvx / len) * e.speed * wetSlow * moveScale * dt;
+        e.y += (mvy / len) * e.speed * wetSlow * moveScale * dt;
         if (e.windup > 0) {
           e.windup -= dt;
           if (e.windup <= 0) {
@@ -1310,8 +1362,8 @@ export class Game {
           e.y += e.dashVy * dt;
           if (Math.random() < 0.5) this.spawnSparks(e.x, e.y - 4, 0xd9c7a0, 1, 30);
         } else {
-          e.x += (dx / dist) * e.speed * (enraged ? 1.4 : 1) * dt;
-          e.y += (dy / dist) * e.speed * (enraged ? 1.4 : 1) * dt;
+          e.x += (dx / dist) * e.speed * wetSlow * (enraged ? 1.4 : 1) * dt;
+          e.y += (dy / dist) * e.speed * wetSlow * (enraged ? 1.4 : 1) * dt;
           if (e.dashTimer <= 0) {
             e.dashTimer = enraged ? 3.0 : 4.5;
             e.dashDirX = dx / dist;
@@ -1353,8 +1405,8 @@ export class Game {
           }
         }
       } else {
-        e.x += (dx / dist) * e.speed * dt;
-        e.y += (dy / dist) * e.speed * dt;
+        e.x += (dx / dist) * e.speed * wetSlow * dt;
+        e.y += (dy / dist) * e.speed * wetSlow * dt;
       }
 
       e.x = clamp(e.x, -ARENA_W / 2 + 8, ARENA_W / 2 - 8);
@@ -1484,7 +1536,7 @@ export class Game {
     for (const e of this.enemies.slice()) {
       if (e.dead) continue;
       if (Math.hypot(e.x - x, e.y - y) < radius + e.radius) {
-        this.hurtEnemy(e, pr.damage);
+        this.hurtEnemy(e, pr.damage, true);
         if (!e.dead) {
           e.burnTime = Math.max(e.burnTime, 2);
           e.burnDps = Math.max(e.burnDps, 4);
@@ -1567,7 +1619,7 @@ export class Game {
           if (Math.hypot(e.x - z.x, e.y - z.y) < z.radius + e.radius) {
             e.burnTime = Math.max(e.burnTime, 1.5);
             e.burnDps = Math.max(e.burnDps, 3);
-            this.hurtEnemy(e, 4);
+            this.hurtEnemy(e, 4, true);
           }
         }
       }
@@ -1727,7 +1779,7 @@ export class Game {
         rot,
         order: -e.y,
         flash: e.flash > 0 ? Math.min(1, e.flash / 0.12) : e.windup > 0 ? 0.18 + 0.18 * Math.sin(this.time * 26) : 0,
-        tint: e.elite ? 0xfff0c8 : e.boss && e.hp < e.maxHp * 0.5 ? 0xffc2b0 : undefined,
+        tint: e.elite ? 0xfff0c8 : e.boss && e.hp < e.maxHp * 0.5 ? 0xffc2b0 : e.wetTime > 0 ? 0xbfe6ff : undefined,
       });
     }
 
@@ -1836,7 +1888,7 @@ export class Game {
           w: size,
           h: size,
           alpha: Math.min(1, t * 1.3),
-          tint: 0xfff2b0,
+          tint: ef.color ?? 0xfff2b0,
           order: -ef.y + 0.3,
         });
       } else {
