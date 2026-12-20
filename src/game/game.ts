@@ -197,6 +197,16 @@ interface PlayerState {
   dashTime: number;
   dashDirX: number;
   dashDirY: number;
+  sprinklerTimer: number;
+}
+
+interface ScarecrowUnit {
+  x: number;
+  y: number;
+  life: number;
+  maxLife: number;
+  timer: number;
+  level: number;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -219,6 +229,7 @@ export class Game {
   private floatTexts: FloatText[] = [];
   private zones: Zone[] = [];
   private afterimages: AfterImage[] = [];
+  private scarecrows: ScarecrowUnit[] = [];
   private decor: Decor[] = [];
 
   private wave = 0;
@@ -366,6 +377,7 @@ export class Game {
       dashTime: 0,
       dashDirX: 0,
       dashDirY: 0,
+      sprinklerTimer: 0,
     };
   }
 
@@ -439,6 +451,7 @@ export class Game {
     this.floatTexts = [];
     this.zones = [];
     this.afterimages = [];
+    this.scarecrows = [];
     this.afterLevelup = 'play';
     this.bossJustDied = false;
     this.accum = 0;
@@ -628,6 +641,7 @@ export class Game {
     this.enemies = [];
     this.projectiles = [];
     this.zones = [];
+    this.scarecrows = [];
     const harvest = p.stats.harvest;
     if (harvest > 0) {
       p.materials += harvest;
@@ -843,21 +857,21 @@ export class Game {
 
   // ───────────────────────── combat ─────────────────────────
 
-  private hurtEnemy(e: Enemy, raw: number, fire = false) {
+  private hurtEnemy(e: Enemy, raw: number, fire = false, knock = 1) {
     if (e.dead) return;
     let dmg = raw * this.player.stats.damageMult;
     const crit = Math.random() < this.player.stats.crit;
     if (crit) dmg *= this.player.stats.critDmg;
     if (fire && e.wetTime > 0) {
       e.wetTime = 0;
-      dmg *= 1.5;
+      dmg *= 1.5 * this.player.stats.evapMult;
       this.spawnSparks(e.x, e.y, 0xdff4ff, 8, 80);
     }
     e.hp -= dmg;
     e.flash = 0.12;
     // 击退
     const ang = Math.atan2(e.y - this.player.y, e.x - this.player.x);
-    const kb = (crit ? 130 : 75) * (e.boss ? 0.12 : e.elite ? 0.45 : 1);
+    const kb = (crit ? 130 : 75) * knock * (e.boss ? 0.12 : e.elite ? 0.45 : 1);
     e.kx += Math.cos(ang) * kb;
     e.ky += Math.sin(ang) * kb;
     this.spawnDamageText(e.x, e.y + e.radius + 8, dmg, crit);
@@ -1088,6 +1102,21 @@ export class Game {
 
     this.updateWeapons(dt);
     this.updateBees(dt);
+    this.updateScarecrows(dt);
+    // 自动洒水器
+    if (p.stats.sprinkler > 0) {
+      p.sprinklerTimer -= dt;
+      if (p.sprinklerTimer <= 0) {
+        p.sprinklerTimer = 4 / Math.max(1, p.stats.sprinkler);
+        const radius = 58;
+        this.effects.push({ kind: 'ring', x: p.x, y: p.y, rot: 0, life: 0.3, maxLife: 0.3, radius, color: 0xa6d8ff });
+        this.spawnSparks(p.x, p.y, 0xa6d8ff, 8, 90);
+        for (const e of this.enemies.slice()) {
+          if (e.dead) continue;
+          if (Math.hypot(e.x - p.x, e.y - p.y) < radius + e.radius) e.wetTime = Math.max(e.wetTime, 2.5);
+        }
+      }
+    }
     this.updateEnemies(dt);
     this.updateProjectiles(dt);
     this.updatePickups(dt);
@@ -1237,8 +1266,69 @@ export class Game {
           color: 0xa6d8ff,
         });
         this.sfx.splash();
+      } else if (w.id === 'mallet') {
+        w.timer = 1.9;
+        const target = this.nearestEnemy(p.x, p.y, 200);
+        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
+        const range = 72 + 5 * (w.level - 1);
+        const half = 1.25;
+        for (const e of this.enemies.slice()) {
+          if (e.dead) continue;
+          const dx = e.x - p.x;
+          const dy = e.y - p.y;
+          const d = Math.hypot(dx, dy);
+          if (d > range + e.radius) continue;
+          const ang = Math.atan2(dy, dx);
+          const diff = Math.atan2(Math.sin(ang - aim), Math.cos(ang - aim));
+          if (Math.abs(diff) <= half + e.radius / Math.max(d, 8)) {
+            this.hurtEnemy(e, 26 * lvMult, false, 2.4);
+          }
+        }
+        this.effects.push({
+          kind: 'slash',
+          x: p.x + Math.cos(aim) * 28,
+          y: p.y + Math.sin(aim) * 28,
+          rot: aim,
+          life: 0.16,
+          maxLife: 0.16,
+          radius: 1.7,
+          color: 0xffc25a,
+        });
+        this.sfx.slash();
+        this.renderer.addShake(1.5, 0.1);
+      } else if (w.id === 'scarecrow') {
+        const maxCount = 1 + (w.level >= 3 ? 1 : 0);
+        if (this.scarecrows.length < maxCount) {
+          const target = this.nearestEnemy(p.x, p.y, 160);
+          const sx = clamp(target ? target.x : p.x + (p.faceLeft ? -30 : 30), -ARENA_W / 2 + 20, ARENA_W / 2 - 20);
+          const sy = clamp(target ? target.y : p.y + 8, -ARENA_H / 2 + 20, ARENA_H / 2 - 20);
+          this.scarecrows.push({ x: sx, y: sy, life: 5, maxLife: 5, timer: 0.35, level: w.level });
+          this.effects.push({ kind: 'ring', x: sx, y: sy, rot: 0, life: 0.3, maxLife: 0.3, radius: 22 });
+          this.sfx.shoot();
+          w.timer = 3.5;
+        } else {
+          w.timer = 0.6;
+        }
       }
     }
+  }
+
+  private updateScarecrows(dt: number) {
+    for (const sc of this.scarecrows) {
+      sc.life -= dt;
+      sc.timer -= dt;
+      if (sc.timer <= 0 && sc.life > 0) {
+        sc.timer = 0.75;
+        const lvMult = 1 + 0.35 * (sc.level - 1);
+        this.effects.push({ kind: 'ring', x: sc.x, y: sc.y, rot: 0, life: 0.22, maxLife: 0.22, radius: 46 });
+        for (const e of this.enemies.slice()) {
+          if (e.dead) continue;
+          if (Math.hypot(e.x - sc.x, e.y - sc.y) < 48 + e.radius) this.hurtEnemy(e, 6 * lvMult);
+        }
+        this.sfx.hit();
+      }
+    }
+    this.scarecrows = this.scarecrows.filter((sc) => sc.life > 0);
   }
 
   private updateBees(dt: number) {
@@ -1340,6 +1430,36 @@ export class Game {
         } else {
           e.shootTimer -= dt;
           if (e.shootTimer <= 0) e.windup = 0.5;
+        }
+      } else if (e.type === 'hedgehog') {
+        if (e.windup > 0) {
+          e.windup -= dt;
+          if (e.windup <= 0) {
+            const base = Math.atan2(dy, dx);
+            for (let k = -1; k <= 1; k++) {
+              const a = base + k * 0.28;
+              this.projectiles.push({
+                x: e.x,
+                y: e.y,
+                vx: Math.cos(a) * 135,
+                vy: Math.sin(a) * 135,
+                radius: 4,
+                damage: e.damage,
+                life: 2.4,
+                friendly: false,
+                scale: 1.0,
+                dead: false,
+                kind: 'enemy',
+                age: 0,
+              });
+            }
+            e.shootTimer = rand(2.4, 3.2);
+          }
+        } else {
+          e.x += (dx / dist) * e.speed * wetSlow * dt;
+          e.y += (dy / dist) * e.speed * wetSlow * dt;
+          e.shootTimer -= dt;
+          if (e.shootTimer <= 0 && dist < 260) e.windup = 0.45;
         }
       } else if (e.type === 'vole') {
         const enraged = e.hp < e.maxHp * 0.5;
@@ -1715,21 +1835,26 @@ export class Game {
       const h = f.h * e.scale * pop * sy;
 
       // 攻击预警线
-      if (e.type === 'sparrow' && e.windup > 0) {
-        const ang = Math.atan2(this.player.y - e.y, this.player.x - e.x);
+      if ((e.type === 'sparrow' || e.type === 'hedgehog') && e.windup > 0) {
+        const base = Math.atan2(this.player.y - e.y, this.player.x - e.x);
         const len = 130;
-        const prog = 1 - Math.max(0, e.windup) / 0.5;
-        batch.push({
-          frame: 'spark',
-          x: e.x + Math.cos(ang) * (len / 2),
-          y: e.y + Math.sin(ang) * (len / 2),
-          w: len,
-          h: 1 + prog * 1.5,
-          rot: ang,
-          alpha: 0.12 + prog * 0.38,
-          tint: 0xff5a3c,
-          order: -e.y + 0.25,
-        });
+        const total = e.type === 'hedgehog' ? 0.45 : 0.5;
+        const prog = 1 - Math.max(0, e.windup) / total;
+        const spread = e.type === 'hedgehog' ? [-0.28, 0, 0.28] : [0];
+        for (const off of spread) {
+          const ang = base + off;
+          batch.push({
+            frame: 'spark',
+            x: e.x + Math.cos(ang) * (len / 2),
+            y: e.y + Math.sin(ang) * (len / 2),
+            w: len,
+            h: 1 + prog * 1.5,
+            rot: ang,
+            alpha: 0.12 + prog * 0.38,
+            tint: 0xff5a3c,
+            order: -e.y + 0.25,
+          });
+        }
       }
       if (e.type === 'vole' && e.windup > 0) {
         const ang = Math.atan2(e.dashDirY, e.dashDirX);
@@ -1848,6 +1973,24 @@ export class Game {
       }
     }
 
+    // 稻草人
+    for (const sc of this.scarecrows) {
+      const sf = atlas.frames.scarecrow;
+      const bob = Math.sin(this.time * 3 + sc.x) * 1;
+      const fade = sc.life < 0.6 ? Math.max(0, sc.life / 0.6) : 1;
+      batch.push({ frame: 'shadow', x: sc.x, y: sc.y - 10, w: 18, h: 9, alpha: 0.8 * fade, order: -sc.y - 0.2 });
+      batch.push({
+        frame: 'scarecrow',
+        x: sc.x,
+        y: sc.y + bob,
+        w: sf.w,
+        h: sf.h,
+        rot: Math.sin(this.time * 3 + sc.x) * 0.04,
+        alpha: fade,
+        order: -sc.y,
+      });
+    }
+
     // 子弹
     for (const pr of this.projectiles) {
       if (pr.dead) continue;
@@ -1878,7 +2021,7 @@ export class Game {
       if (ef.life <= 0) continue;
       const t = Math.max(0, ef.life / ef.maxLife);
       if (ef.kind === 'slash') {
-        const size = 34 + (1 - t) * 26;
+        const size = (34 + (1 - t) * 26) * (ef.radius || 1);
         const swing = -0.45 + (1 - t) * 0.9;
         batch.push({
           frame: 'slash',
@@ -1900,7 +2043,7 @@ export class Game {
           w: rr * 2,
           h: rr * 2,
           alpha: t * 0.85,
-          tint: 0xffe58a,
+          tint: ef.color ?? 0xffe58a,
           order: -ef.y + 0.3,
         });
       }

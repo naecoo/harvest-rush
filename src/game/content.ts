@@ -19,6 +19,10 @@ export interface Stats {
   beeDmgMult: number;
   /** 攻击附带的灼烧（每秒伤害） */
   burn: number;
+  /** 蒸发伤害倍率 */
+  evapMult: number;
+  /** 自动洒水器数量（每 4 秒湿润周围敌人） */
+  sprinkler: number;
 }
 
 export function baseStats(): Stats {
@@ -38,6 +42,8 @@ export function baseStats(): Stats {
     beeBonus: 0,
     beeDmgMult: 1,
     burn: 0,
+    evapMult: 1,
+    sprinkler: 0,
   };
 }
 
@@ -64,6 +70,8 @@ export const ITEMS: ItemDef[] = [
   { id: 'dandelion', name: '蒲公英', desc: '击杀迸发 4 颗种子', price: 22, apply: (s) => { s.dandelion += 4; } },
   { id: 'queen', name: '蜂后', desc: '蜜蜂 +1，伤害 +30%', price: 22, apply: (s) => { s.beeBonus += 1; s.beeDmgMult += 0.3; } },
   { id: 'oil', name: '火焰油', desc: '攻击附带灼烧 3/秒', price: 20, apply: (s) => { s.burn += 3; } },
+  { id: 'sprinkler', name: '洒水器', desc: '每 4 秒湿润周围敌人', price: 22, apply: (s) => { s.sprinkler += 1; } },
+  { id: 'raincloud', name: '雨云', desc: '蒸发伤害 +50%', price: 20, apply: (s) => { s.evapMult += 0.5; } },
 ];
 
 export const ITEM_MAP: Record<string, ItemDef> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
@@ -82,6 +90,8 @@ export const WEAPONS: Record<string, WeaponDef> = {
   frisbee: { id: 'frisbee', name: '回旋飞盘', desc: '回旋穿透', price: 26 },
   chili: { id: 'chili', name: '辣椒炸弹', desc: '范围爆炸灼烧', price: 28 },
   watering: { id: 'watering', name: '水壶', desc: '扇形湿润减速', price: 20 },
+  mallet: { id: 'mallet', name: '南瓜锤', desc: '重击范围击退', price: 30 },
+  scarecrow: { id: 'scarecrow', name: '稻草人', desc: '放置范围脉冲', price: 30 },
 };
 
 export const WEAPON_IDS = Object.keys(WEAPONS);
@@ -109,6 +119,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   aphid: { type: 'aphid', name: '蚜虫', hp: 7, speed: 60, damage: 4, radius: 5, drop: 1, sprite: 'aphid', scale: 1 },
   ladybug: { type: 'ladybug', name: '瓢虫', hp: 18, speed: 42, damage: 6, radius: 7, drop: 3, sprite: 'ladybug', scale: 1 },
   sparrow: { type: 'sparrow', name: '麻雀', hp: 14, speed: 46, damage: 6, radius: 7, drop: 3, sprite: 'sparrow', scale: 1 },
+  hedgehog: { type: 'hedgehog', name: '刺猬', hp: 36, speed: 30, damage: 8, radius: 8, drop: 5, sprite: 'hedgehog', scale: 1 },
   vole: { type: 'vole', name: '田鼠大王', hp: 420, speed: 30, damage: 14, radius: 20, drop: 40, sprite: 'vole', scale: 2 },
 };
 
@@ -129,20 +140,20 @@ export const WAVES: WaveDef[] = [
   { duration: 25, interval: 0.85, count: 1, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2]) },
   { duration: 25, interval: 0.82, count: 2, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2]) },
   { duration: 25, interval: 0.8, count: 2, types: mix(['aphid', 4], ['snail', 3], ['ladybug', 3]), elite: 1 },
-  { duration: 28, interval: 0.8, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
-  { duration: 28, interval: 0.78, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
-  { duration: 30, interval: 0.76, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 3]) },
-  { duration: 30, interval: 0.74, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
+  { duration: 28, interval: 0.8, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2], ['hedgehog', 1]) },
+  { duration: 28, interval: 0.78, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2], ['hedgehog', 1]) },
+  { duration: 30, interval: 0.76, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 3], ['hedgehog', 1]) },
+  { duration: 30, interval: 0.74, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2], ['hedgehog', 1]) },
   { duration: 45, interval: 1.0, count: 2, types: mix(['aphid', 4], ['snail', 2]), boss: 'vole' },
-  { duration: 30, interval: 0.74, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 1]) },
-  { duration: 30, interval: 0.72, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 3]) },
-  { duration: 32, interval: 0.7, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2]) },
-  { duration: 32, interval: 0.7, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2]) },
-  { duration: 32, interval: 0.68, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 2], ['snail', 2]), elite: 2 },
-  { duration: 34, interval: 0.68, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
-  { duration: 34, interval: 0.66, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
-  { duration: 35, interval: 0.66, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
-  { duration: 35, interval: 0.64, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
+  { duration: 30, interval: 0.74, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 1], ['hedgehog', 1]) },
+  { duration: 30, interval: 0.72, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 3], ['hedgehog', 1]) },
+  { duration: 32, interval: 0.7, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2], ['hedgehog', 1]) },
+  { duration: 32, interval: 0.7, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2], ['hedgehog', 1]) },
+  { duration: 32, interval: 0.68, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 2], ['snail', 2], ['hedgehog', 1]), elite: 2 },
+  { duration: 34, interval: 0.68, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]) },
+  { duration: 34, interval: 0.66, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]) },
+  { duration: 35, interval: 0.66, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]) },
+  { duration: 35, interval: 0.64, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]) },
   { duration: 50, interval: 1.0, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2]), boss: 'vole' },
 ];
 

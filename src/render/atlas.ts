@@ -50,7 +50,7 @@ const PALETTE: Record<string, string> = {
 };
 
 /** 这些精灵（敌人/掉落物）自动加一圈奶白色外描边，与草地拉开对比 */
-const OUTLINED = new Set(['snail', 'aphid', 'ladybug', 'sparrow', 'vole', 'bee', 'pickup', 'frisbee']);
+const OUTLINED = new Set(['snail', 'aphid', 'ladybug', 'sparrow', 'hedgehog', 'vole', 'bee', 'pickup', 'frisbee', 'scarecrow']);
 const OUTLINE_COLOR = '#fff8e0';
 
 const SPRITES: Record<string, string[]> = {
@@ -186,6 +186,41 @@ const SPRITES: Record<string, string[]> = {
     'oyyyyyyyyo',
     '.oyyyyyyo.',
     '..oooooo..',
+  ],
+  hedgehog: [
+    '................',
+    '...y..y..y..y...',
+    '..oNNNNNNNNNNo..',
+    '.oNnnnnnnnnnnnNo',
+    '.oNnnnnnnnnnnnNo',
+    '.oNneNnnnnneNnNo',
+    '.oNnnnnnnnnnnnNo',
+    '..oNnnnnnnnnNo..',
+    '...oNnnnnnnNo...',
+    '....oNNNNNNo....',
+    '.....oooooo.....',
+    '................',
+  ],
+  scarecrow: [
+    '....oooooooo....',
+    '...ohhhhhhhho...',
+    '..ohhHyhhhHhho..',
+    '..oHHHHHHHHHHo..',
+    '.oobbbbbbbbbboo.',
+    '..osssssssssso..',
+    '..osessssessso..',
+    '...oSssssssSo...',
+    '....oSssssSo....',
+    '..oooooooooooo..',
+    '.oNnNnNnnNnNnNo.',
+    '..oooooooooooo..',
+    '...oHhhhhhhHo...',
+    '...oHhhhhhhHo...',
+    '...oHhhhhhhHo...',
+    '...oHhhhhhhHo...',
+    '...oHhhhhhhHo...',
+    '...oNHHHHHHNo...',
+    '....oooooooo....',
   ],
   pickup: [
     '..oooo..',
