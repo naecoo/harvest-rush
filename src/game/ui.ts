@@ -9,6 +9,7 @@ export interface HudState {
   timeLeft: number;
   isBoss: boolean;
   materials: number;
+  dashPct: number;
   weapons: { name: string; level: number }[];
   boss?: { name: string; hp: number; maxHp: number };
 }
@@ -66,6 +67,8 @@ export class Ui {
   private waveTimer: HTMLElement;
   private matText: HTMLElement;
   private weaponList: HTMLElement;
+  private dashFill: HTMLElement;
+  private banner: HTMLElement;
   private bossWrap: HTMLElement;
   private bossName: HTMLElement;
   private bossFill: HTMLElement;
@@ -77,6 +80,7 @@ export class Ui {
         <div class="hud-tl">
           <div class="bar hp"><div class="fill" id="hp-fill"></div><span class="bar-text" id="hp-text">100 / 100</span></div>
           <div class="bar xp"><div class="fill" id="xp-fill"></div><span class="bar-text" id="xp-text">Lv.1</span></div>
+          <div class="bar dash"><div class="fill" id="dash-fill"></div><span class="bar-text" id="dash-text">冲刺</span></div>
         </div>
         <div class="hud-tc">
           <div class="pill wave-pill"><span id="wave-text">第 1 / 20 波</span><span class="sep">·</span><span id="wave-timer">20s</span></div>
@@ -92,6 +96,7 @@ export class Ui {
         </div>
       </div>
       <div id="overlay" class="overlay hidden"></div>
+      <div id="wave-banner" class="wave-banner"></div>
       <div id="hurt-flash"></div>
     `;
     this.hud = $('#hud');
@@ -104,17 +109,21 @@ export class Ui {
     this.waveTimer = $('#wave-timer');
     this.matText = $('#mat-text');
     this.weaponList = $('#weapon-list');
+    this.dashFill = $('#dash-fill');
+    this.banner = $('#wave-banner');
     this.bossWrap = $('#boss-wrap');
     this.bossName = $('#boss-name');
     this.bossFill = $('#boss-fill');
     $('#btn-pause').addEventListener('click', () => this.cb.onPause());
   }
 
-  showPause() {
+  showPause(stats: [string, string][]) {
     this.overlay.classList.remove('hidden');
+    const rows = stats.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
     this.overlay.innerHTML = `
       <div class="panel pause-panel">
         <div class="panel-title">暂停</div>
+        <div class="stats stats-compact">${rows}</div>
         <div class="pause-actions">
           <button class="btn primary" id="btn-resume">继续</button>
           <button class="btn" id="btn-restart">重新开始</button>
@@ -123,6 +132,13 @@ export class Ui {
     `;
     this.overlay.querySelector('#btn-resume')?.addEventListener('click', () => this.cb.onResume());
     this.overlay.querySelector('#btn-restart')?.addEventListener('click', () => this.cb.onRestart());
+  }
+
+  showBanner(text: string) {
+    this.banner.textContent = text;
+    this.banner.classList.remove('show');
+    void this.banner.offsetWidth;
+    this.banner.classList.add('show');
   }
 
   flashHurt() {
@@ -251,6 +267,8 @@ export class Ui {
     this.waveText.textContent = `第 ${s.wave} / ${s.waveTotal} 波`;
     this.waveTimer.textContent = s.isBoss ? '击败 BOSS' : `${Math.max(0, Math.ceil(s.timeLeft))}s`;
     this.matText.textContent = `${Math.floor(s.materials)}`;
+    this.dashFill.style.width = `${Math.round(s.dashPct * 100)}%`;
+    this.dashFill.parentElement?.classList.toggle('ready', s.dashPct >= 0.999);
     const sig = s.weapons.map((w) => `${w.name}${w.level}`).join('|');
     if (sig !== this.weaponSig) {
       this.weaponSig = sig;

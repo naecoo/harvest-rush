@@ -12,6 +12,7 @@ import {
   xpToNext,
   pickWeighted,
   upgradePrice,
+  MAX_WEAPON_SLOTS,
   type Stats,
   type ItemDef,
 } from './content';
@@ -58,7 +59,14 @@ interface Enemy {
   kx: number;
   ky: number;
   spawnT: number;
+  windup: number;
+  dashDirX: number;
+  dashDirY: number;
+  burnTime: number;
+  burnDps: number;
 }
+
+type ProjectileKind = 'seed' | 'enemy' | 'boomerang' | 'chili';
 
 interface Projectile {
   x: number;
@@ -71,6 +79,22 @@ interface Projectile {
   friendly: boolean;
   scale: number;
   dead: boolean;
+  kind?: ProjectileKind;
+  age?: number;
+  sx?: number;
+  sy?: number;
+  tx?: number;
+  ty?: number;
+  hitSet?: Set<Enemy>;
+}
+
+interface Zone {
+  x: number;
+  y: number;
+  radius: number;
+  life: number;
+  maxLife: number;
+  tick: number;
 }
 
 interface Pickup {
@@ -155,12 +179,20 @@ interface PlayerState {
   kx: number;
   ky: number;
   stepTimer: number;
+  dashCd: number;
+  dashTime: number;
+  dashDirX: number;
+  dashDirY: number;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 const META_KEY = 'harvest_rush_meta_v1';
+const DASH_COOLDOWN = 2.2;
+const DASH_TIME = 0.14;
+const DASH_SPEED = 620;
+const CHILI_FUSE = 0.42;
 
 export class Game {
   private state: State = 'menu';
@@ -171,6 +203,7 @@ export class Game {
   private particles: Particle[] = [];
   private effects: Effect[] = [];
   private floatTexts: FloatText[] = [];
+  private zones: Zone[] = [];
   private decor: Decor[] = [];
 
   private wave = 0;
@@ -253,6 +286,10 @@ export class Game {
       kx: 0,
       ky: 0,
       stepTimer: 0,
+      dashCd: 0,
+      dashTime: 0,
+      dashDirX: 0,
+      dashDirY: 0,
     };
   }
 
@@ -311,12 +348,14 @@ export class Game {
     this.boons = [];
     this.rerolls = 0;
     this.floatTexts = [];
+    this.zones = [];
     this.afterLevelup = 'play';
     this.bossJustDied = false;
     this.accum = 0;
     this.paused = false;
     this.hitStop = 0;
     this.sfx.unlock();
+    this.sfx.startMusic();
     this.renderer.updateCamera(0, 0, 0, true);
     this.ui.showHud();
     this.startWave(1);
@@ -331,6 +370,7 @@ export class Game {
     if (offer.kind === 'weapon') {
       const owned = p.weapons.find((w) => w.id === offer.id);
       if (owned && owned.level >= 4) return;
+      if (!owned && p.weapons.length >= MAX_WEAPON_SLOTS) return;
     }
     p.materials -= offer.price;
     offer.sold = true;
@@ -396,13 +436,58 @@ export class Game {
     if (this.state !== 'playing' || this.paused === p) return;
     this.paused = p;
     this.accum = 0;
-    if (p) this.ui.showPause();
+    if (p) this.ui.showPause(this.buildStatsView());
     else this.ui.hideOverlay();
+  }
+
+  private buildStatsView(): [string, string][] {
+    const s = this.player.stats;
+    return [
+      ['最大生命', `${Math.round(s.maxHp)}`],
+      ['伤害', `${Math.round(s.damageMult * 100)}%`],
+      ['攻击速度', `${Math.round(s.attackSpeed * 100)}%`],
+      ['暴击率', `${Math.round(s.crit * 100)}%`],
+      ['暴击伤害', `${Math.round(s.critDmg * 100)}%`],
+      ['护甲', `${s.armor}`],
+      ['移动速度', `${Math.round(s.moveSpeed * 100)}%`],
+      ['拾取范围', `${Math.round(s.pickupRange)}`],
+      ['每秒回复', `${s.regen.toFixed(1)}`],
+      ['每波收获', `${s.harvest}`],
+      ['受击反伤', `${s.thorns}`],
+      ['灼烧', `${s.burn}/s`],
+      ['击杀迸发', `${s.dandelion}`],
+      ['蜜蜂', `${s.beeBonus} · +${Math.round((s.beeDmgMult - 1) * 100)}%`],
+    ];
+  }
+
+  private tryDash() {
+    const p = this.player;
+    if (p.dashCd > 0 || p.dashTime > 0) return;
+    const ax = this.input.axis();
+    let dx = ax.x;
+    let dy = ax.y;
+    if (dx === 0 && dy === 0) {
+      dx = p.faceLeft ? -1 : 1;
+      dy = 0;
+    }
+    const len = Math.hypot(dx, dy) || 1;
+    p.dashDirX = dx / len;
+    p.dashDirY = dy / len;
+    p.dashTime = DASH_TIME;
+    p.dashCd = DASH_COOLDOWN;
+    p.invuln = Math.max(p.invuln, 0.24);
+    p.faceLeft = p.dashDirX < 0;
+    this.sfx.dash();
+    this.spawnSparks(p.x, p.y, 0xfff3d6, 6, 90);
   }
 
   private handleKey(code: string) {
     if (code === 'Escape' || code === 'KeyP') {
       if (this.state === 'playing') this.setPaused(!this.paused);
+      return;
+    }
+    if (code === 'Space' || code === 'ShiftLeft' || code === 'ShiftRight') {
+      if (this.state === 'playing' && !this.paused) this.tryDash();
       return;
     }
     if (this.state !== 'levelup') return;
@@ -421,6 +506,7 @@ export class Game {
     this.state = 'playing';
     this.ui.hideOverlay();
     this.sfx.waveStart();
+    this.ui.showBanner(def?.boss ? 'BOSS 来袭' : `第 ${n} 波`);
     if (def?.elite) {
       for (let i = 0; i < def.elite; i++) {
         const pos = this.randomSpawnPos(160, 240);
@@ -467,6 +553,7 @@ export class Game {
     this.state = win ? 'win' : 'gameover';
     if (win) this.wins += 1;
     this.saveMeta();
+    this.sfx.stopMusic();
     if (win) this.sfx.win();
     else this.sfx.gameOver();
     const view: EndView = {
@@ -507,7 +594,7 @@ export class Game {
             tag: '升级',
           });
         }
-      } else {
+      } else if (p.weapons.length < MAX_WEAPON_SLOTS) {
         pool.push({ kind: 'weapon', id, name: def.name, desc: def.desc, price: def.price, tag: '武器' });
       }
     }
@@ -615,6 +702,11 @@ export class Game {
       kx: 0,
       ky: 0,
       spawnT: 0,
+      windup: 0,
+      dashDirX: 0,
+      dashDirY: 0,
+      burnTime: 0,
+      burnDps: 0,
     };
   }
 
@@ -653,6 +745,10 @@ export class Game {
     e.ky += Math.sin(ang) * kb;
     this.spawnDamageText(e.x, e.y + e.radius + 8, dmg, crit);
     this.spawnSparks(e.x, e.y, crit ? 0xffd75e : 0xfff2c0, crit ? 6 : 3, 80);
+    if (this.player.stats.burn > 0) {
+      e.burnTime = Math.max(e.burnTime, 2);
+      e.burnDps = Math.max(e.burnDps, this.player.stats.burn);
+    }
     if (crit) {
       this.hitStop = Math.max(this.hitStop, 0.022);
       this.sfx.crit();
@@ -682,6 +778,26 @@ export class Game {
     this.spawnPickups(e.x, e.y, e.drop);
     this.spawnSparks(e.x, e.y, e.boss ? 0xffe58a : 0xfff2c0, e.boss ? 30 : 9, e.boss ? 160 : 100);
     this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.25, maxLife: 0.25, radius: e.boss ? 64 : e.radius * 3 });
+    const seeds = this.player.stats.dandelion;
+    if (seeds > 0 && !e.boss) {
+      for (let i = 0; i < seeds; i++) {
+        const a = (Math.PI * 2 * i) / seeds + Math.random() * 0.5;
+        this.projectiles.push({
+          x: e.x,
+          y: e.y,
+          vx: Math.cos(a) * 220,
+          vy: Math.sin(a) * 220,
+          radius: 5,
+          damage: 5,
+          life: 0.5,
+          friendly: true,
+          scale: 1.05,
+          dead: false,
+          kind: 'seed',
+          age: 0,
+        });
+      }
+    }
     if (e.boss) {
       this.bossJustDied = true;
       this.renderer.addShake(6, 0.5);
@@ -736,6 +852,15 @@ export class Game {
       p.ky += Math.sin(a) * 180;
     }
     this.spawnSparks(p.x, p.y, 0xff7a5c, 8, 100);
+    if (p.stats.thorns > 0) {
+      for (const e of this.enemies.slice()) {
+        if (e.dead) continue;
+        if (Math.hypot(e.x - p.x, e.y - p.y) < 72 + e.radius) {
+          this.hurtEnemy(e, p.stats.thorns);
+        }
+      }
+      this.effects.push({ kind: 'ring', x: p.x, y: p.y, rot: 0, life: 0.22, maxLife: 0.22, radius: 70 });
+    }
     if (p.hp <= 0) {
       p.hp = 0;
       this.finish(false);
@@ -781,11 +906,30 @@ export class Game {
     p.kx *= pkd;
     p.ky *= pkd;
 
-    // 移动
+    // 移动 / 冲刺
+    p.dashCd = Math.max(0, p.dashCd - dt);
     const ax = this.input.axis();
     const speed = 120 * p.stats.moveSpeed;
     p.moving = ax.x !== 0 || ax.y !== 0;
-    if (p.moving) {
+    if (p.dashTime > 0) {
+      p.dashTime = Math.max(0, p.dashTime - dt);
+      p.x += p.dashDirX * DASH_SPEED * dt;
+      p.y += p.dashDirY * DASH_SPEED * dt;
+      p.moving = true;
+      p.moveTime += dt;
+      if (Math.random() < 0.8) {
+        this.particles.push({
+          x: p.x + rand(-3, 3),
+          y: p.y + rand(-5, 5),
+          vx: -p.dashDirX * 40 + rand(-10, 10),
+          vy: -p.dashDirY * 40 + rand(-10, 10),
+          life: 0.26,
+          maxLife: 0.26,
+          size: 4,
+          color: 0xfff3d6,
+        });
+      }
+    } else if (p.moving) {
       p.x += ax.x * speed * dt;
       p.y += ax.y * speed * dt;
       if (ax.x !== 0) p.faceLeft = ax.x < 0;
@@ -828,6 +972,7 @@ export class Game {
     this.particles = this.particles.filter((pt) => pt.life > 0);
     this.effects = this.effects.filter((ef) => ef.life > 0);
     this.floatTexts = this.floatTexts.filter((ft) => ft.life > 0);
+    this.zones = this.zones.filter((z) => z.life > 0);
 
     if (this.bossJustDied) {
       this.bossJustDied = false;
@@ -881,9 +1026,56 @@ export class Game {
           friendly: true,
           scale: 1.3,
           dead: false,
+          kind: 'seed',
+          age: 0,
         });
       } else if (w.id === 'beehive') {
         w.timer = 0.5;
+      } else if (w.id === 'frisbee') {
+        w.timer = 1.0;
+        const target = this.nearestEnemy(p.x, p.y, 420);
+        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
+        this.sfx.shoot();
+        this.projectiles.push({
+          x: p.x,
+          y: p.y,
+          vx: Math.cos(aim) * 270,
+          vy: Math.sin(aim) * 270,
+          radius: 6,
+          damage: 9 * lvMult,
+          life: 1.5,
+          friendly: true,
+          scale: 1.2,
+          dead: false,
+          kind: 'boomerang',
+          age: 0,
+          hitSet: new Set(),
+        });
+      } else if (w.id === 'chili') {
+        w.timer = 1.8;
+        const target = this.nearestEnemy(p.x, p.y, 300);
+        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
+        const tx = target ? target.x + rand(-8, 8) : p.x + Math.cos(aim) * 140;
+        const ty = target ? target.y + rand(-8, 8) : p.y + Math.sin(aim) * 140;
+        this.sfx.shoot();
+        this.projectiles.push({
+          x: p.x,
+          y: p.y,
+          vx: 0,
+          vy: 0,
+          radius: 6,
+          damage: 14 * lvMult,
+          life: 1.2,
+          friendly: true,
+          scale: 1.4,
+          dead: false,
+          kind: 'chili',
+          age: 0,
+          sx: p.x,
+          sy: p.y,
+          tx,
+          ty,
+        });
       }
     }
   }
@@ -892,11 +1084,11 @@ export class Game {
     const p = this.player;
     const hive = p.weapons.find((w) => w.id === 'beehive');
     if (!hive) return;
-    const want = 2 + (hive.level - 1);
+    const want = 2 + (hive.level - 1) + p.stats.beeBonus;
     while (p.bees.length < want) {
       p.bees.push({ angle: Math.random() * Math.PI * 2, x: p.x, y: p.y, hitTimer: 0 });
     }
-    p.beeDamage = 6 * (1 + 0.35 * (hive.level - 1));
+    p.beeDamage = 6 * (1 + 0.35 * (hive.level - 1)) * p.stats.beeDmgMult;
     for (const bee of p.bees) {
       bee.angle += dt * 2.4;
       bee.x = p.x + Math.cos(bee.angle) * 34;
@@ -921,6 +1113,16 @@ export class Game {
       if (e.dead) continue;
       e.flash = Math.max(0, e.flash - dt);
       e.spawnT = Math.min(1, e.spawnT + dt);
+      // 灼烧
+      if (e.burnTime > 0) {
+        e.burnTime -= dt;
+        e.hp -= e.burnDps * dt;
+        if (Math.random() < dt * 6) this.spawnSparks(e.x + rand(-3, 3), e.y + rand(-2, 2), 0xff8a3c, 1, 20);
+        if (e.hp <= 0) {
+          this.killEnemy(e);
+          continue;
+        }
+      }
       // 击退位移与衰减
       e.x += e.kx * dt;
       e.y += e.ky * dt;
@@ -935,57 +1137,78 @@ export class Game {
         const want = 105;
         let mvx = 0;
         let mvy = 0;
-        if (dist < want - 15) {
-          mvx -= dx / dist;
-          mvy -= dy / dist;
-        } else if (dist > want + 15) {
-          mvx += dx / dist;
-          mvy += dy / dist;
+        if (e.windup <= 0) {
+          if (dist < want - 15) {
+            mvx -= dx / dist;
+            mvy -= dy / dist;
+          } else if (dist > want + 15) {
+            mvx += dx / dist;
+            mvy += dy / dist;
+          }
+          mvx += (-dy / dist) * 0.6;
+          mvy += (dx / dist) * 0.6;
         }
-        mvx += (-dy / dist) * 0.6;
-        mvy += (dx / dist) * 0.6;
         const len = Math.hypot(mvx, mvy) || 1;
-        e.x += (mvx / len) * e.speed * dt;
-        e.y += (mvy / len) * e.speed * dt;
-        e.shootTimer -= dt;
-        if (e.shootTimer <= 0) {
-          e.shootTimer = 2.2;
-          this.projectiles.push({
-            x: e.x,
-            y: e.y,
-            vx: (dx / dist) * 140,
-            vy: (dy / dist) * 140,
-            radius: 4,
-            damage: e.damage,
-            life: 2.5,
-            friendly: false,
-            scale: 1.1,
-            dead: false,
-          });
+        const moveScale = e.windup > 0 ? 0.25 : 1;
+        e.x += (mvx / len) * e.speed * moveScale * dt;
+        e.y += (mvy / len) * e.speed * moveScale * dt;
+        if (e.windup > 0) {
+          e.windup -= dt;
+          if (e.windup <= 0) {
+            this.projectiles.push({
+              x: e.x,
+              y: e.y,
+              vx: (dx / dist) * 165,
+              vy: (dy / dist) * 165,
+              radius: 4,
+              damage: e.damage,
+              life: 2.5,
+              friendly: false,
+              scale: 1.1,
+              dead: false,
+              kind: 'enemy',
+              age: 0,
+            });
+            e.shootTimer = rand(2.3, 2.9);
+          }
+        } else {
+          e.shootTimer -= dt;
+          if (e.shootTimer <= 0) e.windup = 0.5;
         }
       } else if (e.type === 'vole') {
+        const enraged = e.hp < e.maxHp * 0.5;
         e.spawnTimer -= dt;
         e.dashTimer -= dt;
-        if (e.dashTimer <= 0 && e.dashTime <= 0) {
-          e.dashTimer = 4.5;
-          e.dashTime = 0.55;
-          e.dashVx = (dx / dist) * 190;
-          e.dashVy = (dy / dist) * 190;
-          e.flash = 0.15;
-          this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.3, maxLife: 0.3, radius: 44 });
-        }
-        if (e.dashTime > 0) {
+        if (e.windup > 0) {
+          // 蓄力预警，锁定方向后冲刺
+          e.windup -= dt;
+          if (e.windup <= 0) {
+            e.dashTime = 0.5;
+            const sp = enraged ? 250 : 205;
+            e.dashVx = e.dashDirX * sp;
+            e.dashVy = e.dashDirY * sp;
+            this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.3, maxLife: 0.3, radius: 44 });
+            this.sfx.dash();
+          }
+        } else if (e.dashTime > 0) {
           e.dashTime -= dt;
           e.x += e.dashVx * dt;
           e.y += e.dashVy * dt;
           if (Math.random() < 0.5) this.spawnSparks(e.x, e.y - 4, 0xd9c7a0, 1, 30);
         } else {
-          e.x += (dx / dist) * e.speed * dt;
-          e.y += (dy / dist) * e.speed * dt;
+          e.x += (dx / dist) * e.speed * (enraged ? 1.4 : 1) * dt;
+          e.y += (dy / dist) * e.speed * (enraged ? 1.4 : 1) * dt;
+          if (e.dashTimer <= 0) {
+            e.dashTimer = enraged ? 3.0 : 4.5;
+            e.dashDirX = dx / dist;
+            e.dashDirY = dy / dist;
+            e.windup = enraged ? 0.55 : 0.7;
+          }
         }
         if (e.spawnTimer <= 0) {
-          e.spawnTimer = 3.4;
-          for (let i = 0; i < 3; i++) {
+          e.spawnTimer = enraged ? 2.6 : 3.4;
+          const n = enraged ? 4 : 3;
+          for (let i = 0; i < n; i++) {
             this.enemies.push(this.makeEnemy('aphid', e.x + rand(-24, 24), e.y + rand(-24, 24), false));
           }
         }
@@ -1001,25 +1224,95 @@ export class Game {
         this.hurtPlayer(e.damage, e.x, e.y);
       }
     }
+
+    // 敌群分离，避免全部叠在一起
+    const arr = this.enemies;
+    const n = Math.min(arr.length, 160);
+    for (let i = 0; i < n; i++) {
+      const a = arr[i];
+      if (a.dead) continue;
+      for (let j = i + 1; j < n; j++) {
+        const b = arr[j];
+        if (b.dead) continue;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const minD = a.radius + b.radius + 2;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < minD * minD && d2 > 0.0001) {
+          const d = Math.sqrt(d2);
+          const push = (minD - d) * 0.5 * Math.min(1, dt * 12);
+          const ux = dx / d;
+          const uy = dy / d;
+          if (!a.boss) {
+            a.x -= ux * push;
+            a.y -= uy * push;
+          }
+          if (!b.boss) {
+            b.x += ux * push;
+            b.y += uy * push;
+          }
+        }
+      }
+    }
   }
 
   private updateProjectiles(dt: number) {
     const p = this.player;
     for (const pr of this.projectiles) {
       if (pr.dead) continue;
-      pr.x += pr.vx * dt;
-      pr.y += pr.vy * dt;
+      const kind: ProjectileKind = pr.kind ?? (pr.friendly ? 'seed' : 'enemy');
+      pr.age = (pr.age ?? 0) + dt;
       pr.life -= dt;
-      if (
-        pr.life <= 0 ||
+
+      if (kind === 'chili') {
+        const t = Math.min(1, (pr.age ?? 0) / CHILI_FUSE);
+        const sx = pr.sx ?? p.x;
+        const sy = pr.sy ?? p.y;
+        pr.x = sx + ((pr.tx ?? p.x) - sx) * t;
+        pr.y = sy + ((pr.ty ?? p.y) - sy) * t;
+        if (t >= 1) this.explodeChili(pr);
+        continue;
+      }
+
+      const out =
         pr.x < -ARENA_W / 2 - 40 ||
         pr.x > ARENA_W / 2 + 40 ||
         pr.y < -ARENA_H / 2 - 40 ||
-        pr.y > ARENA_H / 2 + 40
-      ) {
+        pr.y > ARENA_H / 2 + 40;
+      if (pr.life <= 0 || out) {
         pr.dead = true;
         continue;
       }
+
+      if (kind === 'boomerang') {
+        const distP = Math.hypot(p.x - pr.x, p.y - pr.y);
+        if ((pr.age ?? 0) > 0.32) {
+          const inv = 1 / (distP || 1);
+          const k = Math.min(1, dt * 10);
+          pr.vx += ((p.x - pr.x) * inv * 320 - pr.vx) * k;
+          pr.vy += ((p.y - pr.y) * inv * 320 - pr.vy) * k;
+          if (distP < 16) {
+            pr.dead = true;
+            continue;
+          }
+        }
+        pr.x += pr.vx * dt;
+        pr.y += pr.vy * dt;
+        const set = pr.hitSet ?? (pr.hitSet = new Set());
+        for (const e of this.enemies) {
+          if (e.dead || set.has(e)) continue;
+          if (Math.hypot(e.x - pr.x, e.y - pr.y) < e.radius + pr.radius) {
+            set.add(e);
+            this.hurtEnemy(e, pr.damage);
+            this.spawnSparks(pr.x, pr.y, 0xffe58a, 3, 60);
+          }
+        }
+        continue;
+      }
+
+      pr.x += pr.vx * dt;
+      pr.y += pr.vy * dt;
+
       if (pr.friendly) {
         for (const e of this.enemies) {
           if (e.dead) continue;
@@ -1033,6 +1326,29 @@ export class Game {
       } else if (Math.hypot(p.x - pr.x, p.y - pr.y) < 8 + pr.radius) {
         pr.dead = true;
         this.hurtPlayer(pr.damage, pr.x, pr.y);
+      }
+    }
+  }
+
+  private explodeChili(pr: Projectile) {
+    pr.dead = true;
+    const x = pr.tx ?? pr.x;
+    const y = pr.ty ?? pr.y;
+    const radius = 44;
+    this.sfx.explode();
+    this.renderer.addShake(2.5, 0.18);
+    this.effects.push({ kind: 'ring', x, y, rot: 0, life: 0.3, maxLife: 0.3, radius });
+    this.spawnSparks(x, y, 0xff8a3c, 14, 150);
+    this.spawnSparks(x, y, 0xffd75e, 8, 100);
+    this.zones.push({ x, y, radius: 34, life: 2, maxLife: 2, tick: 0 });
+    for (const e of this.enemies.slice()) {
+      if (e.dead) continue;
+      if (Math.hypot(e.x - x, e.y - y) < radius + e.radius) {
+        this.hurtEnemy(e, pr.damage);
+        if (!e.dead) {
+          e.burnTime = Math.max(e.burnTime, 2);
+          e.burnDps = Math.max(e.burnDps, 4);
+        }
       }
     }
   }
@@ -1086,6 +1402,35 @@ export class Game {
       ft.y += ft.vy * dt;
       ft.vy *= Math.max(0, 1 - 2 * dt);
     }
+    for (const z of this.zones) {
+      z.life -= dt;
+      z.tick -= dt;
+      if (Math.random() < dt * 10) {
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.random() * z.radius;
+        this.particles.push({
+          x: z.x + Math.cos(a) * r,
+          y: z.y + Math.sin(a) * r,
+          vx: rand(-8, 8),
+          vy: rand(12, 30),
+          life: 0.35,
+          maxLife: 0.35,
+          size: 3,
+          color: 0xff9a4a,
+        });
+      }
+      if (z.tick <= 0 && z.life > 0) {
+        z.tick = 0.35;
+        for (const e of this.enemies.slice()) {
+          if (e.dead) continue;
+          if (Math.hypot(e.x - z.x, e.y - z.y) < z.radius + e.radius) {
+            e.burnTime = Math.max(e.burnTime, 1.5);
+            e.burnDps = Math.max(e.burnDps, 3);
+            this.hurtEnemy(e, 4);
+          }
+        }
+      }
+    }
   }
 
   private updateWave(dt: number) {
@@ -1119,6 +1464,15 @@ export class Game {
     // 背景装饰（始终在角色之下）
     for (const d of this.decor) {
       batch.push({ frame: d.frame, x: d.x, y: d.y, w: d.w, h: d.h, order: -1000 - d.y * 0.01 });
+    }
+
+    // 火焰区域
+    for (const z of this.zones) {
+      const lifeT = z.life / z.maxLife;
+      const pulse = 0.6 + 0.4 * Math.sin(this.time * 12 + z.x);
+      const r = z.radius * (0.85 + 0.15 * pulse);
+      batch.push({ frame: 'ring', x: z.x, y: z.y, w: r * 2, h: r * 2, alpha: Math.min(1, lifeT * 2) * 0.45, tint: 0xff7a3c, order: -2000 });
+      batch.push({ frame: 'ring', x: z.x, y: z.y, w: r * 1.2, h: r * 1.2, alpha: Math.min(1, lifeT * 2) * 0.3, tint: 0xffd75e, order: -1999 });
     }
 
     // 掉落物
@@ -1166,6 +1520,41 @@ export class Game {
       }
       const w = f.w * e.scale * pop;
       const h = f.h * e.scale * pop * sy;
+
+      // 攻击预警线
+      if (e.type === 'sparrow' && e.windup > 0) {
+        const ang = Math.atan2(this.player.y - e.y, this.player.x - e.x);
+        const len = 130;
+        const prog = 1 - Math.max(0, e.windup) / 0.5;
+        batch.push({
+          frame: 'spark',
+          x: e.x + Math.cos(ang) * (len / 2),
+          y: e.y + Math.sin(ang) * (len / 2),
+          w: len,
+          h: 1 + prog * 1.5,
+          rot: ang,
+          alpha: 0.12 + prog * 0.38,
+          tint: 0xff5a3c,
+          order: -e.y + 0.25,
+        });
+      }
+      if (e.type === 'vole' && e.windup > 0) {
+        const ang = Math.atan2(e.dashDirY, e.dashDirX);
+        const len = 130;
+        const pulse = 0.5 + 0.5 * Math.sin(this.time * 24);
+        batch.push({
+          frame: 'spark',
+          x: e.x + e.dashDirX * (len / 2),
+          y: e.y + e.dashDirY * (len / 2),
+          w: len,
+          h: 3 + pulse * 2,
+          rot: ang,
+          alpha: 0.25 + pulse * 0.35,
+          tint: 0xff4a3c,
+          order: -e.y + 0.25,
+        });
+      }
+
       batch.push({
         frame: 'shadow',
         x: e.x,
@@ -1183,8 +1572,8 @@ export class Game {
         h,
         rot,
         order: -e.y,
-        flash: e.flash > 0 ? Math.min(1, e.flash / 0.12) : 0,
-        tint: e.elite ? 0xfff0c8 : undefined,
+        flash: e.flash > 0 ? Math.min(1, e.flash / 0.12) : e.windup > 0 ? 0.18 + 0.18 * Math.sin(this.time * 26) : 0,
+        tint: e.elite ? 0xfff0c8 : e.boss && e.hp < e.maxHp * 0.5 ? 0xffc2b0 : undefined,
       });
     }
 
@@ -1237,16 +1626,26 @@ export class Game {
     // 子弹
     for (const pr of this.projectiles) {
       if (pr.dead) continue;
-      batch.push({
-        frame: 'projectile',
-        x: pr.x,
-        y: pr.y,
-        w: 6 * pr.scale,
-        h: 6 * pr.scale,
-        rot: pr.friendly ? this.time * 10 : this.time * 4,
-        tint: pr.friendly ? undefined : 0xff9a7a,
-        order: -pr.y + 0.2,
-      });
+      const kind: ProjectileKind = pr.kind ?? (pr.friendly ? 'seed' : 'enemy');
+      if (kind === 'boomerang') {
+        batch.push({ frame: 'frisbee', x: pr.x, y: pr.y, w: 13, h: 13, rot: this.time * 15, order: -pr.y + 0.2 });
+      } else if (kind === 'chili') {
+        const t = Math.min(1, (pr.age ?? 0) / CHILI_FUSE);
+        const arc = Math.sin(t * Math.PI) * 14;
+        batch.push({ frame: 'shadow', x: pr.x, y: pr.y - 2, w: 8, h: 4, alpha: 0.6, order: -pr.y - 0.1 });
+        batch.push({ frame: 'projectile', x: pr.x, y: pr.y + arc, w: 9, h: 9, rot: this.time * 9, tint: 0xff6a4a, order: -pr.y + 0.2 });
+      } else {
+        batch.push({
+          frame: 'projectile',
+          x: pr.x,
+          y: pr.y,
+          w: 6 * pr.scale,
+          h: 6 * pr.scale,
+          rot: pr.friendly ? this.time * 10 : this.time * 4,
+          tint: pr.friendly ? undefined : 0xff9a7a,
+          order: -pr.y + 0.2,
+        });
+      }
     }
 
     // 攻击/预警特效
@@ -1327,6 +1726,7 @@ export class Game {
         timeLeft: this.waveTime,
         isBoss: !!def?.boss,
         materials: p.materials,
+        dashPct: Math.max(0, Math.min(1, 1 - p.dashCd / DASH_COOLDOWN)),
         weapons: p.weapons.map((w) => ({ name: WEAPONS[w.id]?.name ?? w.id, level: w.level })),
         boss: boss ? { name: ENEMIES[boss.type]?.name ?? 'BOSS', hp: boss.hp, maxHp: boss.maxHp } : undefined,
       });

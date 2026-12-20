@@ -111,6 +111,19 @@ body {
   background: linear-gradient(180deg, #ffeca0 0%, #f5b942 65%, #d99a22 100%);
 }
 
+.bar.dash {
+  width: 8em;
+  height: 1.1em;
+}
+
+.bar.dash .fill {
+  background: linear-gradient(180deg, #9be7ff 0%, #4db8e8 65%, #2f8fc2 100%);
+}
+
+.bar.dash.ready .fill {
+  background: linear-gradient(180deg, #c9f7a8 0%, #6fd35a 65%, #4aa83c 100%);
+}
+
 .bar.boss {
   width: 100%;
   height: 1.15em;
@@ -292,9 +305,63 @@ body {
 }
 
 .pause-panel {
-  width: min(22em, 86%);
+  width: min(36em, 92%);
   text-align: center;
   padding: 1.5em 1.6em 1.7em;
+}
+
+.stats-compact {
+  margin: 0.9em 0 0;
+  font-size: 0.76em;
+  gap: 0.4em 0.6em;
+}
+
+.stats-compact > div {
+  padding: 0.32em 0.6em;
+}
+
+.wave-banner {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  transform: translate(-50%, -50%);
+  font-size: 2.3em;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #fff6dc;
+  text-shadow:
+    0 0.08em 0 #6b4a2f,
+    0.08em 0 0 #6b4a2f,
+    -0.08em 0 0 #6b4a2f,
+    0 0.14em 0 #46301f;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wave-banner.show {
+  animation: bannerIn 1.3s ease-out forwards;
+}
+
+@keyframes bannerIn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+  30% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -62%) scale(1);
+  }
 }
 
 .pause-actions {

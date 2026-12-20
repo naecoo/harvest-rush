@@ -6,6 +6,7 @@ export class Sfx {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private lastAt: Record<string, number> = {};
+  private musicTimer: number | null = null;
 
   unlock() {
     this.ensure();
@@ -41,10 +42,11 @@ export class Sfx {
     type?: OscillatorType;
     vol?: number;
     delay?: number;
+    at?: number;
   }) {
     const ctx = this.ensure();
     if (!ctx || !this.master) return;
-    const t0 = ctx.currentTime + (o.delay ?? 0);
+    const t0 = o.at ?? ctx.currentTime + (o.delay ?? 0);
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = o.type ?? 'square';
@@ -59,10 +61,10 @@ export class Sfx {
     osc.stop(t0 + o.dur + 0.03);
   }
 
-  private noise(dur: number, vol: number, lowpass = 2000, delay = 0) {
+  private noise(dur: number, vol: number, lowpass = 2000, delay = 0, at?: number) {
     const ctx = this.ensure();
     if (!ctx || !this.master) return;
-    const t0 = ctx.currentTime + delay;
+    const t0 = at ?? ctx.currentTime + delay;
     const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
@@ -79,7 +81,69 @@ export class Sfx {
     src.start(t0);
   }
 
+  // ───────── 音乐（程序化轻快田园循环） ─────────
+
+  private static readonly CHORDS = [
+    [261.63, 329.63, 392.0],
+    [220.0, 261.63, 329.63],
+    [174.61, 220.0, 261.63],
+    [196.0, 246.94, 293.66],
+  ];
+
+  private static readonly LEAD = [
+    523.25, 0, 659.25, 587.33, 523.25, 0, 783.99, 0, 659.25, 0, 587.33, 523.25, 440.0, 0, 392.0, 0,
+  ];
+
+  startMusic() {
+    const ctx = this.ensure();
+    if (!ctx || this.musicTimer !== null) return;
+    const stepDur = 0.3;
+    let step = 0;
+    let nextTime = ctx.currentTime + 0.12;
+    const schedule = () => {
+      if (!this.ctx) return;
+      while (nextTime < this.ctx.currentTime + 0.7) {
+        const at = nextTime;
+        const chord = Sfx.CHORDS[Math.floor(step / 4) % 4];
+        if (step % 4 === 0) {
+          this.tone({ freq: chord[0] / 2, dur: 0.55, type: 'triangle', vol: 0.075, at });
+        }
+        if (step % 2 === 0) {
+          this.tone({ freq: chord[(step / 2) % 3], dur: 0.2, type: 'triangle', vol: 0.026, at });
+        }
+        const lead = Sfx.LEAD[step % 16];
+        if (lead > 0) {
+          this.tone({ freq: lead, dur: 0.24, type: 'square', vol: 0.026, at });
+        }
+        if (step % 2 === 1) {
+          this.noise(0.04, 0.012, 7000, 0, at);
+        }
+        nextTime += stepDur;
+        step++;
+      }
+    };
+    schedule();
+    this.musicTimer = window.setInterval(schedule, 120);
+  }
+
+  stopMusic() {
+    if (this.musicTimer !== null) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
+  }
+
   // ───────── 游戏音效 ─────────
+
+  dash() {
+    this.noise(0.16, 0.12, 2200);
+    this.tone({ freq: 380, to: 720, dur: 0.12, type: 'triangle', vol: 0.1 });
+  }
+
+  explode() {
+    this.noise(0.26, 0.18, 1000);
+    this.tone({ freq: 160, to: 60, dur: 0.22, type: 'sawtooth', vol: 0.14 });
+  }
 
   pickup() {
     if (!this.allow('pickup', 45)) return;

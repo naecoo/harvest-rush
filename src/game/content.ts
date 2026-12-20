@@ -9,6 +9,16 @@ export interface Stats {
   pickupRange: number;
   regen: number;
   harvest: number;
+  /** 受击时对周围敌人造成的反伤 */
+  thorns: number;
+  /** 击杀时向四周迸发的种子数量 */
+  dandelion: number;
+  /** 额外蜜蜂数量 */
+  beeBonus: number;
+  /** 蜜蜂伤害倍率 */
+  beeDmgMult: number;
+  /** 攻击附带的灼烧（每秒伤害） */
+  burn: number;
 }
 
 export function baseStats(): Stats {
@@ -23,6 +33,11 @@ export function baseStats(): Stats {
     pickupRange: 75,
     regen: 0,
     harvest: 0,
+    thorns: 0,
+    dandelion: 0,
+    beeBonus: 0,
+    beeDmgMult: 1,
+    burn: 0,
   };
 }
 
@@ -45,6 +60,10 @@ export const ITEMS: ItemDef[] = [
   { id: 'telescope', name: '望远镜', desc: '拾取范围 +25', price: 14, apply: (s) => { s.pickupRange += 25; } },
   { id: 'coin', name: '幸运硬币', desc: '暴击伤害 +25%', price: 18, apply: (s) => { s.critDmg += 0.25; } },
   { id: 'fertilizer', name: '肥料袋', desc: '每波结束收获 +4', price: 16, apply: (s) => { s.harvest += 4; } },
+  { id: 'thorn', name: '荆棘藤', desc: '受击反伤 25', price: 18, apply: (s) => { s.thorns += 25; } },
+  { id: 'dandelion', name: '蒲公英', desc: '击杀迸发 4 颗种子', price: 22, apply: (s) => { s.dandelion += 4; } },
+  { id: 'queen', name: '蜂后', desc: '蜜蜂 +1，伤害 +30%', price: 22, apply: (s) => { s.beeBonus += 1; s.beeDmgMult += 0.3; } },
+  { id: 'oil', name: '火焰油', desc: '攻击附带灼烧 3/秒', price: 20, apply: (s) => { s.burn += 3; } },
 ];
 
 export const ITEM_MAP: Record<string, ItemDef> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
@@ -60,9 +79,13 @@ export const WEAPONS: Record<string, WeaponDef> = {
   sickle: { id: 'sickle', name: '镰刀', desc: '近战扇形', price: 22 },
   slingshot: { id: 'slingshot', name: '弹弓', desc: '远程自动', price: 24 },
   beehive: { id: 'beehive', name: '蜂巢', desc: '召唤蜜蜂', price: 28 },
+  frisbee: { id: 'frisbee', name: '回旋飞盘', desc: '回旋穿透', price: 26 },
+  chili: { id: 'chili', name: '辣椒炸弹', desc: '范围爆炸灼烧', price: 28 },
 };
 
 export const WEAPON_IDS = Object.keys(WEAPONS);
+
+export const MAX_WEAPON_SLOTS = 6;
 
 export function upgradePrice(level: number, base: number): number {
   return Math.round(base * 0.6 + 10 * level);
@@ -81,11 +104,11 @@ export interface EnemyDef {
 }
 
 export const ENEMIES: Record<string, EnemyDef> = {
-  snail: { type: 'snail', name: '蜗牛', hp: 26, speed: 20, damage: 8, radius: 8, drop: 4, sprite: 'snail', scale: 1 },
-  aphid: { type: 'aphid', name: '蚜虫', hp: 7, speed: 54, damage: 4, radius: 5, drop: 1, sprite: 'aphid', scale: 1 },
-  ladybug: { type: 'ladybug', name: '瓢虫', hp: 18, speed: 34, damage: 6, radius: 7, drop: 3, sprite: 'ladybug', scale: 1 },
-  sparrow: { type: 'sparrow', name: '麻雀', hp: 14, speed: 40, damage: 6, radius: 7, drop: 3, sprite: 'sparrow', scale: 1 },
-  vole: { type: 'vole', name: '田鼠大王', hp: 420, speed: 26, damage: 14, radius: 20, drop: 40, sprite: 'vole', scale: 2 },
+  snail: { type: 'snail', name: '蜗牛', hp: 26, speed: 26, damage: 8, radius: 8, drop: 4, sprite: 'snail', scale: 1 },
+  aphid: { type: 'aphid', name: '蚜虫', hp: 7, speed: 60, damage: 4, radius: 5, drop: 1, sprite: 'aphid', scale: 1 },
+  ladybug: { type: 'ladybug', name: '瓢虫', hp: 18, speed: 42, damage: 6, radius: 7, drop: 3, sprite: 'ladybug', scale: 1 },
+  sparrow: { type: 'sparrow', name: '麻雀', hp: 14, speed: 46, damage: 6, radius: 7, drop: 3, sprite: 'sparrow', scale: 1 },
+  vole: { type: 'vole', name: '田鼠大王', hp: 420, speed: 30, damage: 14, radius: 20, drop: 40, sprite: 'vole', scale: 2 },
 };
 
 export interface WaveDef {
@@ -100,30 +123,30 @@ export interface WaveDef {
 const mix = (...types: [string, number][]) => types.map(([type, w]) => ({ type, w }));
 
 export const WAVES: WaveDef[] = [
-  { duration: 20, interval: 1.25, count: 1, types: mix(['aphid', 7], ['snail', 3]) },
-  { duration: 20, interval: 1.15, count: 1, types: mix(['aphid', 6], ['snail', 3], ['ladybug', 1]) },
-  { duration: 25, interval: 1.05, count: 1, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2]) },
-  { duration: 25, interval: 1.0, count: 2, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2]) },
-  { duration: 25, interval: 0.95, count: 2, types: mix(['aphid', 4], ['snail', 3], ['ladybug', 3]), elite: 1 },
-  { duration: 30, interval: 0.95, count: 2, types: mix(['aphid', 4], ['snail', 3], ['ladybug', 2], ['sparrow', 2]) },
-  { duration: 30, interval: 0.9, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
-  { duration: 35, interval: 0.88, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 3]) },
-  { duration: 35, interval: 0.85, count: 3, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
-  { duration: 60, interval: 1.1, count: 2, types: mix(['aphid', 4], ['snail', 2]), boss: 'vole' },
-  { duration: 40, interval: 0.85, count: 3, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 1]) },
-  { duration: 40, interval: 0.82, count: 3, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 3]) },
-  { duration: 45, interval: 0.8, count: 3, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2]) },
-  { duration: 45, interval: 0.78, count: 4, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2]) },
-  { duration: 45, interval: 0.75, count: 4, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 2], ['snail', 2]), elite: 2 },
-  { duration: 50, interval: 0.72, count: 4, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
-  { duration: 50, interval: 0.7, count: 4, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
-  { duration: 55, interval: 0.68, count: 5, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
-  { duration: 55, interval: 0.65, count: 5, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
-  { duration: 60, interval: 1.0, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2]), boss: 'vole' },
+  { duration: 15, interval: 0.95, count: 1, types: mix(['aphid', 7], ['snail', 3]) },
+  { duration: 15, interval: 0.9, count: 1, types: mix(['aphid', 6], ['snail', 3], ['ladybug', 1]) },
+  { duration: 18, interval: 0.85, count: 1, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2]) },
+  { duration: 18, interval: 0.82, count: 2, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2]) },
+  { duration: 18, interval: 0.8, count: 2, types: mix(['aphid', 4], ['snail', 3], ['ladybug', 3]), elite: 1 },
+  { duration: 20, interval: 0.8, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
+  { duration: 20, interval: 0.78, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
+  { duration: 22, interval: 0.76, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 3]) },
+  { duration: 22, interval: 0.74, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
+  { duration: 45, interval: 1.0, count: 2, types: mix(['aphid', 4], ['snail', 2]), boss: 'vole' },
+  { duration: 22, interval: 0.74, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 1]) },
+  { duration: 22, interval: 0.72, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 3]) },
+  { duration: 24, interval: 0.7, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2]) },
+  { duration: 24, interval: 0.68, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2]) },
+  { duration: 24, interval: 0.66, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 2], ['snail', 2]), elite: 2 },
+  { duration: 25, interval: 0.64, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
+  { duration: 25, interval: 0.62, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
+  { duration: 26, interval: 0.6, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
+  { duration: 26, interval: 0.58, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
+  { duration: 50, interval: 1.0, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2]), boss: 'vole' },
 ];
 
 export function xpToNext(level: number): number {
-  return Math.floor(10 * Math.pow(1.12, level - 1));
+  return Math.floor(16 * Math.pow(1.16, level - 1));
 }
 
 export function pickWeighted(types: { type: string; w: number }[]): string {

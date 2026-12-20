@@ -50,7 +50,7 @@ const PALETTE: Record<string, string> = {
 };
 
 /** 这些精灵（敌人/掉落物）自动加一圈奶白色外描边，与草地拉开对比 */
-const OUTLINED = new Set(['snail', 'aphid', 'ladybug', 'sparrow', 'vole', 'bee', 'pickup']);
+const OUTLINED = new Set(['snail', 'aphid', 'ladybug', 'sparrow', 'vole', 'bee', 'pickup', 'frisbee']);
 const OUTLINE_COLOR = '#fff8e0';
 
 const SPRITES: Record<string, string[]> = {
@@ -174,6 +174,18 @@ const SPRITES: Record<string, string[]> = {
     '....oNnnnnnnnnnnnnnnNo..',
     '.....oooooooooooooooo...',
     '........................',
+  ],
+  frisbee: [
+    '..oooooo..',
+    '.oyyyyyyo.',
+    'oyyyyyyyyo',
+    'oyo....oyo',
+    'oyo....oyo',
+    'oyo....oyo',
+    'oyo....oyo',
+    'oyyyyyyyyo',
+    '.oyyyyyyo.',
+    '..oooooo..',
   ],
   pickup: [
     '..oooo..',
