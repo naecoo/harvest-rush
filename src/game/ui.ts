@@ -53,12 +53,27 @@ export interface MenuCharView {
   selected: boolean;
 }
 
+export interface MenuModeView {
+  id: string;
+  name: string;
+  unlocked: boolean;
+  selected: boolean;
+}
+
 export interface MenuView {
   bestWave: number;
   wins: number;
   badges: number;
   chars: MenuCharView[];
   selectedDesc: string;
+  modes: MenuModeView[];
+  selectedModeDesc: string;
+}
+
+export interface SettingsView {
+  sound: boolean;
+  shake: boolean;
+  particles: boolean;
 }
 
 export interface UiCallbacks {
@@ -72,6 +87,11 @@ export interface UiCallbacks {
   onResume: () => void;
   onSelectChar: (id: string) => void;
   onToggleMute: () => void;
+  onSelectMode: (id: string) => void;
+  onOpenSettings: () => void;
+  onToggleSetting: (key: string) => void;
+  onCloseSettings: () => void;
+  onMenu: () => void;
 }
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -154,11 +174,13 @@ export class Ui {
         <div class="stats stats-compact">${rows}</div>
         <div class="pause-actions">
           <button class="btn primary" id="btn-resume">继续</button>
+          <button class="btn" id="btn-settings-pause">设置</button>
           <button class="btn" id="btn-restart">重新开始</button>
         </div>
       </div>
     `;
     this.overlay.querySelector('#btn-resume')?.addEventListener('click', () => this.cb.onResume());
+    this.overlay.querySelector('#btn-settings-pause')?.addEventListener('click', () => this.cb.onOpenSettings());
     this.overlay.querySelector('#btn-restart')?.addEventListener('click', () => this.cb.onRestart());
   }
 
@@ -190,19 +212,59 @@ export class Ui {
       </button>`,
       )
       .join('');
+    const modes = view.modes
+      .map(
+        (m) => `
+      <button class="mode ${m.selected ? 'selected' : ''} ${m.unlocked ? '' : 'locked'}" data-id="${m.id}">
+        ${m.name}${m.unlocked ? '' : '<span class="char-cost">锁</span>'}
+      </button>`,
+      )
+      .join('');
     this.overlay.innerHTML = `
       <div class="panel menu-panel">
         <h1 class="title">丰收大作战</h1>
         <div class="char-row">${chars}</div>
         <div class="char-desc">${view.selectedDesc}</div>
+        <div class="mode-row"><span class="row-label">模式</span>${modes}</div>
+        <div class="mode-desc">${view.selectedModeDesc}</div>
         <div class="menu-meta">${view.badges} 徽章${view.bestWave > 0 ? ` · 最佳 第 ${view.bestWave} 波${view.wins > 0 ? ` · 通关 ${view.wins}` : ''}` : ''}</div>
-        <button class="btn primary big" id="btn-start">开始游戏</button>
+        <div class="menu-actions">
+          <button class="btn primary big" id="btn-start">开始游戏</button>
+          <button class="btn ghost" id="btn-settings">设置</button>
+        </div>
       </div>
     `;
     this.overlay.querySelectorAll<HTMLButtonElement>('.char').forEach((btn) => {
       btn.addEventListener('click', () => this.cb.onSelectChar(btn.dataset.id ?? ''));
     });
+    this.overlay.querySelectorAll<HTMLButtonElement>('.mode').forEach((btn) => {
+      btn.addEventListener('click', () => this.cb.onSelectMode(btn.dataset.id ?? ''));
+    });
     $('#btn-start').addEventListener('click', () => this.cb.onStart());
+    $('#btn-settings').addEventListener('click', () => this.cb.onOpenSettings());
+  }
+
+  showSettings(view: SettingsView) {
+    this.overlay.classList.remove('hidden');
+    const row = (label: string, key: string, on: boolean) => `
+      <div class="setting-row"><span>${label}</span><button class="toggle ${on ? 'on' : ''}" data-k="${key}">${on ? '开' : '关'}</button></div>`;
+    this.overlay.innerHTML = `
+      <div class="panel settings-panel">
+        <div class="panel-title">设置</div>
+        <div class="setting-rows">
+          ${row('音效', 'sound', view.sound)}
+          ${row('震屏', 'shake', view.shake)}
+          ${row('粒子', 'particles', view.particles)}
+        </div>
+        <div class="pause-actions">
+          <button class="btn primary" id="btn-settings-back">返回</button>
+        </div>
+      </div>
+    `;
+    this.overlay.querySelectorAll<HTMLButtonElement>('.toggle').forEach((btn) => {
+      btn.addEventListener('click', () => this.cb.onToggleSetting(btn.dataset.k ?? ''));
+    });
+    this.overlay.querySelector('#btn-settings-back')?.addEventListener('click', () => this.cb.onCloseSettings());
   }
 
   showHud() {
@@ -294,10 +356,14 @@ export class Ui {
           <div><span>击退敌人</span><b>${view.kills}</b></div>
           <div><span>收获收成</span><b>${Math.floor(view.totalMaterials)}</b></div>
         </div>
-        <button class="btn primary big" id="btn-restart">再来一局</button>
+        <div class="pause-actions">
+          <button class="btn primary big" id="btn-restart">再来一局</button>
+          <button class="btn ghost" id="btn-menu">菜单</button>
+        </div>
       </div>
     `;
     this.overlay.querySelector('#btn-restart')?.addEventListener('click', () => this.cb.onRestart());
+    this.overlay.querySelector('#btn-menu')?.addEventListener('click', () => this.cb.onMenu());
   }
 
   updateHud(s: HudState) {
@@ -307,7 +373,7 @@ export class Ui {
     const xpPct = Math.max(0, Math.min(100, (s.xp / s.xpNeed) * 100));
     this.xpFill.style.width = `${xpPct}%`;
     this.xpText.textContent = `Lv.${s.level}`;
-    this.waveText.textContent = `第 ${s.wave} / ${s.waveTotal} 波`;
+    this.waveText.textContent = s.waveTotal > 0 ? `第 ${s.wave} / ${s.waveTotal} 波` : `第 ${s.wave} 波`;
     this.waveTimer.textContent = s.isBoss ? '击败 BOSS' : `${Math.max(0, Math.ceil(s.timeLeft))}s`;
     this.matText.textContent = `${Math.floor(s.materials)}`;
     this.dashFill.style.width = `${Math.round(s.dashPct * 100)}%`;

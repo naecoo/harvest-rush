@@ -207,6 +207,35 @@ export const CHARACTERS: CharacterDef[] = [
   },
 ];
 
+export type ModeId = 'normal' | 'hard' | 'endless';
+
+export interface ModeDef {
+  id: ModeId;
+  name: string;
+  desc: string;
+  winReq: number;
+}
+
+export const MODES: ModeDef[] = [
+  { id: 'normal', name: '普通', desc: '标准田园', winReq: 0 },
+  { id: 'hard', name: '枯萎季', desc: '敌人更强 · 收成 +20%', winReq: 0 },
+  { id: 'endless', name: '无尽', desc: '通关后仍可继续挑战', winReq: 1 },
+];
+
+/** 获取波次定义：前 20 波固定，之后为无尽模式生成 */
+export function waveDef(n: number): WaveDef {
+  if (n <= WAVES.length) return WAVES[n - 1];
+  const boss = n % 20 === 0 ? 'crow' : n % 10 === 0 ? 'vole' : undefined;
+  return {
+    duration: boss ? 50 : 35,
+    interval: Math.max(0.45, 0.62 - n * 0.002),
+    count: 2,
+    types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]),
+    elite: !boss && n % 5 === 0 ? 2 : undefined,
+    boss,
+  };
+}
+
 export function xpToNext(level: number): number {
   return Math.floor(16 * Math.pow(1.16, level - 1));
 }

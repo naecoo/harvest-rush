@@ -24,15 +24,16 @@ const ui = new Ui(uiRoot, {
   onPause: () => game.pause(),
   onResume: () => game.resume(),
   onSelectChar: (id) => game.selectCharacter(id),
-  onToggleMute: () => {
-    const m = sfx.toggleMute();
-    ui.updateMute(m);
-  },
+  onToggleMute: () => game.toggleSound(),
+  onSelectMode: (id) => game.selectMode(id),
+  onOpenSettings: () => game.openSettings(),
+  onToggleSetting: (key) => game.toggleSetting(key),
+  onCloseSettings: () => game.closeSettings(),
+  onMenu: () => game.returnToMenu(),
 });
 
-ui.updateMute(sfx.isMuted);
-
 game = new Game(renderer, input, ui, sfx);
+ui.updateMute(sfx.isMuted);
 
 // 首次用户手势解锁音频
 const unlock = () => sfx.unlock();

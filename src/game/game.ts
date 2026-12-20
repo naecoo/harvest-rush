@@ -14,8 +14,11 @@ import {
   upgradePrice,
   MAX_WEAPON_SLOTS,
   CHARACTERS,
+  MODES,
+  waveDef,
   type Stats,
   type ItemDef,
+  type ModeId,
 } from './content';
 import { Ui, type ShopView, type EndView, type MenuView } from './ui';
 
@@ -215,6 +218,13 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 const META_KEY = 'harvest_rush_meta_v1';
+const SETTINGS_KEY = '{{SECRET_kw8j06fe}}';
+
+interface SettingsState {
+  sound: boolean;
+  shake: boolean;
+  particles: boolean;
+}
 const DASH_COOLDOWN = 2.2;
 const DASH_TIME = 0.14;
 const DASH_SPEED = 620;
@@ -253,6 +263,10 @@ export class Game {
   private badges = 0;
   private unlocked = new Set<string>();
   private selectedChar = 'ahe';
+  private mode: ModeId = 'normal';
+  private settings: SettingsState = { sound: true, shake: true, particles: true };
+  private settingsReturn: 'menu' | 'pause' = 'menu';
+  private inSettings = false;
 
   constructor(
     private renderer: Renderer,
@@ -261,6 +275,8 @@ export class Game {
     private sfx: Sfx,
   ) {
     this.loadMeta();
+    this.loadSettings();
+    this.sfx.setMuted(!this.settings.sound);
     this.input.onPress = (code) => this.handleKey(code);
     this.resetPlayer();
     this.buildDecor();
@@ -277,14 +293,85 @@ export class Game {
       selected: this.selectedChar === c.id,
     }));
     const sel = CHARACTERS.find((c) => c.id === this.selectedChar) ?? CHARACTERS[0];
+    const modes = MODES.map((m) => ({
+      id: m.id,
+      name: m.name,
+      unlocked: this.wins >= m.winReq,
+      selected: this.mode === m.id,
+    }));
+    const selMode = MODES.find((m) => m.id === this.mode) ?? MODES[0];
     const view: MenuView = {
       bestWave: this.bestWave,
       wins: this.wins,
       badges: this.badges,
       chars,
       selectedDesc: `${sel.name} · ${sel.desc}`,
+      modes,
+      selectedModeDesc: `${selMode.name} · ${selMode.desc}`,
     };
     this.ui.showMenu(view);
+  }
+
+  selectMode(id: string) {
+    if (this.state !== 'menu') return;
+    const m = MODES.find((x) => x.id === id);
+    if (!m || this.wins < m.winReq) return;
+    this.mode = m.id;
+    this.saveMeta();
+    this.showMenuView();
+  }
+
+  toggleSound() {
+    this.settings.sound = !this.settings.sound;
+    this.sfx.setMuted(!this.settings.sound);
+    this.ui.updateMute(!this.settings.sound);
+    this.saveSettings();
+  }
+
+  openSettings() {
+    if (this.state === 'menu') this.settingsReturn = 'menu';
+    else if (this.state === 'playing' && this.paused) this.settingsReturn = 'pause';
+    else return;
+    this.inSettings = true;
+    this.ui.showSettings({ ...this.settings });
+  }
+
+  toggleSetting(key: string) {
+    if (key === 'sound') {
+      this.toggleSound();
+    } else if (key === 'shake') {
+      this.settings.shake = !this.settings.shake;
+      this.saveSettings();
+    } else if (key === 'particles') {
+      this.settings.particles = !this.settings.particles;
+      this.saveSettings();
+    }
+    this.ui.showSettings({ ...this.settings });
+  }
+
+  closeSettings() {
+    this.inSettings = false;
+    if (this.settingsReturn === 'pause') this.ui.showPause(this.buildStatsView());
+    else this.showMenuView();
+  }
+
+  returnToMenu() {
+    this.sfx.stopMusic();
+    this.state = 'menu';
+    this.paused = false;
+    this.inSettings = false;
+    this.enemies = [];
+    this.projectiles = [];
+    this.pickups = [];
+    this.particles = [];
+    this.effects = [];
+    this.floatTexts = [];
+    this.zones = [];
+    this.scarecrows = [];
+    this.afterimages = [];
+    this.resetPlayer();
+    this.renderer.updateCamera(0, 0, 0, true);
+    this.showMenuView();
   }
 
   selectCharacter(id: string) {
@@ -315,12 +402,16 @@ export class Game {
           badges?: number;
           unlocked?: string[];
           selected?: string;
+          mode?: string;
         };
         this.bestWave = data.bestWave ?? 0;
         this.wins = data.wins ?? 0;
         this.badges = data.badges ?? 0;
         this.unlocked = new Set(data.unlocked ?? []);
         this.selectedChar = data.selected ?? 'ahe';
+        if (data.mode === 'normal' || data.mode === 'hard' || data.mode === 'endless') {
+          this.mode = data.mode;
+        }
       }
     } catch {
       /* ignore */
@@ -329,6 +420,8 @@ export class Game {
       if (c.cost === 0) this.unlocked.add(c.id);
     }
     if (!this.unlocked.has(this.selectedChar)) this.selectedChar = 'ahe';
+    const mdef = MODES.find((m) => m.id === this.mode);
+    if (!mdef || this.wins < mdef.winReq) this.mode = 'normal';
   }
 
   private saveMeta() {
@@ -341,8 +434,35 @@ export class Game {
           badges: this.badges,
           unlocked: [...this.unlocked],
           selected: this.selectedChar,
+          mode: this.mode,
         }),
       );
+    } catch {
+      /* ignore */
+    }
+  }
+
+  private loadSettings() {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (raw) {
+        const d = JSON.parse(raw) as Partial<SettingsState>;
+        this.settings = {
+          sound: d.sound ?? !this.sfx.isMuted,
+          shake: d.shake ?? true,
+          particles: d.particles ?? true,
+        };
+      } else {
+        this.settings.sound = !this.sfx.isMuted;
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
+  private saveSettings() {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings));
     } catch {
       /* ignore */
     }
@@ -458,6 +578,7 @@ export class Game {
     this.bossJustDied = false;
     this.accum = 0;
     this.paused = false;
+    this.inSettings = false;
     this.hitStop = 0;
     this.sfx.unlock();
     this.sfx.startMusic();
@@ -543,6 +664,7 @@ export class Game {
   private setPaused(p: boolean) {
     if (this.state !== 'playing' || this.paused === p) return;
     this.paused = p;
+    this.inSettings = false;
     this.accum = 0;
     if (p) this.ui.showPause(this.buildStatsView());
     else this.ui.hideOverlay();
@@ -570,6 +692,10 @@ export class Game {
     ];
   }
 
+  private shake(mag: number, dur = 0.25) {
+    if (this.settings.shake) this.renderer.addShake(mag, dur);
+  }
+
   private tryDash() {
     const p = this.player;
     if (p.dashCd > 0 || p.dashTime > 0) return;
@@ -592,17 +718,20 @@ export class Game {
   }
 
   private handleKey(code: string) {
+    if (code === 'KeyM') {
+      this.toggleSound();
+      return;
+    }
+    if (this.inSettings) {
+      if (code === 'Escape') this.closeSettings();
+      return;
+    }
     if (code === 'Escape' || code === 'KeyP') {
       if (this.state === 'playing') this.setPaused(!this.paused);
       return;
     }
     if (code === 'Space' || code === 'ShiftLeft' || code === 'ShiftRight') {
       if (this.state === 'playing' && !this.paused) this.tryDash();
-      return;
-    }
-    if (code === 'KeyM') {
-      const muted = this.sfx.toggleMute();
-      this.ui.updateMute(muted);
       return;
     }
     if (this.state !== 'levelup') return;
@@ -614,7 +743,7 @@ export class Game {
 
   private startWave(n: number) {
     this.wave = n;
-    const def = WAVES[n - 1];
+    const def = waveDef(n);
     this.waveTime = def?.duration ?? 20;
     this.spawnTimer = 0.5;
     this.afterLevelup = 'play';
@@ -635,7 +764,7 @@ export class Game {
   }
 
   private endWave() {
-    if (this.wave >= 20) {
+    if (this.wave >= 20 && this.mode !== 'endless') {
       this.finish(true);
       return;
     }
@@ -674,7 +803,7 @@ export class Game {
     this.state = win ? 'win' : 'gameover';
     if (win) this.wins += 1;
     if (this.wave > this.bestWave) this.bestWave = this.wave;
-    const earned = Math.max(1, this.wave) + (win ? 20 : 0);
+    const earned = Math.round((Math.max(1, this.wave) + (win ? 20 : 0)) * (this.mode === 'hard' ? 1.25 : 1));
     this.badges += earned;
     this.saveMeta();
     this.sfx.stopMusic();
@@ -808,16 +937,17 @@ export class Game {
       }
     }
     if (elite) hp *= 12;
+    if (this.mode === 'hard') hp *= 1.3;
     return {
       type,
       x,
       y,
       hp,
       maxHp: hp,
-      speed: def.speed * (elite ? 0.8 : 1),
+      speed: def.speed * (elite ? 0.8 : 1) * (this.mode === 'hard' ? 1.1 : 1),
       radius: def.radius * (elite ? 1.45 : 1),
-      damage: def.damage * (elite ? 1.5 : 1),
-      drop: def.drop * (elite ? 5 : 1),
+      damage: def.damage * (elite ? 1.5 : 1) * (this.mode === 'hard' ? 1.25 : 1),
+      drop: def.drop * (elite ? 5 : 1) * (this.mode === 'hard' ? 1.2 : 1),
       sprite: def.sprite,
       scale: def.scale * (elite ? 1.45 : 1),
       flash: 0,
@@ -858,7 +988,7 @@ export class Game {
       this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.45, maxLife: 0.45, radius: 84 });
       this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.3, maxLife: 0.3, radius: 46, color: 0xff9a6a });
       this.spawnSparks(e.x, e.y, 0xffd75e, 16, 150);
-      this.renderer.addShake(4, 0.3);
+      this.shake(4, 0.3);
       this.hitStop = Math.max(this.hitStop, 0.05);
       this.sfx.explode();
       e.flash = 0.3;
@@ -956,7 +1086,7 @@ export class Game {
     }
     if (e.boss) {
       this.bossJustDied = true;
-      this.renderer.addShake(6, 0.5);
+      this.shake(6, 0.5);
       this.hitStop = 0.1;
       this.sfx.bossDie();
     } else {
@@ -975,6 +1105,7 @@ export class Game {
   }
 
   private spawnSparks(x: number, y: number, color: number, count: number, speed: number) {
+    if (!this.settings.particles) return;
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
       const s = rand(speed * 0.3, speed);
@@ -999,7 +1130,7 @@ export class Game {
     p.hp -= dmg;
     p.invuln = 0.6;
     p.hitFlash = 0.18;
-    this.renderer.addShake(4, 0.25);
+    this.shake(4, 0.25);
     this.ui.flashHurt();
     this.sfx.hurt();
     if (srcX !== undefined && srcY !== undefined) {
@@ -1320,7 +1451,7 @@ export class Game {
           color: 0xffc25a,
         });
         this.sfx.slash();
-        this.renderer.addShake(1.5, 0.1);
+        this.shake(1.5, 0.1);
       } else if (w.id === 'scarecrow') {
         const maxCount = 1 + (w.level >= 3 ? 1 : 0);
         if (this.scarecrows.length < maxCount) {
@@ -1776,7 +1907,7 @@ export class Game {
     const y = pr.ty ?? pr.y;
     const radius = 44;
     this.sfx.explode();
-    this.renderer.addShake(2.5, 0.18);
+    this.shake(2.5, 0.18);
     this.effects.push({ kind: 'ring', x, y, rot: 0, life: 0.3, maxLife: 0.3, radius });
     this.spawnSparks(x, y, 0xff8a3c, 14, 150);
     this.spawnSparks(x, y, 0xffd75e, 8, 100);
@@ -1875,7 +2006,7 @@ export class Game {
   }
 
   private updateWave(dt: number) {
-    const def = WAVES[this.wave - 1];
+    const def = waveDef(this.wave);
     if (!def) return;
     this.waveTime -= dt;
     this.spawnTimer -= dt;
@@ -2085,7 +2216,7 @@ export class Game {
     }
 
     // 冲刺残影
-    for (const a of this.afterimages) {
+    if (this.settings.particles) for (const a of this.afterimages) {
       if (a.life <= 0) continue;
       const af = atlas.frames[a.frame];
       if (!af) continue;
@@ -2226,10 +2357,12 @@ export class Game {
     }
 
     // 粒子
-    for (const pt of this.particles) {
-      if (pt.life <= 0) continue;
-      const t = pt.life / pt.maxLife;
-      batch.push({ frame: 'spark', x: pt.x, y: pt.y, w: pt.size, h: pt.size, alpha: Math.min(1, t * 1.6), tint: pt.color, order: 1000 });
+    if (this.settings.particles) {
+      for (const pt of this.particles) {
+        if (pt.life <= 0) continue;
+        const t = pt.life / pt.maxLife;
+        batch.push({ frame: 'spark', x: pt.x, y: pt.y, w: pt.size, h: pt.size, alpha: Math.min(1, t * 1.6), tint: pt.color, order: 1000 });
+      }
     }
 
     // 伤害飘字
@@ -2257,7 +2390,7 @@ export class Game {
 
     // HUD
     if (this.state === 'playing' || this.state === 'levelup' || this.state === 'shop') {
-      const def = WAVES[this.wave - 1];
+      const def = waveDef(this.wave);
       const boss = this.enemies.find((e) => e.boss && !e.dead);
       this.ui.updateHud({
         hp: p.hp,
@@ -2266,7 +2399,7 @@ export class Game {
         xp: p.xp,
         xpNeed: xpToNext(p.level),
         wave: this.wave,
-        waveTotal: WAVES.length,
+        waveTotal: this.mode === 'endless' ? 0 : WAVES.length,
         timeLeft: this.waveTime,
         isBoss: !!def?.boss,
         materials: p.materials,
