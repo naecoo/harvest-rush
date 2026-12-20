@@ -67,6 +67,8 @@ interface Enemy {
   burnDps: number;
   volleyTimer: number;
   wetTime: number;
+  bossPhase: number;
+  windupKind: string;
 }
 
 interface AfterImage {
@@ -796,9 +798,15 @@ export class Game {
 
   private makeEnemy(type: string, x: number, y: number, elite: boolean): Enemy {
     const def = ENEMIES[type];
-    const isBoss = type === 'vole';
+    const isBoss = type === 'vole' || type === 'crow';
     let hp = def.hp * (1 + 0.09 * Math.max(0, this.wave - 1));
-    if (isBoss) hp = this.wave >= 20 ? 1150 : 420;
+    if (isBoss) {
+      if (type === 'crow') {
+        hp = 1000 * Math.pow(1.75, Math.floor(Math.max(0, this.wave - 20) / 20));
+      } else {
+        hp = 420 * Math.pow(1.75, Math.floor(Math.max(0, this.wave - 10) / 20));
+      }
+    }
     if (elite) hp *= 12;
     return {
       type,
@@ -833,12 +841,29 @@ export class Game {
       burnDps: 0,
       volleyTimer: rand(1.5, 3),
       wetTime: 0,
+      bossPhase: 1,
+      windupKind: '',
     };
   }
 
   private spawnEnemy(type: string, elite: boolean) {
     const pos = this.randomSpawnPos();
     this.enemies.push(this.makeEnemy(type, pos.x, pos.y, elite));
+  }
+
+  private updateBossPhase(e: Enemy): number {
+    const want = e.hp / e.maxHp > 0.66 ? 1 : e.hp / e.maxHp > 0.33 ? 2 : 3;
+    if (want > e.bossPhase) {
+      e.bossPhase = want;
+      this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.45, maxLife: 0.45, radius: 84 });
+      this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.3, maxLife: 0.3, radius: 46, color: 0xff9a6a });
+      this.spawnSparks(e.x, e.y, 0xffd75e, 16, 150);
+      this.renderer.addShake(4, 0.3);
+      this.hitStop = Math.max(this.hitStop, 0.05);
+      this.sfx.explode();
+      e.flash = 0.3;
+    }
+    return e.bossPhase;
   }
 
   private nearestEnemy(x: number, y: number, maxDist: number): Enemy | null {
@@ -1462,7 +1487,8 @@ export class Game {
           if (e.shootTimer <= 0 && dist < 260) e.windup = 0.45;
         }
       } else if (e.type === 'vole') {
-        const enraged = e.hp < e.maxHp * 0.5;
+        const ph = this.updateBossPhase(e);
+        const spdMult = ph === 1 ? 1 : ph === 2 ? 1.25 : 1.5;
         e.spawnTimer -= dt;
         e.dashTimer -= dt;
         if (e.windup > 0) {
@@ -1470,7 +1496,7 @@ export class Game {
           e.windup -= dt;
           if (e.windup <= 0) {
             e.dashTime = 0.5;
-            const sp = enraged ? 250 : 205;
+            const sp = ph === 1 ? 205 : ph === 2 ? 225 : 250;
             e.dashVx = e.dashDirX * sp;
             e.dashVy = e.dashDirY * sp;
             this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.3, maxLife: 0.3, radius: 44 });
@@ -1482,29 +1508,29 @@ export class Game {
           e.y += e.dashVy * dt;
           if (Math.random() < 0.5) this.spawnSparks(e.x, e.y - 4, 0xd9c7a0, 1, 30);
         } else {
-          e.x += (dx / dist) * e.speed * wetSlow * (enraged ? 1.4 : 1) * dt;
-          e.y += (dy / dist) * e.speed * wetSlow * (enraged ? 1.4 : 1) * dt;
+          e.x += (dx / dist) * e.speed * wetSlow * spdMult * dt;
+          e.y += (dy / dist) * e.speed * wetSlow * spdMult * dt;
           if (e.dashTimer <= 0) {
-            e.dashTimer = enraged ? 3.0 : 4.5;
+            e.dashTimer = ph === 1 ? 4.5 : ph === 2 ? 3.8 : 2.8;
             e.dashDirX = dx / dist;
             e.dashDirY = dy / dist;
-            e.windup = enraged ? 0.55 : 0.7;
+            e.windup = ph === 1 ? 0.7 : ph === 2 ? 0.6 : 0.5;
           }
         }
         if (e.spawnTimer <= 0) {
-          e.spawnTimer = enraged ? 2.6 : 3.4;
-          const n = enraged ? 4 : 3;
+          e.spawnTimer = ph === 1 ? 3.4 : ph === 2 ? 3.0 : 2.4;
+          const n = ph === 1 ? 3 : 4;
           for (let i = 0; i < n; i++) {
             this.enemies.push(this.makeEnemy('aphid', e.x + rand(-24, 24), e.y + rand(-24, 24), false));
           }
         }
-        if (enraged) {
+        if (ph >= 2) {
           e.volleyTimer -= dt;
           if (e.volleyTimer <= 0) {
-            e.volleyTimer = 3.2;
+            e.volleyTimer = ph === 2 ? 3.8 : 2.8;
             this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.3, maxLife: 0.3, radius: 56 });
             this.sfx.shoot();
-            const n = 10;
+            const n = ph === 2 ? 8 : 12;
             for (let i = 0; i < n; i++) {
               const a = (Math.PI * 2 * i) / n + this.time;
               this.projectiles.push({
@@ -1522,6 +1548,108 @@ export class Game {
                 age: 0,
               });
             }
+          }
+        }
+      } else if (e.type === 'crow') {
+        const ph = this.updateBossPhase(e);
+        e.spawnTimer -= dt;
+        e.volleyTimer -= dt;
+        e.dashTimer -= dt;
+        e.shootTimer -= dt;
+        if (e.windup > 0) {
+          e.windup -= dt;
+          if (e.windup <= 0) {
+            if (e.windupKind === 'dash') {
+              e.dashTime = 0.45;
+              const sp = ph === 1 ? 220 : ph === 2 ? 245 : 270;
+              e.dashVx = e.dashDirX * sp;
+              e.dashVy = e.dashDirY * sp;
+              this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.3, maxLife: 0.3, radius: 44 });
+              this.sfx.dash();
+            } else {
+              const base = Math.atan2(dy, dx);
+              const n = ph === 1 ? 3 : 5;
+              for (let i = 0; i < n; i++) {
+                const a = base + (i - (n - 1) / 2) * 0.24;
+                this.projectiles.push({
+                  x: e.x,
+                  y: e.y,
+                  vx: Math.cos(a) * 140,
+                  vy: Math.sin(a) * 140,
+                  radius: 4,
+                  damage: e.damage,
+                  life: 2.6,
+                  friendly: false,
+                  scale: 1.1,
+                  dead: false,
+                  kind: 'enemy',
+                  age: 0,
+                });
+              }
+              e.shootTimer = ph === 1 ? 2.8 : ph === 2 ? 2.4 : 2.0;
+              this.sfx.shoot();
+            }
+          }
+        } else if (e.dashTime > 0) {
+          e.dashTime -= dt;
+          e.x += e.dashVx * dt;
+          e.y += e.dashVy * dt;
+          if (Math.random() < 0.5) this.spawnSparks(e.x, e.y - 4, 0xcfc6e0, 1, 30);
+        } else {
+          const want = 125;
+          let mvx = 0;
+          let mvy = 0;
+          if (dist < want - 15) {
+            mvx -= dx / dist;
+            mvy -= dy / dist;
+          } else if (dist > want + 15) {
+            mvx += dx / dist;
+            mvy += dy / dist;
+          }
+          mvx += (-dy / dist) * 0.55;
+          mvy += (dx / dist) * 0.55;
+          const len = Math.hypot(mvx, mvy) || 1;
+          e.x += (mvx / len) * e.speed * wetSlow * dt;
+          e.y += (mvy / len) * e.speed * wetSlow * dt;
+          if (e.dashTimer <= 0) {
+            e.dashTimer = ph === 1 ? 5.2 : ph === 2 ? 4.4 : 3.6;
+            e.dashDirX = dx / dist;
+            e.dashDirY = dy / dist;
+            e.windup = ph === 1 ? 0.65 : ph === 2 ? 0.58 : 0.5;
+            e.windupKind = 'dash';
+          } else if (e.shootTimer <= 0) {
+            e.windup = 0.5;
+            e.windupKind = 'shoot';
+          }
+        }
+        if (ph >= 2 && e.volleyTimer <= 0) {
+          e.volleyTimer = ph === 2 ? 4.2 : 3.2;
+          this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.3, maxLife: 0.3, radius: 56 });
+          this.sfx.shoot();
+          const n = ph === 2 ? 8 : 12;
+          for (let i = 0; i < n; i++) {
+            const a = (Math.PI * 2 * i) / n + this.time;
+            this.projectiles.push({
+              x: e.x,
+              y: e.y,
+              vx: Math.cos(a) * 112,
+              vy: Math.sin(a) * 112,
+              radius: 4,
+              damage: e.damage * 0.7,
+              life: 3,
+              friendly: false,
+              scale: 1.1,
+              dead: false,
+              kind: 'enemy',
+              age: 0,
+            });
+          }
+        }
+        if (ph >= 3 && e.spawnTimer <= 0) {
+          e.spawnTimer = 4.2;
+          for (let i = 0; i < 2; i++) {
+            const pos = this.randomSpawnPos(80, 160);
+            this.enemies.push(this.makeEnemy('sparrow', pos.x, pos.y, false));
           }
         }
       } else {
@@ -1872,6 +2000,42 @@ export class Game {
           order: -e.y + 0.25,
         });
       }
+      if (e.type === 'crow' && e.windup > 0) {
+        const pulse = 0.5 + 0.5 * Math.sin(this.time * 24);
+        if (e.windupKind === 'dash') {
+          const ang = Math.atan2(e.dashDirY, e.dashDirX);
+          const len = 140;
+          batch.push({
+            frame: 'spark',
+            x: e.x + e.dashDirX * (len / 2),
+            y: e.y + e.dashDirY * (len / 2),
+            w: len,
+            h: 3 + pulse * 2,
+            rot: ang,
+            alpha: 0.25 + pulse * 0.35,
+            tint: 0xff4a3c,
+            order: -e.y + 0.25,
+          });
+        } else {
+          const base = Math.atan2(this.player.y - e.y, this.player.x - e.x);
+          const len = 140;
+          const prog = 1 - Math.max(0, e.windup) / 0.5;
+          for (const off of [-0.24, 0, 0.24]) {
+            const ang = base + off;
+            batch.push({
+              frame: 'spark',
+              x: e.x + Math.cos(ang) * (len / 2),
+              y: e.y + Math.sin(ang) * (len / 2),
+              w: len,
+              h: 1 + prog * 1.5,
+              rot: ang,
+              alpha: 0.12 + prog * 0.38,
+              tint: 0xff5a3c,
+              order: -e.y + 0.25,
+            });
+          }
+        }
+      }
 
       if (e.elite) {
         const ar = e.radius * 4.6;
@@ -1904,7 +2068,19 @@ export class Game {
         rot,
         order: -e.y,
         flash: e.flash > 0 ? Math.min(1, e.flash / 0.12) : e.windup > 0 ? 0.18 + 0.18 * Math.sin(this.time * 26) : 0,
-        tint: e.elite ? 0xfff0c8 : e.boss && e.hp < e.maxHp * 0.5 ? 0xffc2b0 : e.wetTime > 0 ? 0xbfe6ff : undefined,
+        tint: e.elite
+          ? 0xfff0c8
+          : e.boss
+            ? e.bossPhase >= 3
+              ? 0xff9a8a
+              : e.bossPhase === 2
+                ? 0xffc2b0
+                : e.type === 'crow'
+                  ? 0x9a93c2
+                  : undefined
+            : e.wetTime > 0
+              ? 0xbfe6ff
+              : undefined,
       });
     }
 
@@ -2096,7 +2272,15 @@ export class Game {
         materials: p.materials,
         dashPct: Math.max(0, Math.min(1, 1 - p.dashCd / DASH_COOLDOWN)),
         weapons: p.weapons.map((w) => ({ name: WEAPONS[w.id]?.name ?? w.id, level: w.level })),
-        boss: boss ? { name: ENEMIES[boss.type]?.name ?? 'BOSS', hp: boss.hp, maxHp: boss.maxHp } : undefined,
+        boss: boss
+          ? {
+              name:
+                (ENEMIES[boss.type]?.name ?? 'BOSS') +
+                (boss.bossPhase === 2 ? ' · 狂怒' : boss.bossPhase >= 3 ? ' · 狂暴' : ''),
+              hp: boss.hp,
+              maxHp: boss.maxHp,
+            }
+          : undefined,
       });
     }
   }
