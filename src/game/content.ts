@@ -1,0 +1,137 @@
+export interface Stats {
+  maxHp: number;
+  damageMult: number;
+  attackSpeed: number;
+  moveSpeed: number;
+  crit: number;
+  critDmg: number;
+  armor: number;
+  pickupRange: number;
+  regen: number;
+  harvest: number;
+}
+
+export function baseStats(): Stats {
+  return {
+    maxHp: 100,
+    damageMult: 1,
+    attackSpeed: 1,
+    moveSpeed: 1,
+    crit: 0.05,
+    critDmg: 1.5,
+    armor: 0,
+    pickupRange: 75,
+    regen: 0,
+    harvest: 0,
+  };
+}
+
+export interface ItemDef {
+  id: string;
+  name: string;
+  desc: string;
+  price: number;
+  apply: (s: Stats, heal: (n: number) => void) => void;
+}
+
+export const ITEMS: ItemDef[] = [
+  { id: 'hat', name: '草帽', desc: '最大生命 +15', price: 16, apply: (s, heal) => { s.maxHp += 15; heal(15); } },
+  { id: 'honey', name: '蜂蜜罐', desc: '每秒回复 +0.5', price: 18, apply: (s) => { s.regen += 0.5; } },
+  { id: 'scissors', name: '剪刀', desc: '暴击率 +8%', price: 18, apply: (s) => { s.crit += 0.08; } },
+  { id: 'pumpkin', name: '南瓜灯', desc: '伤害 +10%', price: 20, apply: (s) => { s.damageMult += 0.1; } },
+  { id: 'brush', name: '蜂蜜刷', desc: '攻击速度 +10%', price: 20, apply: (s) => { s.attackSpeed += 0.1; } },
+  { id: 'cart', name: '小推车', desc: '移动速度 +10%', price: 16, apply: (s) => { s.moveSpeed += 0.1; } },
+  { id: 'bucket', name: '铁皮桶', desc: '护甲 +4', price: 18, apply: (s) => { s.armor += 4; } },
+  { id: 'telescope', name: '望远镜', desc: '拾取范围 +25', price: 14, apply: (s) => { s.pickupRange += 25; } },
+  { id: 'coin', name: '幸运硬币', desc: '暴击伤害 +25%', price: 18, apply: (s) => { s.critDmg += 0.25; } },
+  { id: 'fertilizer', name: '肥料袋', desc: '每波结束收获 +4', price: 16, apply: (s) => { s.harvest += 4; } },
+];
+
+export const ITEM_MAP: Record<string, ItemDef> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+
+export interface WeaponDef {
+  id: string;
+  name: string;
+  desc: string;
+  price: number;
+}
+
+export const WEAPONS: Record<string, WeaponDef> = {
+  sickle: { id: 'sickle', name: '镰刀', desc: '近战扇形', price: 22 },
+  slingshot: { id: 'slingshot', name: '弹弓', desc: '远程自动', price: 24 },
+  beehive: { id: 'beehive', name: '蜂巢', desc: '召唤蜜蜂', price: 28 },
+};
+
+export const WEAPON_IDS = Object.keys(WEAPONS);
+
+export function upgradePrice(level: number, base: number): number {
+  return Math.round(base * 0.6 + 10 * level);
+}
+
+export interface EnemyDef {
+  type: string;
+  name: string;
+  hp: number;
+  speed: number;
+  damage: number;
+  radius: number;
+  drop: number;
+  sprite: string;
+  scale: number;
+}
+
+export const ENEMIES: Record<string, EnemyDef> = {
+  snail: { type: 'snail', name: '蜗牛', hp: 26, speed: 20, damage: 8, radius: 8, drop: 4, sprite: 'snail', scale: 1 },
+  aphid: { type: 'aphid', name: '蚜虫', hp: 7, speed: 54, damage: 4, radius: 5, drop: 1, sprite: 'aphid', scale: 1 },
+  ladybug: { type: 'ladybug', name: '瓢虫', hp: 18, speed: 34, damage: 6, radius: 7, drop: 3, sprite: 'ladybug', scale: 1 },
+  sparrow: { type: 'sparrow', name: '麻雀', hp: 14, speed: 40, damage: 6, radius: 7, drop: 3, sprite: 'sparrow', scale: 1 },
+  vole: { type: 'vole', name: '田鼠大王', hp: 420, speed: 26, damage: 14, radius: 20, drop: 40, sprite: 'vole', scale: 2 },
+};
+
+export interface WaveDef {
+  duration: number;
+  interval: number;
+  count: number;
+  types: { type: string; w: number }[];
+  elite?: number;
+  boss?: string;
+}
+
+const mix = (...types: [string, number][]) => types.map(([type, w]) => ({ type, w }));
+
+export const WAVES: WaveDef[] = [
+  { duration: 20, interval: 1.25, count: 1, types: mix(['aphid', 7], ['snail', 3]) },
+  { duration: 20, interval: 1.15, count: 1, types: mix(['aphid', 6], ['snail', 3], ['ladybug', 1]) },
+  { duration: 25, interval: 1.05, count: 1, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2]) },
+  { duration: 25, interval: 1.0, count: 2, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2]) },
+  { duration: 25, interval: 0.95, count: 2, types: mix(['aphid', 4], ['snail', 3], ['ladybug', 3]), elite: 1 },
+  { duration: 30, interval: 0.95, count: 2, types: mix(['aphid', 4], ['snail', 3], ['ladybug', 2], ['sparrow', 2]) },
+  { duration: 30, interval: 0.9, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
+  { duration: 35, interval: 0.88, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 3]) },
+  { duration: 35, interval: 0.85, count: 3, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]) },
+  { duration: 60, interval: 1.1, count: 2, types: mix(['aphid', 4], ['snail', 2]), boss: 'vole' },
+  { duration: 40, interval: 0.85, count: 3, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 1]) },
+  { duration: 40, interval: 0.82, count: 3, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 3]) },
+  { duration: 45, interval: 0.8, count: 3, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2]) },
+  { duration: 45, interval: 0.78, count: 4, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2]) },
+  { duration: 45, interval: 0.75, count: 4, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 2], ['snail', 2]), elite: 2 },
+  { duration: 50, interval: 0.72, count: 4, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
+  { duration: 50, interval: 0.7, count: 4, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
+  { duration: 55, interval: 0.68, count: 5, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
+  { duration: 55, interval: 0.65, count: 5, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2]) },
+  { duration: 60, interval: 1.0, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2]), boss: 'vole' },
+];
+
+export function xpToNext(level: number): number {
+  return Math.floor(10 * Math.pow(1.12, level - 1));
+}
+
+export function pickWeighted(types: { type: string; w: number }[]): string {
+  const total = types.reduce((a, b) => a + b.w, 0);
+  let r = Math.random() * total;
+  for (const t of types) {
+    r -= t.w;
+    if (r <= 0) return t.type;
+  }
+  return types[types.length - 1].type;
+}

@@ -1,0 +1,1335 @@
+import { ARENA_W, ARENA_H, type Renderer } from '../render/renderer';
+import type { Input } from '../core/input';
+import type { Sfx } from '../core/audio';
+import {
+  ITEMS,
+  ITEM_MAP,
+  WEAPONS,
+  WEAPON_IDS,
+  ENEMIES,
+  WAVES,
+  baseStats,
+  xpToNext,
+  pickWeighted,
+  upgradePrice,
+  type Stats,
+  type ItemDef,
+} from './content';
+import { Ui, type ShopView, type EndView } from './ui';
+
+type State = 'menu' | 'playing' | 'levelup' | 'shop' | 'gameover' | 'win';
+
+interface Weapon {
+  id: string;
+  level: number;
+  timer: number;
+}
+
+interface Bee {
+  angle: number;
+  x: number;
+  y: number;
+  hitTimer: number;
+}
+
+interface Enemy {
+  type: string;
+  x: number;
+  y: number;
+  hp: number;
+  maxHp: number;
+  speed: number;
+  radius: number;
+  damage: number;
+  drop: number;
+  sprite: string;
+  scale: number;
+  flash: number;
+  elite: boolean;
+  boss: boolean;
+  shootTimer: number;
+  dashTimer: number;
+  dashTime: number;
+  dashVx: number;
+  dashVy: number;
+  spawnTimer: number;
+  dead: boolean;
+  phase: number;
+  kx: number;
+  ky: number;
+  spawnT: number;
+}
+
+interface Projectile {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  damage: number;
+  life: number;
+  friendly: boolean;
+  scale: number;
+  dead: boolean;
+}
+
+interface Pickup {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  value: number;
+  age: number;
+  dead: boolean;
+}
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+  size: number;
+  color: number;
+}
+
+interface Effect {
+  kind: 'slash' | 'ring';
+  x: number;
+  y: number;
+  rot: number;
+  life: number;
+  maxLife: number;
+  radius: number;
+}
+
+interface FloatText {
+  x: number;
+  y: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+  text: string;
+  color: number;
+  crit: boolean;
+}
+
+interface Decor {
+  frame: string;
+  x: number;
+  y: number;
+  scale: number;
+  w: number;
+  h: number;
+}
+
+interface Offer {
+  kind: 'weapon' | 'item';
+  id: string;
+  name: string;
+  desc: string;
+  price: number;
+  tag: string;
+  sold: boolean;
+}
+
+interface PlayerState {
+  x: number;
+  y: number;
+  hp: number;
+  stats: Stats;
+  level: number;
+  xp: number;
+  pendingLevels: number;
+  materials: number;
+  totalMaterials: number;
+  weapons: Weapon[];
+  bees: Bee[];
+  beeDamage: number;
+  invuln: number;
+  hitFlash: number;
+  faceLeft: boolean;
+  moveTime: number;
+  moving: boolean;
+  kx: number;
+  ky: number;
+  stepTimer: number;
+}
+
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+
+const META_KEY = 'harvest_rush_meta_v1';
+
+export class Game {
+  private state: State = 'menu';
+  private player!: PlayerState;
+  private enemies: Enemy[] = [];
+  private projectiles: Projectile[] = [];
+  private pickups: Pickup[] = [];
+  private particles: Particle[] = [];
+  private effects: Effect[] = [];
+  private floatTexts: FloatText[] = [];
+  private decor: Decor[] = [];
+
+  private wave = 0;
+  private waveTime = 0;
+  private spawnTimer = 0;
+  private kills = 0;
+  private offers: Offer[] = [];
+  private boons: ItemDef[] = [];
+  private rerolls = 0;
+  private afterLevelup: 'play' | 'shop' = 'play';
+  private bossJustDied = false;
+  private time = 0;
+  private accum = 0;
+  private paused = false;
+  private hitStop = 0;
+
+  private bestWave = 0;
+  private wins = 0;
+
+  constructor(
+    private renderer: Renderer,
+    private input: Input,
+    private ui: Ui,
+    private sfx: Sfx,
+  ) {
+    this.loadMeta();
+    this.input.onPress = (code) => this.handleKey(code);
+    this.resetPlayer();
+    this.buildDecor();
+    this.ui.showMenu(this.bestWave, this.wins);
+    this.renderer.updateCamera(0, 0, 0, true);
+  }
+
+  // ───────────────────────── meta ─────────────────────────
+
+  private loadMeta() {
+    try {
+      const raw = localStorage.getItem(META_KEY);
+      if (raw) {
+        const data = JSON.parse(raw) as { bestWave?: number; wins?: number };
+        this.bestWave = data.bestWave ?? 0;
+        this.wins = data.wins ?? 0;
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
+  private saveMeta() {
+    try {
+      if (this.wave > this.bestWave) this.bestWave = this.wave;
+      localStorage.setItem(META_KEY, JSON.stringify({ bestWave: this.bestWave, wins: this.wins }));
+    } catch {
+      /* ignore */
+    }
+  }
+
+  // ───────────────────────── setup ─────────────────────────
+
+  private resetPlayer() {
+    const stats = baseStats();
+    this.player = {
+      x: 0,
+      y: 0,
+      hp: stats.maxHp,
+      stats,
+      level: 1,
+      xp: 0,
+      pendingLevels: 0,
+      materials: 0,
+      totalMaterials: 0,
+      weapons: [{ id: 'sickle', level: 1, timer: 0 }],
+      bees: [],
+      beeDamage: 6,
+      invuln: 0,
+      hitFlash: 0,
+      faceLeft: false,
+      moveTime: 0,
+      moving: false,
+      kx: 0,
+      ky: 0,
+      stepTimer: 0,
+    };
+  }
+
+  private buildDecor() {
+    let seed = 1357911;
+    const rnd = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const atlas = this.renderer.atlas;
+    const add = (frame: string, x: number, y: number, scale: number) => {
+      const f = atlas.frames[frame];
+      if (!f) return;
+      this.decor.push({ frame, x, y, scale, w: f.w * scale, h: f.h * scale });
+    };
+
+    for (let i = 0; i < 190; i++) {
+      const x = (rnd() - 0.5) * (ARENA_W - 40);
+      const y = (rnd() - 0.5) * (ARENA_H - 40);
+      if (Math.hypot(x, y) < 46) continue;
+      const r = rnd();
+      if (r < 0.46) {
+        add('grass', x, y, 1);
+      } else if (r < 0.7) {
+        add(rnd() < 0.5 ? 'flower_k' : rnd() < 0.5 ? 'flower_y' : 'flower_w', x, y, 1);
+      } else if (r < 0.88) {
+        add('bush', x, y, 0.85 + rnd() * 0.45);
+      } else {
+        add('rock', x, y, 0.85 + rnd() * 0.35);
+      }
+    }
+
+    // 四周边界灌木
+    for (let x = -ARENA_W / 2 + 24; x <= ARENA_W / 2 - 24; x += 46) {
+      add('bush', x + (rnd() - 0.5) * 10, ARENA_H / 2 - 8 + (rnd() - 0.5) * 6, 1.05 + rnd() * 0.25);
+      add('bush', x + (rnd() - 0.5) * 10, -ARENA_H / 2 + 8 + (rnd() - 0.5) * 6, 1.05 + rnd() * 0.25);
+    }
+    for (let y = -ARENA_H / 2 + 40; y <= ARENA_H / 2 - 40; y += 46) {
+      add('bush', -ARENA_W / 2 + 8 + (rnd() - 0.5) * 6, y + (rnd() - 0.5) * 10, 1.05 + rnd() * 0.25);
+      add('bush', ARENA_W / 2 - 8 + (rnd() - 0.5) * 6, y + (rnd() - 0.5) * 10, 1.05 + rnd() * 0.25);
+    }
+  }
+
+  // ───────────────────────── public API ─────────────────────────
+
+  startRun() {
+    this.resetPlayer();
+    this.enemies = [];
+    this.projectiles = [];
+    this.pickups = [];
+    this.particles = [];
+    this.effects = [];
+    this.wave = 0;
+    this.kills = 0;
+    this.offers = [];
+    this.boons = [];
+    this.rerolls = 0;
+    this.floatTexts = [];
+    this.afterLevelup = 'play';
+    this.bossJustDied = false;
+    this.accum = 0;
+    this.paused = false;
+    this.hitStop = 0;
+    this.sfx.unlock();
+    this.renderer.updateCamera(0, 0, 0, true);
+    this.ui.showHud();
+    this.startWave(1);
+  }
+
+  buyOffer(i: number) {
+    if (this.state !== 'shop') return;
+    const offer = this.offers[i];
+    if (!offer || offer.sold) return;
+    const p = this.player;
+    if (p.materials < offer.price) return;
+    if (offer.kind === 'weapon') {
+      const owned = p.weapons.find((w) => w.id === offer.id);
+      if (owned && owned.level >= 4) return;
+    }
+    p.materials -= offer.price;
+    offer.sold = true;
+    if (offer.kind === 'weapon') {
+      const owned = p.weapons.find((w) => w.id === offer.id);
+      if (owned) {
+        owned.level += 1;
+      } else {
+        p.weapons.push({ id: offer.id, level: 1, timer: 0 });
+      }
+    } else {
+      const item = ITEM_MAP[offer.id];
+      if (item) item.apply(p.stats, (n) => (p.hp = Math.min(p.stats.maxHp, p.hp + n)));
+    }
+    this.sfx.buy();
+    this.showShop();
+  }
+
+  reroll() {
+    if (this.state !== 'shop') return;
+    const cost = this.rerollCost();
+    if (this.player.materials < cost) return;
+    this.player.materials -= cost;
+    this.rerolls += 1;
+    this.rollOffers();
+    this.showShop();
+  }
+
+  nextWave() {
+    if (this.state !== 'shop') return;
+    this.startWave(this.wave + 1);
+  }
+
+  chooseBoon(i: number) {
+    if (this.state !== 'levelup') return;
+    const item = this.boons[i];
+    if (!item) return;
+    const p = this.player;
+    item.apply(p.stats, (n) => (p.hp = Math.min(p.stats.maxHp, p.hp + n)));
+    p.pendingLevels = Math.max(0, p.pendingLevels - 1);
+    if (p.pendingLevels > 0) {
+      this.openLevelUp();
+      return;
+    }
+    if (this.afterLevelup === 'shop') {
+      this.afterLevelup = 'play';
+      this.enterShop();
+    } else {
+      this.state = 'playing';
+      this.ui.hideOverlay();
+    }
+  }
+
+  pause() {
+    this.setPaused(true);
+  }
+
+  resume() {
+    this.setPaused(false);
+  }
+
+  private setPaused(p: boolean) {
+    if (this.state !== 'playing' || this.paused === p) return;
+    this.paused = p;
+    this.accum = 0;
+    if (p) this.ui.showPause();
+    else this.ui.hideOverlay();
+  }
+
+  private handleKey(code: string) {
+    if (code === 'Escape' || code === 'KeyP') {
+      if (this.state === 'playing') this.setPaused(!this.paused);
+      return;
+    }
+    if (this.state !== 'levelup') return;
+    const map: Record<string, number> = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 };
+    if (code in map) this.chooseBoon(map[code]);
+  }
+
+  // ───────────────────────── waves & shop ─────────────────────────
+
+  private startWave(n: number) {
+    this.wave = n;
+    const def = WAVES[n - 1];
+    this.waveTime = def?.duration ?? 20;
+    this.spawnTimer = 0.5;
+    this.afterLevelup = 'play';
+    this.state = 'playing';
+    this.ui.hideOverlay();
+    this.sfx.waveStart();
+    if (def?.elite) {
+      for (let i = 0; i < def.elite; i++) {
+        const pos = this.randomSpawnPos(160, 240);
+        this.enemies.push(this.makeEnemy('ladybug', pos.x, pos.y, true));
+      }
+    }
+    if (def?.boss) {
+      const pos = this.randomSpawnPos(150, 210);
+      this.enemies.push(this.makeEnemy(def.boss, pos.x, pos.y, false));
+    }
+  }
+
+  private endWave() {
+    if (this.wave >= 20) {
+      this.finish(true);
+      return;
+    }
+    const p = this.player;
+    this.enemies = [];
+    this.projectiles = [];
+    const harvest = p.stats.harvest;
+    if (harvest > 0) {
+      p.materials += harvest;
+      p.totalMaterials += harvest;
+      p.xp += harvest;
+    }
+    // 处理收获带来的升级
+    while (true) {
+      const need = xpToNext(p.level);
+      if (p.xp < need) break;
+      p.xp -= need;
+      p.level += 1;
+      p.pendingLevels += 1;
+    }
+    this.afterLevelup = 'shop';
+    if (p.pendingLevels > 0) {
+      this.openLevelUp();
+    } else {
+      this.enterShop();
+    }
+  }
+
+  private finish(win: boolean) {
+    this.state = win ? 'win' : 'gameover';
+    if (win) this.wins += 1;
+    this.saveMeta();
+    if (win) this.sfx.win();
+    else this.sfx.gameOver();
+    const view: EndView = {
+      win,
+      wave: win ? 20 : this.wave,
+      level: this.player.level,
+      kills: this.kills,
+      totalMaterials: this.player.totalMaterials,
+    };
+    this.ui.showEnd(view);
+  }
+
+  private enterShop() {
+    this.state = 'shop';
+    this.rerolls = 0;
+    this.rollOffers();
+    this.showShop();
+  }
+
+  private rerollCost() {
+    return 10 + 8 * this.rerolls;
+  }
+
+  private rollOffers() {
+    const p = this.player;
+    const pool: Omit<Offer, 'sold'>[] = [];
+    for (const id of WEAPON_IDS) {
+      const def = WEAPONS[id];
+      const owned = p.weapons.find((w) => w.id === id);
+      if (owned) {
+        if (owned.level < 4) {
+          pool.push({
+            kind: 'weapon',
+            id,
+            name: def.name,
+            desc: `升级 Lv.${owned.level} → Lv.${owned.level + 1}`,
+            price: upgradePrice(owned.level, def.price),
+            tag: '升级',
+          });
+        }
+      } else {
+        pool.push({ kind: 'weapon', id, name: def.name, desc: def.desc, price: def.price, tag: '武器' });
+      }
+    }
+    for (const item of ITEMS) {
+      pool.push({ kind: 'item', id: item.id, name: item.name, desc: item.desc, price: item.price, tag: '道具' });
+    }
+    // 洗牌
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    this.offers = pool.slice(0, 4).map((o) => ({ ...o, sold: false }));
+  }
+
+  private showShop() {
+    const p = this.player;
+    const view: ShopView = {
+      wave: this.wave,
+      materials: p.materials,
+      rerollCost: this.rerollCost(),
+      offers: this.offers.map((o) => ({
+        name: o.name,
+        desc: o.desc,
+        price: o.price,
+        sold: o.sold,
+        tag: o.tag,
+        affordable: p.materials >= o.price,
+      })),
+    };
+    this.ui.showShop(view);
+  }
+
+  // ───────────────────────── level up ─────────────────────────
+
+  private openLevelUp() {
+    const pool = [...ITEMS];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    this.boons = pool.slice(0, 3);
+    this.state = 'levelup';
+    this.sfx.levelUp();
+    this.ui.showLevelUp(this.player.level, this.boons.map((b) => ({ name: b.name, desc: b.desc })));
+  }
+
+  private checkLevelUp() {
+    const p = this.player;
+    let leveled = false;
+    while (true) {
+      const need = xpToNext(p.level);
+      if (p.xp < need) break;
+      p.xp -= need;
+      p.level += 1;
+      p.pendingLevels += 1;
+      leveled = true;
+    }
+    if (leveled && p.pendingLevels > 0 && this.state === 'playing') {
+      this.afterLevelup = 'play';
+      this.openLevelUp();
+    }
+  }
+
+  // ───────────────────────── spawning ─────────────────────────
+
+  private randomSpawnPos(minR = 270, maxR = 340): { x: number; y: number } {
+    const p = this.player;
+    const a = Math.random() * Math.PI * 2;
+    const r = rand(minR, maxR);
+    return {
+      x: clamp(p.x + Math.cos(a) * r, -ARENA_W / 2 + 16, ARENA_W / 2 - 16),
+      y: clamp(p.y + Math.sin(a) * r, -ARENA_H / 2 + 16, ARENA_H / 2 - 16),
+    };
+  }
+
+  private makeEnemy(type: string, x: number, y: number, elite: boolean): Enemy {
+    const def = ENEMIES[type];
+    const isBoss = type === 'vole';
+    let hp = def.hp * (1 + 0.09 * Math.max(0, this.wave - 1));
+    if (isBoss) hp = this.wave >= 20 ? 1150 : 420;
+    if (elite) hp *= 12;
+    return {
+      type,
+      x,
+      y,
+      hp,
+      maxHp: hp,
+      speed: def.speed * (elite ? 0.8 : 1),
+      radius: def.radius * (elite ? 1.45 : 1),
+      damage: def.damage * (elite ? 1.5 : 1),
+      drop: def.drop * (elite ? 5 : 1),
+      sprite: def.sprite,
+      scale: def.scale * (elite ? 1.45 : 1),
+      flash: 0,
+      elite,
+      boss: isBoss,
+      shootTimer: rand(1, 2.2),
+      dashTimer: rand(2.5, 4.5),
+      dashTime: 0,
+      dashVx: 0,
+      dashVy: 0,
+      spawnTimer: 2.5,
+      dead: false,
+      phase: Math.random() * Math.PI * 2,
+      kx: 0,
+      ky: 0,
+      spawnT: 0,
+    };
+  }
+
+  private spawnEnemy(type: string, elite: boolean) {
+    const pos = this.randomSpawnPos();
+    this.enemies.push(this.makeEnemy(type, pos.x, pos.y, elite));
+  }
+
+  private nearestEnemy(x: number, y: number, maxDist: number): Enemy | null {
+    let best: Enemy | null = null;
+    let bestD = maxDist;
+    for (const e of this.enemies) {
+      if (e.dead) continue;
+      const d = Math.hypot(e.x - x, e.y - y);
+      if (d < bestD) {
+        bestD = d;
+        best = e;
+      }
+    }
+    return best;
+  }
+
+  // ───────────────────────── combat ─────────────────────────
+
+  private hurtEnemy(e: Enemy, raw: number) {
+    if (e.dead) return;
+    let dmg = raw * this.player.stats.damageMult;
+    const crit = Math.random() < this.player.stats.crit;
+    if (crit) dmg *= this.player.stats.critDmg;
+    e.hp -= dmg;
+    e.flash = 0.12;
+    // 击退
+    const ang = Math.atan2(e.y - this.player.y, e.x - this.player.x);
+    const kb = (crit ? 130 : 75) * (e.boss ? 0.12 : e.elite ? 0.45 : 1);
+    e.kx += Math.cos(ang) * kb;
+    e.ky += Math.sin(ang) * kb;
+    this.spawnDamageText(e.x, e.y + e.radius + 8, dmg, crit);
+    this.spawnSparks(e.x, e.y, crit ? 0xffd75e : 0xfff2c0, crit ? 6 : 3, 80);
+    if (crit) {
+      this.hitStop = Math.max(this.hitStop, 0.022);
+      this.sfx.crit();
+    } else {
+      this.sfx.hit();
+    }
+    if (e.hp <= 0) this.killEnemy(e);
+  }
+
+  private spawnDamageText(x: number, y: number, amount: number, crit: boolean) {
+    this.floatTexts.push({
+      x: x + rand(-4, 4),
+      y,
+      vy: 28,
+      life: 0.55,
+      maxLife: 0.55,
+      text: String(Math.max(1, Math.round(amount))),
+      color: crit ? 0xffd75e : 0xfff6dc,
+      crit,
+    });
+  }
+
+  private killEnemy(e: Enemy) {
+    if (e.dead) return;
+    e.dead = true;
+    this.kills += 1;
+    this.spawnPickups(e.x, e.y, e.drop);
+    this.spawnSparks(e.x, e.y, e.boss ? 0xffe58a : 0xfff2c0, e.boss ? 30 : 9, e.boss ? 160 : 100);
+    this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.25, maxLife: 0.25, radius: e.boss ? 64 : e.radius * 3 });
+    if (e.boss) {
+      this.bossJustDied = true;
+      this.renderer.addShake(6, 0.5);
+      this.hitStop = 0.1;
+      this.sfx.bossDie();
+    } else {
+      this.sfx.enemyDie();
+    }
+  }
+
+  private spawnPickups(x: number, y: number, total: number) {
+    const n = Math.min(8, Math.max(1, Math.ceil(total / 3)));
+    const per = total / n;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = rand(25, 85);
+      this.pickups.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, value: per, age: 0, dead: false });
+    }
+  }
+
+  private spawnSparks(x: number, y: number, color: number, count: number, speed: number) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = rand(speed * 0.3, speed);
+      const life = rand(0.22, 0.5);
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s,
+        life,
+        maxLife: life,
+        size: rand(2, 4),
+        color,
+      });
+    }
+  }
+
+  private hurtPlayer(raw: number, srcX?: number, srcY?: number) {
+    const p = this.player;
+    if (p.invuln > 0 || this.state !== 'playing') return;
+    const dmg = raw * (100 / (100 + p.stats.armor));
+    p.hp -= dmg;
+    p.invuln = 0.6;
+    p.hitFlash = 0.18;
+    this.renderer.addShake(4, 0.25);
+    this.ui.flashHurt();
+    this.sfx.hurt();
+    if (srcX !== undefined && srcY !== undefined) {
+      const a = Math.atan2(p.y - srcY, p.x - srcX);
+      p.kx += Math.cos(a) * 180;
+      p.ky += Math.sin(a) * 180;
+    }
+    this.spawnSparks(p.x, p.y, 0xff7a5c, 8, 100);
+    if (p.hp <= 0) {
+      p.hp = 0;
+      this.finish(false);
+    }
+  }
+
+  // ───────────────────────── update ─────────────────────────
+
+  update(dt: number) {
+    this.time += dt;
+    if (this.state === 'playing') {
+      if (this.paused) {
+        this.accum = 0;
+        return;
+      }
+      if (this.hitStop > 0) {
+        this.hitStop = Math.max(0, this.hitStop - dt);
+        this.accum = 0;
+        return;
+      }
+      this.accum += dt;
+      let steps = 0;
+      while (this.accum >= 1 / 60 && steps < 5 && this.state === 'playing') {
+        this.accum -= 1 / 60;
+        this.step(1 / 60);
+        steps += 1;
+      }
+      if (steps >= 5) this.accum = 0;
+    } else {
+      this.accum = 0;
+    }
+  }
+
+  private step(dt: number) {
+    const p = this.player;
+    p.invuln = Math.max(0, p.invuln - dt);
+    p.hitFlash = Math.max(0, p.hitFlash - dt * 3);
+
+    // 受击击退
+    p.x += p.kx * dt;
+    p.y += p.ky * dt;
+    const pkd = Math.max(0, 1 - 9 * dt);
+    p.kx *= pkd;
+    p.ky *= pkd;
+
+    // 移动
+    const ax = this.input.axis();
+    const speed = 120 * p.stats.moveSpeed;
+    p.moving = ax.x !== 0 || ax.y !== 0;
+    if (p.moving) {
+      p.x += ax.x * speed * dt;
+      p.y += ax.y * speed * dt;
+      if (ax.x !== 0) p.faceLeft = ax.x < 0;
+      p.moveTime += dt;
+      p.stepTimer -= dt;
+      if (p.stepTimer <= 0) {
+        p.stepTimer = 0.22;
+        this.particles.push({
+          x: p.x + rand(-3, 3),
+          y: p.y - 7 + rand(-2, 2),
+          vx: -ax.x * 18 + rand(-8, 8),
+          vy: -ax.y * 18 + rand(-4, 4),
+          life: 0.28,
+          maxLife: 0.28,
+          size: 3,
+          color: 0xfff3d6,
+        });
+      }
+    }
+    p.x = clamp(p.x, -ARENA_W / 2 + 14, ARENA_W / 2 - 14);
+    p.y = clamp(p.y, -ARENA_H / 2 + 14, ARENA_H / 2 - 14);
+
+    // 回血
+    if (p.stats.regen > 0 && p.hp < p.stats.maxHp) {
+      p.hp = Math.min(p.stats.maxHp, p.hp + p.stats.regen * dt);
+    }
+
+    this.updateWeapons(dt);
+    this.updateBees(dt);
+    this.updateEnemies(dt);
+    this.updateProjectiles(dt);
+    this.updatePickups(dt);
+    this.updateParticles(dt);
+    this.updateWave(dt);
+
+    // 清理
+    this.enemies = this.enemies.filter((e) => !e.dead);
+    this.projectiles = this.projectiles.filter((pr) => !pr.dead);
+    this.pickups = this.pickups.filter((pk) => !pk.dead);
+    this.particles = this.particles.filter((pt) => pt.life > 0);
+    this.effects = this.effects.filter((ef) => ef.life > 0);
+    this.floatTexts = this.floatTexts.filter((ft) => ft.life > 0);
+
+    if (this.bossJustDied) {
+      this.bossJustDied = false;
+      this.endWave();
+      return;
+    }
+    if (this.state === 'playing') this.checkLevelUp();
+  }
+
+  private updateWeapons(dt: number) {
+    const p = this.player;
+    for (const w of p.weapons) {
+      w.timer -= dt * p.stats.attackSpeed;
+      if (w.timer > 0) continue;
+      const lvMult = 1 + 0.35 * (w.level - 1);
+      if (w.id === 'sickle') {
+        w.timer = 0.45;
+        const target = this.nearestEnemy(p.x, p.y, 160);
+        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
+        const range = 54 + 4 * (w.level - 1);
+        const half = 1.0;
+        const snapshot = this.enemies.slice();
+        for (const e of snapshot) {
+          if (e.dead) continue;
+          const dx = e.x - p.x;
+          const dy = e.y - p.y;
+          const d = Math.hypot(dx, dy);
+          if (d > range + e.radius) continue;
+          const ang = Math.atan2(dy, dx);
+          const diff = Math.atan2(Math.sin(ang - aim), Math.cos(ang - aim));
+          if (Math.abs(diff) <= half + e.radius / Math.max(d, 8)) {
+            this.hurtEnemy(e, 8 * lvMult);
+          }
+        }
+        this.effects.push({ kind: 'slash', x: p.x + Math.cos(aim) * 24, y: p.y + Math.sin(aim) * 24, rot: aim, life: 0.14, maxLife: 0.14, radius: 0 });
+        this.sfx.slash();
+      } else if (w.id === 'slingshot') {
+        w.timer = 0.55;
+        const target = this.nearestEnemy(p.x, p.y, 420);
+        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
+        const sp = 300;
+        this.sfx.shoot();
+        this.projectiles.push({
+          x: p.x,
+          y: p.y,
+          vx: Math.cos(aim) * sp,
+          vy: Math.sin(aim) * sp,
+          radius: 5,
+          damage: 7 * lvMult,
+          life: 1.3,
+          friendly: true,
+          scale: 1.3,
+          dead: false,
+        });
+      } else if (w.id === 'beehive') {
+        w.timer = 0.5;
+      }
+    }
+  }
+
+  private updateBees(dt: number) {
+    const p = this.player;
+    const hive = p.weapons.find((w) => w.id === 'beehive');
+    if (!hive) return;
+    const want = 2 + (hive.level - 1);
+    while (p.bees.length < want) {
+      p.bees.push({ angle: Math.random() * Math.PI * 2, x: p.x, y: p.y, hitTimer: 0 });
+    }
+    p.beeDamage = 6 * (1 + 0.35 * (hive.level - 1));
+    for (const bee of p.bees) {
+      bee.angle += dt * 2.4;
+      bee.x = p.x + Math.cos(bee.angle) * 34;
+      bee.y = p.y + Math.sin(bee.angle) * 29;
+      bee.hitTimer = Math.max(0, bee.hitTimer - dt);
+      if (bee.hitTimer <= 0) {
+        for (const e of this.enemies) {
+          if (e.dead) continue;
+          if (Math.hypot(e.x - bee.x, e.y - bee.y) < e.radius + 9) {
+            this.hurtEnemy(e, p.beeDamage);
+            bee.hitTimer = 0.42;
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  private updateEnemies(dt: number) {
+    const p = this.player;
+    for (const e of this.enemies) {
+      if (e.dead) continue;
+      e.flash = Math.max(0, e.flash - dt);
+      e.spawnT = Math.min(1, e.spawnT + dt);
+      // 击退位移与衰减
+      e.x += e.kx * dt;
+      e.y += e.ky * dt;
+      const ekd = Math.max(0, 1 - 9 * dt);
+      e.kx *= ekd;
+      e.ky *= ekd;
+      const dx = p.x - e.x;
+      const dy = p.y - e.y;
+      const dist = Math.hypot(dx, dy) || 1;
+
+      if (e.type === 'sparrow') {
+        const want = 105;
+        let mvx = 0;
+        let mvy = 0;
+        if (dist < want - 15) {
+          mvx -= dx / dist;
+          mvy -= dy / dist;
+        } else if (dist > want + 15) {
+          mvx += dx / dist;
+          mvy += dy / dist;
+        }
+        mvx += (-dy / dist) * 0.6;
+        mvy += (dx / dist) * 0.6;
+        const len = Math.hypot(mvx, mvy) || 1;
+        e.x += (mvx / len) * e.speed * dt;
+        e.y += (mvy / len) * e.speed * dt;
+        e.shootTimer -= dt;
+        if (e.shootTimer <= 0) {
+          e.shootTimer = 2.2;
+          this.projectiles.push({
+            x: e.x,
+            y: e.y,
+            vx: (dx / dist) * 140,
+            vy: (dy / dist) * 140,
+            radius: 4,
+            damage: e.damage,
+            life: 2.5,
+            friendly: false,
+            scale: 1.1,
+            dead: false,
+          });
+        }
+      } else if (e.type === 'vole') {
+        e.spawnTimer -= dt;
+        e.dashTimer -= dt;
+        if (e.dashTimer <= 0 && e.dashTime <= 0) {
+          e.dashTimer = 4.5;
+          e.dashTime = 0.55;
+          e.dashVx = (dx / dist) * 190;
+          e.dashVy = (dy / dist) * 190;
+          e.flash = 0.15;
+          this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.3, maxLife: 0.3, radius: 44 });
+        }
+        if (e.dashTime > 0) {
+          e.dashTime -= dt;
+          e.x += e.dashVx * dt;
+          e.y += e.dashVy * dt;
+          if (Math.random() < 0.5) this.spawnSparks(e.x, e.y - 4, 0xd9c7a0, 1, 30);
+        } else {
+          e.x += (dx / dist) * e.speed * dt;
+          e.y += (dy / dist) * e.speed * dt;
+        }
+        if (e.spawnTimer <= 0) {
+          e.spawnTimer = 3.4;
+          for (let i = 0; i < 3; i++) {
+            this.enemies.push(this.makeEnemy('aphid', e.x + rand(-24, 24), e.y + rand(-24, 24), false));
+          }
+        }
+      } else {
+        e.x += (dx / dist) * e.speed * dt;
+        e.y += (dy / dist) * e.speed * dt;
+      }
+
+      e.x = clamp(e.x, -ARENA_W / 2 + 8, ARENA_W / 2 - 8);
+      e.y = clamp(e.y, -ARENA_H / 2 + 8, ARENA_H / 2 - 8);
+
+      if (dist < e.radius + 9 && p.invuln <= 0) {
+        this.hurtPlayer(e.damage, e.x, e.y);
+      }
+    }
+  }
+
+  private updateProjectiles(dt: number) {
+    const p = this.player;
+    for (const pr of this.projectiles) {
+      if (pr.dead) continue;
+      pr.x += pr.vx * dt;
+      pr.y += pr.vy * dt;
+      pr.life -= dt;
+      if (
+        pr.life <= 0 ||
+        pr.x < -ARENA_W / 2 - 40 ||
+        pr.x > ARENA_W / 2 + 40 ||
+        pr.y < -ARENA_H / 2 - 40 ||
+        pr.y > ARENA_H / 2 + 40
+      ) {
+        pr.dead = true;
+        continue;
+      }
+      if (pr.friendly) {
+        for (const e of this.enemies) {
+          if (e.dead) continue;
+          if (Math.hypot(e.x - pr.x, e.y - pr.y) < e.radius + pr.radius) {
+            this.hurtEnemy(e, pr.damage);
+            pr.dead = true;
+            this.spawnSparks(pr.x, pr.y, 0xffe58a, 3, 50);
+            break;
+          }
+        }
+      } else if (Math.hypot(p.x - pr.x, p.y - pr.y) < 8 + pr.radius) {
+        pr.dead = true;
+        this.hurtPlayer(pr.damage, pr.x, pr.y);
+      }
+    }
+  }
+
+  private updatePickups(dt: number) {
+    const p = this.player;
+    const range = p.stats.pickupRange;
+    let collected = false;
+    for (const pk of this.pickups) {
+      if (pk.dead) continue;
+      pk.age += dt;
+      const dx = p.x - pk.x;
+      const dy = p.y - pk.y;
+      const dist = Math.hypot(dx, dy) || 0.0001;
+      if (pk.age > 0.12 && dist < range) {
+        const pull = 250 + Math.min(220, pk.age * 80);
+        const move = Math.min(dist, pull * dt);
+        pk.x += (dx / dist) * move;
+        pk.y += (dy / dist) * move;
+      } else {
+        pk.x += pk.vx * dt;
+        pk.y += pk.vy * dt;
+        const damp = Math.max(0, 1 - 3.5 * dt);
+        pk.vx *= damp;
+        pk.vy *= damp;
+      }
+      if (Math.hypot(p.x - pk.x, p.y - pk.y) < 9) {
+        pk.dead = true;
+        p.materials += pk.value;
+        p.xp += pk.value;
+        p.totalMaterials += pk.value;
+        collected = true;
+      }
+    }
+    if (collected) this.sfx.pickup();
+  }
+
+  private updateParticles(dt: number) {
+    for (const pt of this.particles) {
+      pt.life -= dt;
+      if (pt.life <= 0) continue;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      const damp = Math.max(0, 1 - 2.5 * dt);
+      pt.vx *= damp;
+      pt.vy *= damp;
+    }
+    for (const ef of this.effects) ef.life -= dt;
+    for (const ft of this.floatTexts) {
+      ft.life -= dt;
+      ft.y += ft.vy * dt;
+      ft.vy *= Math.max(0, 1 - 2 * dt);
+    }
+  }
+
+  private updateWave(dt: number) {
+    const def = WAVES[this.wave - 1];
+    if (!def) return;
+    this.waveTime -= dt;
+    this.spawnTimer -= dt;
+    if (this.spawnTimer <= 0) {
+      this.spawnTimer = def.interval;
+      for (let i = 0; i < def.count; i++) {
+        this.spawnEnemy(pickWeighted(def.types), false);
+      }
+    }
+    if (!def.boss && this.waveTime <= 0) {
+      this.endWave();
+    }
+  }
+
+  // ───────────────────────── render ─────────────────────────
+
+  render(dt: number) {
+    const r = this.renderer;
+    const batch = r.batch;
+    const p = this.player;
+    const atlas = r.atlas;
+
+    r.updateCamera(p.x, p.y + 10, dt, false);
+
+    batch.begin();
+
+    // 背景装饰（始终在角色之下）
+    for (const d of this.decor) {
+      batch.push({ frame: d.frame, x: d.x, y: d.y, w: d.w, h: d.h, order: -1000 - d.y * 0.01 });
+    }
+
+    // 掉落物
+    for (const pk of this.pickups) {
+      if (pk.dead) continue;
+      const bob = Math.sin(this.time * 5 + pk.x * 0.1) * 1.5;
+      batch.push({ frame: 'shadow', x: pk.x, y: pk.y - 2, w: 8, h: 4, alpha: 0.7, order: -pk.y - 0.2 });
+      batch.push({ frame: 'pickup', x: pk.x, y: pk.y + bob + 1, order: -pk.y });
+    }
+
+    // 敌人
+    for (const e of this.enemies) {
+      if (e.dead) continue;
+      const f = atlas.frames[e.sprite];
+      if (!f) continue;
+      // 出场弹入
+      const st = Math.min(1, e.spawnT / 0.25);
+      const pop = st < 1 ? 0.4 + 0.6 * st + Math.sin(st * Math.PI) * 0.18 : 1;
+      const ph = this.time * 1.0 + e.phase;
+      let bob = 0;
+      let rot = 0;
+      let sy = 1;
+      switch (e.type) {
+        case 'aphid':
+          bob = Math.abs(Math.sin(ph * 10)) * 2.4;
+          rot = Math.sin(ph * 10) * 0.13;
+          break;
+        case 'ladybug':
+          bob = Math.abs(Math.sin(ph * 7)) * 1.4;
+          rot = Math.sin(ph * 7) * 0.08;
+          break;
+        case 'snail':
+          bob = Math.sin(ph * 3) * 0.8;
+          rot = Math.sin(ph * 3) * 0.04;
+          break;
+        case 'sparrow':
+          bob = Math.sin(ph * 8) * 1.4;
+          sy = 0.92 + Math.abs(Math.sin(ph * 16)) * 0.18;
+          break;
+        case 'vole':
+          bob = Math.abs(Math.sin(ph * 4)) * 2.2;
+          sy = 1 - Math.abs(Math.sin(ph * 4)) * 0.03;
+          rot = Math.sin(ph * 4) * 0.025;
+          break;
+      }
+      const w = f.w * e.scale * pop;
+      const h = f.h * e.scale * pop * sy;
+      batch.push({
+        frame: 'shadow',
+        x: e.x,
+        y: e.y - f.h * e.scale * 0.36,
+        w: w * 0.62,
+        h: w * 0.31,
+        alpha: 0.9 * st,
+        order: -e.y - 0.2,
+      });
+      batch.push({
+        frame: e.sprite,
+        x: e.x,
+        y: e.y + bob,
+        w,
+        h,
+        rot,
+        order: -e.y,
+        flash: e.flash > 0 ? Math.min(1, e.flash / 0.12) : 0,
+        tint: e.elite ? 0xfff0c8 : undefined,
+      });
+    }
+
+    // 玩家
+    {
+      const blink = p.invuln > 0 && Math.floor(p.invuln * 24) % 2 === 0;
+      let frame = 'player';
+      let bob = Math.sin(this.time * 2.4) * 0.6;
+      let rot = 0;
+      let sy = 1 + Math.sin(this.time * 2.4) * 0.015;
+      if (p.moving) {
+        const ph = p.moveTime * 9;
+        frame = Math.floor(ph) % 2 === 0 ? 'player' : 'player_walk';
+        bob = Math.abs(Math.sin(ph)) * 1.8;
+        rot = Math.sin(ph) * 0.055;
+        sy = 1 + Math.sin(ph) * 0.025;
+      }
+      const pf = atlas.frames[frame];
+      batch.push({ frame: 'shadow', x: p.x, y: p.y - 8, w: 18, h: 9, alpha: 0.9, order: -p.y - 0.2 });
+      batch.push({
+        frame,
+        x: p.x,
+        y: p.y + bob,
+        w: pf.w,
+        h: pf.h * sy,
+        rot,
+        flip: p.faceLeft,
+        order: -p.y,
+        flash: p.hitFlash > 0 ? 0.6 : 0,
+        alpha: blink ? 0.45 : 1,
+      });
+    }
+
+    // 蜜蜂
+    if (p.bees.length > 0) {
+      const bf = atlas.frames.bee;
+      for (const bee of p.bees) {
+        batch.push({
+          frame: 'bee',
+          x: bee.x,
+          y: bee.y + Math.sin(this.time * 12 + bee.angle) * 1.4,
+          w: bf.w,
+          h: bf.h,
+          rot: Math.sin(this.time * 26 + bee.angle) * 0.14,
+          order: -bee.y + 0.1,
+        });
+      }
+    }
+
+    // 子弹
+    for (const pr of this.projectiles) {
+      if (pr.dead) continue;
+      batch.push({
+        frame: 'projectile',
+        x: pr.x,
+        y: pr.y,
+        w: 6 * pr.scale,
+        h: 6 * pr.scale,
+        rot: pr.friendly ? this.time * 10 : this.time * 4,
+        tint: pr.friendly ? undefined : 0xff9a7a,
+        order: -pr.y + 0.2,
+      });
+    }
+
+    // 攻击/预警特效
+    for (const ef of this.effects) {
+      if (ef.life <= 0) continue;
+      const t = Math.max(0, ef.life / ef.maxLife);
+      if (ef.kind === 'slash') {
+        const size = 34 + (1 - t) * 26;
+        const swing = -0.45 + (1 - t) * 0.9;
+        batch.push({
+          frame: 'slash',
+          x: ef.x,
+          y: ef.y,
+          rot: ef.rot + swing,
+          w: size,
+          h: size,
+          alpha: Math.min(1, t * 1.3),
+          tint: 0xfff2b0,
+          order: -ef.y + 0.3,
+        });
+      } else {
+        const rr = ef.radius * (0.65 + 0.6 * (1 - t));
+        batch.push({
+          frame: 'ring',
+          x: ef.x,
+          y: ef.y,
+          w: rr * 2,
+          h: rr * 2,
+          alpha: t * 0.85,
+          tint: 0xffe58a,
+          order: -ef.y + 0.3,
+        });
+      }
+    }
+
+    // 粒子
+    for (const pt of this.particles) {
+      if (pt.life <= 0) continue;
+      const t = pt.life / pt.maxLife;
+      batch.push({ frame: 'spark', x: pt.x, y: pt.y, w: pt.size, h: pt.size, alpha: Math.min(1, t * 1.6), tint: pt.color, order: 1000 });
+    }
+
+    // 伤害飘字
+    for (const ft of this.floatTexts) {
+      if (ft.life <= 0) continue;
+      const t = ft.life / ft.maxLife;
+      const alpha = t < 0.35 ? t / 0.35 : 1;
+      const pop = t > 0.82 ? 1 + (t - 0.82) * 1.6 : 1;
+      const s = (ft.crit ? 2.1 : 1.6) * pop;
+      const cw = 4 * s;
+      const startX = ft.x - ((ft.text.length - 1) * cw) / 2;
+      for (let i = 0; i < ft.text.length; i++) {
+        const frame = 'd' + ft.text[i];
+        const f = atlas.frames[frame];
+        if (!f) continue;
+        const dx = startX + i * cw;
+        // 深色描影保证亮背景上可读
+        batch.push({ frame, x: dx + 0.9, y: ft.y - 0.9, w: 3 * s, h: 5 * s, alpha: alpha * 0.75, tint: 0x3a2a2e, order: 2000 });
+        batch.push({ frame, x: dx, y: ft.y, w: 3 * s, h: 5 * s, alpha, tint: ft.color, order: 2001 });
+      }
+    }
+
+    batch.end();
+    r.render();
+
+    // HUD
+    if (this.state === 'playing' || this.state === 'levelup' || this.state === 'shop') {
+      const def = WAVES[this.wave - 1];
+      const boss = this.enemies.find((e) => e.boss && !e.dead);
+      this.ui.updateHud({
+        hp: p.hp,
+        maxHp: p.stats.maxHp,
+        level: p.level,
+        xp: p.xp,
+        xpNeed: xpToNext(p.level),
+        wave: this.wave,
+        waveTotal: WAVES.length,
+        timeLeft: this.waveTime,
+        isBoss: !!def?.boss,
+        materials: p.materials,
+        weapons: p.weapons.map((w) => ({ name: WEAPONS[w.id]?.name ?? w.id, level: w.level })),
+        boss: boss ? { name: ENEMIES[boss.type]?.name ?? 'BOSS', hp: boss.hp, maxHp: boss.maxHp } : undefined,
+      });
+    }
+  }
+}

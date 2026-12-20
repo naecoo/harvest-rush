@@ -1,0 +1,269 @@
+export interface HudState {
+  hp: number;
+  maxHp: number;
+  level: number;
+  xp: number;
+  xpNeed: number;
+  wave: number;
+  waveTotal: number;
+  timeLeft: number;
+  isBoss: boolean;
+  materials: number;
+  weapons: { name: string; level: number }[];
+  boss?: { name: string; hp: number; maxHp: number };
+}
+
+export interface ShopOfferView {
+  name: string;
+  desc: string;
+  price: number;
+  sold: boolean;
+  tag: string;
+  affordable: boolean;
+}
+
+export interface ShopView {
+  wave: number;
+  materials: number;
+  rerollCost: number;
+  offers: ShopOfferView[];
+}
+
+export interface BoonView {
+  name: string;
+  desc: string;
+}
+
+export interface EndView {
+  win: boolean;
+  wave: number;
+  level: number;
+  kills: number;
+  totalMaterials: number;
+}
+
+export interface UiCallbacks {
+  onStart: () => void;
+  onBuy: (index: number) => void;
+  onReroll: () => void;
+  onNextWave: () => void;
+  onChooseBoon: (index: number) => void;
+  onRestart: () => void;
+  onPause: () => void;
+  onResume: () => void;
+}
+
+const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
+
+export class Ui {
+  private hud: HTMLElement;
+  private overlay: HTMLElement;
+  private hpFill: HTMLElement;
+  private hpText: HTMLElement;
+  private xpFill: HTMLElement;
+  private xpText: HTMLElement;
+  private waveText: HTMLElement;
+  private waveTimer: HTMLElement;
+  private matText: HTMLElement;
+  private weaponList: HTMLElement;
+  private bossWrap: HTMLElement;
+  private bossName: HTMLElement;
+  private bossFill: HTMLElement;
+  private weaponSig = '';
+
+  constructor(private root: HTMLElement, private cb: UiCallbacks) {
+    root.innerHTML = `
+      <div id="hud" class="hidden">
+        <div class="hud-tl">
+          <div class="bar hp"><div class="fill" id="hp-fill"></div><span class="bar-text" id="hp-text">100 / 100</span></div>
+          <div class="bar xp"><div class="fill" id="xp-fill"></div><span class="bar-text" id="xp-text">Lv.1</span></div>
+        </div>
+        <div class="hud-tc">
+          <div class="pill wave-pill"><span id="wave-text">第 1 / 20 波</span><span class="sep">·</span><span id="wave-timer">20s</span></div>
+        </div>
+        <div class="hud-tr">
+          <div class="pill mat-pill">收成 <b id="mat-text">0</b></div>
+          <button class="pause-btn" id="btn-pause" title="暂停 (Esc)">II</button>
+        </div>
+        <div class="hud-bl"><div class="weapon-list" id="weapon-list"></div></div>
+        <div class="boss-wrap hidden" id="boss-wrap">
+          <div class="boss-name" id="boss-name">田鼠大王</div>
+          <div class="bar boss"><div class="fill" id="boss-fill"></div></div>
+        </div>
+      </div>
+      <div id="overlay" class="overlay hidden"></div>
+      <div id="hurt-flash"></div>
+    `;
+    this.hud = $('#hud');
+    this.overlay = $('#overlay');
+    this.hpFill = $('#hp-fill');
+    this.hpText = $('#hp-text');
+    this.xpFill = $('#xp-fill');
+    this.xpText = $('#xp-text');
+    this.waveText = $('#wave-text');
+    this.waveTimer = $('#wave-timer');
+    this.matText = $('#mat-text');
+    this.weaponList = $('#weapon-list');
+    this.bossWrap = $('#boss-wrap');
+    this.bossName = $('#boss-name');
+    this.bossFill = $('#boss-fill');
+    $('#btn-pause').addEventListener('click', () => this.cb.onPause());
+  }
+
+  showPause() {
+    this.overlay.classList.remove('hidden');
+    this.overlay.innerHTML = `
+      <div class="panel pause-panel">
+        <div class="panel-title">暂停</div>
+        <div class="pause-actions">
+          <button class="btn primary" id="btn-resume">继续</button>
+          <button class="btn" id="btn-restart">重新开始</button>
+        </div>
+      </div>
+    `;
+    this.overlay.querySelector('#btn-resume')?.addEventListener('click', () => this.cb.onResume());
+    this.overlay.querySelector('#btn-restart')?.addEventListener('click', () => this.cb.onRestart());
+  }
+
+  flashHurt() {
+    const el = document.querySelector<HTMLElement>('#hurt-flash');
+    if (!el) return;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+  }
+
+  showMenu(bestWave = 0, wins = 0) {
+    this.hud.classList.add('hidden');
+    this.overlay.classList.remove('hidden');
+    this.overlay.innerHTML = `
+      <div class="panel menu-panel">
+        <h1 class="title">丰收大作战</h1>
+        <div class="menu-hint">WASD 移动 · 自动攻击</div>
+        ${bestWave > 0 ? `<div class="menu-record">最佳 第 ${bestWave} 波${wins > 0 ? ` · 通关 ${wins}` : ''}</div>` : ''}
+        <button class="btn primary big" id="btn-start">开始游戏</button>
+      </div>
+    `;
+    $('#btn-start').addEventListener('click', () => this.cb.onStart());
+  }
+
+  showHud() {
+    this.hud.classList.remove('hidden');
+  }
+
+  hideOverlay() {
+    this.overlay.classList.add('hidden');
+    this.overlay.innerHTML = '';
+  }
+
+  showShop(view: ShopView) {
+    this.overlay.classList.remove('hidden');
+    const cards = view.offers
+      .map((o, i) => {
+        const disabled = o.sold || !o.affordable;
+        return `
+        <div class="card ${o.sold ? 'sold' : ''}">
+          <div class="card-tag">${o.tag}</div>
+          <div class="card-name">${o.name}</div>
+          <div class="card-desc">${o.desc}</div>
+          <button class="btn buy" data-i="${i}" ${disabled ? 'disabled' : ''}>
+            ${o.sold ? '已售出' : `${o.price} 收成`}
+          </button>
+        </div>`;
+      })
+      .join('');
+    this.overlay.innerHTML = `
+      <div class="panel shop-panel">
+        <div class="shop-head">
+          <div class="panel-title">商店</div>
+          <div class="pill mat-pill">收成 <b>${Math.floor(view.materials)}</b></div>
+        </div>
+        <div class="cards">${cards}</div>
+        <div class="shop-actions">
+          <button class="btn" id="btn-reroll" ${view.materials < view.rerollCost ? 'disabled' : ''}>刷新 · ${view.rerollCost}</button>
+          <button class="btn primary" id="btn-next">下一波</button>
+        </div>
+      </div>
+    `;
+    this.overlay.querySelectorAll<HTMLButtonElement>('.btn.buy').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        this.cb.onBuy(Number(btn.dataset.i));
+      });
+    });
+    const reroll = this.overlay.querySelector<HTMLButtonElement>('#btn-reroll');
+    reroll?.addEventListener('click', () => {
+      if (reroll.disabled) return;
+      this.cb.onReroll();
+    });
+    this.overlay.querySelector('#btn-next')?.addEventListener('click', () => this.cb.onNextWave());
+  }
+
+  showLevelUp(level: number, boons: BoonView[]) {
+    this.overlay.classList.remove('hidden');
+    this.overlay.innerHTML = `
+      <div class="panel levelup-panel">
+        <div class="panel-title">升级 · Lv.${level}</div>
+        <div class="cards three">
+          ${boons
+            .map(
+              (b, i) => `
+            <button class="card boon" data-i="${i}">
+              <div class="card-key">${i + 1}</div>
+              <div class="card-name">${b.name}</div>
+              <div class="card-desc">${b.desc}</div>
+            </button>`,
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+    this.overlay.querySelectorAll<HTMLButtonElement>('.card.boon').forEach((btn) => {
+      btn.addEventListener('click', () => this.cb.onChooseBoon(Number(btn.dataset.i)));
+    });
+  }
+
+  showEnd(view: EndView) {
+    this.hud.classList.add('hidden');
+    this.overlay.classList.remove('hidden');
+    this.overlay.innerHTML = `
+      <div class="panel end-panel">
+        <h1 class="title">${view.win ? '丰收成功' : '挑战失败'}</h1>
+        <div class="stats">
+          <div><span>到达波次</span><b>${view.wave} / 20</b></div>
+          <div><span>等级</span><b>Lv.${view.level}</b></div>
+          <div><span>击退敌人</span><b>${view.kills}</b></div>
+          <div><span>收获收成</span><b>${Math.floor(view.totalMaterials)}</b></div>
+        </div>
+        <button class="btn primary big" id="btn-restart">再来一局</button>
+      </div>
+    `;
+    this.overlay.querySelector('#btn-restart')?.addEventListener('click', () => this.cb.onRestart());
+  }
+
+  updateHud(s: HudState) {
+    const hpPct = Math.max(0, Math.min(100, (s.hp / s.maxHp) * 100));
+    this.hpFill.style.width = `${hpPct}%`;
+    this.hpText.textContent = `${Math.ceil(Math.max(0, s.hp))} / ${Math.round(s.maxHp)}`;
+    const xpPct = Math.max(0, Math.min(100, (s.xp / s.xpNeed) * 100));
+    this.xpFill.style.width = `${xpPct}%`;
+    this.xpText.textContent = `Lv.${s.level}`;
+    this.waveText.textContent = `第 ${s.wave} / ${s.waveTotal} 波`;
+    this.waveTimer.textContent = s.isBoss ? '击败 BOSS' : `${Math.max(0, Math.ceil(s.timeLeft))}s`;
+    this.matText.textContent = `${Math.floor(s.materials)}`;
+    const sig = s.weapons.map((w) => `${w.name}${w.level}`).join('|');
+    if (sig !== this.weaponSig) {
+      this.weaponSig = sig;
+      this.weaponList.innerHTML = s.weapons
+        .map((w) => `<span class="chip"><i class="dot"></i>${w.name} <b>Lv.${w.level}</b></span>`)
+        .join('');
+    }
+    if (s.boss) {
+      this.bossWrap.classList.remove('hidden');
+      this.bossName.textContent = s.boss.name;
+      this.bossFill.style.width = `${Math.max(0, Math.min(100, (s.boss.hp / s.boss.maxHp) * 100))}%`;
+    } else {
+      this.bossWrap.classList.add('hidden');
+    }
+  }
+}

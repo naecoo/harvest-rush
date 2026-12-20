@@ -1,0 +1,458 @@
+import * as THREE from 'three';
+
+export interface Frame {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface Atlas {
+  texture: THREE.Texture;
+  frames: Record<string, Frame>;
+  width: number;
+  height: number;
+}
+
+/** 暖色田园色板 */
+const PALETTE: Record<string, string> = {
+  o: '#3a2a2e',
+  s: '#f4c98f',
+  S: '#d69f6b',
+  e: '#2b1d24',
+  h: '#f7d65c',
+  H: '#cfa233',
+  b: '#e4572e',
+  t: '#5fb8e8',
+  T: '#3f8cc2',
+  p: '#35586e',
+  P: '#26404f',
+  n: '#b07d4f',
+  N: '#7d5633',
+  g: '#6fb94a',
+  G: '#9bd86b',
+  d: '#4e9239',
+  r: '#e4572e',
+  R: '#b23a1f',
+  y: '#ffe58a',
+  Y: '#f5b942',
+  k: '#f26d9c',
+  u: '#574a6b',
+  c: '#8fd3f4',
+  C: '#5fb8e8',
+  x: '#b9b3a8',
+  X: '#8a8377',
+  w: '#fff6dc',
+  W: '#e8d7b0',
+  q: '#c79bf0',
+  v: '#9a6bd0',
+  V: '#734aa8',
+};
+
+/** 这些精灵（敌人/掉落物）自动加一圈奶白色外描边，与草地拉开对比 */
+const OUTLINED = new Set(['snail', 'aphid', 'ladybug', 'sparrow', 'vole', 'bee', 'pickup']);
+const OUTLINE_COLOR = '#fff8e0';
+
+const SPRITES: Record<string, string[]> = {
+  player: [
+    '....oooooooo....',
+    '...ohhhhhhhho...',
+    '..ohhHyhhhHhho..',
+    '..oHHHHHHHHHHo..',
+    '.oobbbbbbbbbboo.',
+    '.osssssssssssso.',
+    '.osssessssessso.',
+    '.osssssssssssso.',
+    '.oSssssssssssSo.',
+    '..oSssssssssSo..',
+    '..otttttttttto..',
+    '.otttttttttttto.',
+    '..ottbbbbbbtto..',
+    '..osppppppppso..',
+    '...oppppppppo...',
+    '...oppo..oppo...',
+    '...oppo..oppo...',
+    '...oNNo..oNNo...',
+    '...oooo..oooo...',
+  ],
+  player_walk: [
+    '....oooooooo....',
+    '...ohhhhhhhho...',
+    '..ohhHyhhhHhho..',
+    '..oHHHHHHHHHHo..',
+    '.oobbbbbbbbbboo.',
+    '.osssssssssssso.',
+    '.osssessssessso.',
+    '.osssssssssssso.',
+    '.oSssssssssssSo.',
+    '..oSssssssssSo..',
+    '..otttttttttto..',
+    '.otttttttttttto.',
+    '..ottbbbbbbtto..',
+    '..osppppppppso..',
+    '...oppppppppo...',
+    '....oppppppo....',
+    '...oppo..oppo...',
+    '..oNNo....oNNo..',
+    '..oooo....oooo..',
+  ],
+  snail: [
+    '................',
+    '.....oooooo.....',
+    '...oohhhhhhoo...',
+    '..ohhhyhhhhyhho.',
+    '..oHHHHHHHHHHHo.',
+    '.oHHHHHHHHHHHHo.',
+    '.osssssssssssso.',
+    '.osesssssssseso.',
+    '.osssssssssssso.',
+    '..oSssssssssSo..',
+    '...oooooooooo...',
+  ],
+  aphid: [
+    '............',
+    '...oooooo...',
+    '..ovvvvvvo..',
+    '.ovqvvvqvvo.',
+    '.ovevvvvevo.',
+    '.ovvvvvvvvo.',
+    '..oVVVVVVo..',
+    '...oovvoo...',
+    '....oooo....',
+    '............',
+  ],
+  ladybug: [
+    '................',
+    '.....oooooo.....',
+    '...oorrrrrroo...',
+    '..orrrrrrrrrro..',
+    '.orrrXrrrrXrrro.',
+    '.orrrrXrrXrrrro.',
+    '.orrrrrrrrrrrro.',
+    '..orXrrrrXrrro..',
+    '..orrXrrXrrrro..',
+    '...orrrrrrrro...',
+    '....oRRRRRRo....',
+    '.....oNNNNo.....',
+    '......oooo......',
+    '................',
+  ],
+  sparrow: [
+    '................',
+    '......oooo......',
+    '.....oNNNNo.....',
+    '....oNnnnnNo....',
+    '...oNnynnynNo...',
+    '...oNnennenno...',
+    '...oNnnnnnnNo...',
+    '..oNNnnnynnNNo..',
+    '..oNnnnnnnnnNo..',
+    '.oNnnnnnnnnnNoo.',
+    '.oNnnnnnnnnnNo..',
+    '..oNNNNNNNNNo...',
+    '...ooooooooo....',
+    '................',
+  ],
+  vole: [
+    '........................',
+    '........yy..yy..yy......',
+    '.......oyyyoyyyoyyy.....',
+    '.......oNNNNNNNNNNNo....',
+    '......oNnnnnnnnnnnNNo...',
+    '.....oNnnnnnnnnnnnnnNo..',
+    '....oNnneNnnnnnnneNnnNo.',
+    '....oNnnnnnnnnnnnnnnnNo.',
+    '....oNnnnwwnnnnnnwwnnNo.',
+    '....oNnnnwwwwnnwwwnnnNo.',
+    '.....oNnnnnnnnnnnnnnNo..',
+    '......oNnnnnnnnnnnNNo...',
+    '...oooooNNNNNNNNNNNoooo.',
+    '..oNnnnnnnnnnnnnnnnnnnNo',
+    '..oNnnnnnnnnnnnnnnnnnnNo',
+    '..oNnnnnnnnnnnnnnnnnnnNo',
+    '...oNnnnnnnnnnnnnnnnnNo.',
+    '....oNnnnnnnnnnnnnnnNo..',
+    '.....oooooooooooooooo...',
+    '........................',
+  ],
+  pickup: [
+    '..oooo..',
+    '.oyyyyo.',
+    'oyYwwYyo',
+    'oyYwwYyo',
+    'oyYwwYyo',
+    '.oyyyyo.',
+    '..oooo..',
+    '........',
+  ],
+  projectile: [
+    '.oooo.',
+    'oyyyyo',
+    'oywwyo',
+    'oywwyo',
+    'oyyyyo',
+    '.oooo.',
+  ],
+  bee: [
+    '..........',
+    '..oo..oo..',
+    '.oWWooWWo.',
+    '.oyYyyYyo.',
+    '.oeYyyYeo.',
+    '.oyyyyyyo.',
+    '..oYyyYo..',
+    '...oooo...',
+  ],
+  flower_k: [
+    '...k....',
+    '..kwk...',
+    '.kwkwk..',
+    '..kwk...',
+    '...k....',
+    '...g....',
+    '..Gg....',
+    '...g....',
+  ],
+  flower_y: [
+    '...y....',
+    '..ywy...',
+    '.ywywy..',
+    '..ywy...',
+    '...y....',
+    '...g....',
+    '..Gg....',
+    '...g....',
+  ],
+  flower_w: [
+    '...w....',
+    '..wWw...',
+    '.wWyWw..',
+    '..wWw...',
+    '...w....',
+    '...g....',
+    '..Gg....',
+    '...g....',
+  ],
+  grass: [
+    '........',
+    '..g..g..',
+    '.gG.gG..',
+    '.gGgGGg.',
+    '..gGGg..',
+    '...gg...',
+  ],
+  bush: [
+    '................',
+    '.....oooooo.....',
+    '...ooddddddoo...',
+    '..odGGddddGGdo..',
+    '.odGddddddddGdo.',
+    '.oddddddddddddo.',
+    '.odGGddddddGGdo.',
+    '..oddddddddddo..',
+    '...ooddddddoo...',
+    '....oooooooo....',
+    '................',
+  ],
+  rock: [
+    '............',
+    '...oooooo...',
+    '..oXXXXXXo..',
+    '.oXxxxxxxXo.',
+    '.oXxxxxxxXo.',
+    '..oXxxxxXo..',
+    '...oXXXXo...',
+    '....oooo....',
+    '............',
+  ],
+};
+
+const canvasOf = (): [HTMLCanvasElement, CanvasRenderingContext2D] => {
+  const c = document.createElement('canvas');
+  return [c, c.getContext('2d')!];
+};
+
+export function buildAtlas(): Atlas {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  ctx.imageSmoothingEnabled = false;
+
+  const frames: Record<string, Frame> = {};
+  let cx = 1;
+  let cy = 1;
+  let rowH = 0;
+
+  const place = (name: string, w: number, h: number, draw: (x: number, y: number) => void) => {
+    if (cx + w + 1 > size) {
+      cx = 1;
+      cy += rowH + 1;
+      rowH = 0;
+    }
+    const x = cx;
+    const y = cy;
+    draw(x, y);
+    frames[name] = { x, y, w, h };
+    cx += w + 1;
+    rowH = Math.max(rowH, h);
+    if (cy + rowH > size) console.warn('atlas overflow at', name);
+  };
+
+  // ASCII 像素精灵
+  for (const [name, rows] of Object.entries(SPRITES)) {
+    const w = Math.max(...rows.map((r) => r.length));
+    const h = rows.length;
+    const outline = OUTLINED.has(name) ? OUTLINE_COLOR : null;
+    const pad = outline ? 1 : 0;
+    place(name, w + pad * 2, h + pad * 2, (ox, oy) => {
+      const solid = (x: number, y: number) => {
+        if (x < 0 || y < 0 || x >= w || y >= h) return false;
+        const ch = rows[y][x];
+        return ch !== '.' && ch !== ' ' && !!PALETTE[ch];
+      };
+      if (outline) {
+        for (let y = -1; y <= h; y++) {
+          for (let x = -1; x <= w; x++) {
+            if (solid(x, y)) continue;
+            if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) {
+              ctx.fillStyle = outline;
+              ctx.fillRect(ox + 1 + x, oy + 1 + y, 1, 1);
+            }
+          }
+        }
+      }
+      rows.forEach((row, ry) => {
+        for (let rx = 0; rx < row.length; rx++) {
+          const ch = row[rx];
+          if (ch === '.' || ch === ' ') continue;
+          const color = PALETTE[ch];
+          if (!color) continue;
+          ctx.fillStyle = color;
+          ctx.fillRect(ox + pad + rx, oy + pad + ry, 1, 1);
+        }
+      });
+    });
+  }
+
+  // 程序化：阴影
+  place('shadow', 16, 8, (x, y) => {
+    ctx.fillStyle = 'rgba(38,28,48,0.36)';
+    ctx.beginPath();
+    ctx.ellipse(x + 8, y + 4, 7, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 程序化：白色粒子块
+  place('spark', 4, 4, (x, y) => {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x, y, 4, 4);
+  });
+
+  // 程序化：近战挥砍弧
+  place('slash', 40, 40, (x, y) => {
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(x + 6, y + 20, 21, -0.95, 0.95);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x + 6, y + 20, 14, -0.85, 0.85);
+    ctx.stroke();
+  });
+
+  // 程序化：小白花/光环点（用于 Boss 预警）
+  place('ring', 48, 48, (x, y) => {
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x + 24, y + 24, 20, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
+  // 程序化：3×5 数字（伤害飘字用）
+  const DIGITS: Record<string, string[]> = {
+    '0': ['###', '#.#', '#.#', '#.#', '###'],
+    '1': ['.#.', '##.', '.#.', '.#.', '###'],
+    '2': ['###', '..#', '###', '#..', '###'],
+    '3': ['###', '..#', '###', '..#', '###'],
+    '4': ['#.#', '#.#', '###', '..#', '..#'],
+    '5': ['###', '#..', '###', '..#', '###'],
+    '6': ['###', '#..', '###', '#.#', '###'],
+    '7': ['###', '..#', '..#', '..#', '..#'],
+    '8': ['###', '#.#', '###', '#.#', '###'],
+    '9': ['###', '#.#', '###', '..#', '###'],
+  };
+  for (const [ch, pat] of Object.entries(DIGITS)) {
+    place('d' + ch, 3, 5, (x, y) => {
+      ctx.fillStyle = '#ffffff';
+      pat.forEach((row, ry) => {
+        for (let rx = 0; rx < 3; rx++) {
+          if (row[rx] === '#') ctx.fillRect(x + rx, y + ry, 1, 1);
+        }
+      });
+    });
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.magFilter = THREE.NearestFilter;
+  texture.minFilter = THREE.NearestFilter;
+  texture.generateMipmaps = false;
+  texture.flipY = false;
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.needsUpdate = true;
+
+  return { texture, frames, width: size, height: size };
+}
+
+/** 草地可平铺贴图（64×64，最近邻） */
+export function makeGrassTexture(): THREE.Texture {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#74bf4d';
+  ctx.fillRect(0, 0, 64, 64);
+  let seed = 20240607;
+  const rnd = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let i = 0; i < 140; i++) {
+    const x = Math.floor(rnd() * 64);
+    const y = Math.floor(rnd() * 64);
+    const t = rnd();
+    if (t < 0.45) {
+      ctx.fillStyle = '#69b043';
+      ctx.fillRect(x, y, 1, 1);
+    } else if (t < 0.8) {
+      ctx.fillStyle = '#82cc5a';
+      ctx.fillRect(x, y, 1, 1);
+    } else {
+      ctx.fillStyle = '#5fa63c';
+      ctx.fillRect(x, y, 2, 1);
+      ctx.fillRect(x + 1, (y + 63) % 64, 1, 1);
+    }
+  }
+  // 少量小花点缀
+  for (let i = 0; i < 5; i++) {
+    const x = Math.floor(rnd() * 60) + 2;
+    const y = Math.floor(rnd() * 60) + 2;
+    ctx.fillStyle = i % 2 === 0 ? '#ffe58a' : '#fff6dc';
+    ctx.fillRect(x, y, 1, 1);
+    ctx.fillStyle = '#f5b942';
+    ctx.fillRect(x, y + 1, 1, 1);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.NoColorSpace;
+  return tex;
+}
