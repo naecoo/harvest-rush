@@ -516,19 +516,23 @@ export class Game {
       this.decor.push({ frame, x, y, scale, w: f.w * scale, h: f.h * scale });
     };
 
-    for (let i = 0; i < 190; i++) {
+    for (let i = 0; i < 240; i++) {
       const x = (rnd() - 0.5) * (ARENA_W - 40);
       const y = (rnd() - 0.5) * (ARENA_H - 40);
       if (Math.hypot(x, y) < 46) continue;
       const r = rnd();
-      if (r < 0.46) {
+      if (r < 0.4) {
         add('grass', x, y, 1);
-      } else if (r < 0.7) {
+      } else if (r < 0.6) {
         add(rnd() < 0.5 ? 'flower_k' : rnd() < 0.5 ? 'flower_y' : 'flower_w', x, y, 1);
-      } else if (r < 0.88) {
+      } else if (r < 0.74) {
         add('bush', x, y, 0.85 + rnd() * 0.45);
-      } else {
+      } else if (r < 0.83) {
         add('rock', x, y, 0.85 + rnd() * 0.35);
+      } else if (r < 0.93) {
+        add('wheat', x, y, 0.9 + rnd() * 0.25);
+      } else {
+        add('hay', x, y, 0.9 + rnd() * 0.2);
       }
     }
 
@@ -2382,6 +2386,29 @@ export class Game {
         // 深色描影保证亮背景上可读
         batch.push({ frame, x: dx + 0.9, y: ft.y - 0.9, w: 3 * s, h: 5 * s, alpha: alpha * 0.75, tint: 0x3a2a2e, order: 2000 });
         batch.push({ frame, x: dx, y: ft.y, w: 3 * s, h: 5 * s, alpha, tint: ft.color, order: 2001 });
+      }
+    }
+
+    // 环境飘浮花粉
+    if (this.settings.particles) {
+      const cx = r.camX;
+      const cy = r.camY;
+      for (let i = 0; i < 14; i++) {
+        const t = this.time * (0.25 + (i % 3) * 0.08) + i * 1.9;
+        const bx = cx + Math.sin(t + i) * 215 + Math.cos(t * 0.7 + i * 2.1) * 60;
+        const by = cy + Math.cos(t * 0.8 + i * 1.3) * 120 + Math.sin(t + i * 0.5) * 30;
+        const alpha = 0.22 + 0.22 * Math.sin(t * 2 + i);
+        const sz = 2 + (i % 2);
+        batch.push({
+          frame: 'spark',
+          x: bx,
+          y: by,
+          w: sz,
+          h: sz,
+          alpha,
+          tint: i % 3 === 0 ? 0xfff6c0 : 0xffffff,
+          order: 1500,
+        });
       }
     }
 
