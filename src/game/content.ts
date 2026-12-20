@@ -145,6 +145,55 @@ export const WAVES: WaveDef[] = [
   { duration: 50, interval: 1.0, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2]), boss: 'vole' },
 ];
 
+export interface CharacterDef {
+  id: string;
+  name: string;
+  desc: string;
+  cost: number;
+  weapon: string;
+  apply: (s: Stats) => void;
+}
+
+export const CHARACTERS: CharacterDef[] = [
+  { id: 'ahe', name: '阿禾', desc: '均衡', cost: 0, weapon: 'sickle', apply: () => {} },
+  {
+    id: 'laotian',
+    name: '老田',
+    desc: '伤害 +15% · 生命 +20 · 移速 -10%',
+    cost: 0,
+    weapon: 'sickle',
+    apply: (s) => {
+      s.damageMult += 0.15;
+      s.maxHp += 20;
+      s.moveSpeed -= 0.1;
+    },
+  },
+  {
+    id: 'xiaomi',
+    name: '小蜜',
+    desc: '蜜蜂 +1 · 蜂伤 +20% · 伤害 -10%',
+    cost: 30,
+    weapon: 'beehive',
+    apply: (s) => {
+      s.beeBonus += 1;
+      s.beeDmgMult += 0.2;
+      s.damageMult -= 0.1;
+    },
+  },
+  {
+    id: 'daocao',
+    name: '稻草',
+    desc: '护甲 +8 · 生命 +30 · 攻速 -10%',
+    cost: 80,
+    weapon: 'sickle',
+    apply: (s) => {
+      s.armor += 8;
+      s.maxHp += 30;
+      s.attackSpeed -= 0.1;
+    },
+  },
+];
+
 export function xpToNext(level: number): number {
   return Math.floor(16 * Math.pow(1.16, level - 1));
 }

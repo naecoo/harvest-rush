@@ -23,7 +23,14 @@ const ui = new Ui(uiRoot, {
   onRestart: () => game.startRun(),
   onPause: () => game.pause(),
   onResume: () => game.resume(),
+  onSelectChar: (id) => game.selectCharacter(id),
+  onToggleMute: () => {
+    const m = sfx.toggleMute();
+    ui.updateMute(m);
+  },
 });
+
+ui.updateMute(sfx.isMuted);
 
 game = new Game(renderer, input, ui, sfx);
 

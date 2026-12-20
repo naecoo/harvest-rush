@@ -41,6 +41,24 @@ export interface EndView {
   level: number;
   kills: number;
   totalMaterials: number;
+  badgesEarned: number;
+  badgesTotal: number;
+}
+
+export interface MenuCharView {
+  id: string;
+  name: string;
+  cost: number;
+  unlocked: boolean;
+  selected: boolean;
+}
+
+export interface MenuView {
+  bestWave: number;
+  wins: number;
+  badges: number;
+  chars: MenuCharView[];
+  selectedDesc: string;
 }
 
 export interface UiCallbacks {
@@ -52,6 +70,8 @@ export interface UiCallbacks {
   onRestart: () => void;
   onPause: () => void;
   onResume: () => void;
+  onSelectChar: (id: string) => void;
+  onToggleMute: () => void;
 }
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -67,6 +87,7 @@ export class Ui {
   private waveTimer: HTMLElement;
   private matText: HTMLElement;
   private weaponList: HTMLElement;
+  private muteBtn: HTMLElement;
   private dashFill: HTMLElement;
   private banner: HTMLElement;
   private bossWrap: HTMLElement;
@@ -87,6 +108,7 @@ export class Ui {
         </div>
         <div class="hud-tr">
           <div class="pill mat-pill">收成 <b id="mat-text">0</b></div>
+          <button class="pause-btn" id="btn-mute" title="静音 (M)">♪</button>
           <button class="pause-btn" id="btn-pause" title="暂停 (Esc)">II</button>
         </div>
         <div class="hud-bl"><div class="weapon-list" id="weapon-list"></div></div>
@@ -114,7 +136,13 @@ export class Ui {
     this.bossWrap = $('#boss-wrap');
     this.bossName = $('#boss-name');
     this.bossFill = $('#boss-fill');
+    this.muteBtn = $('#btn-mute');
     $('#btn-pause').addEventListener('click', () => this.cb.onPause());
+    this.muteBtn.addEventListener('click', () => this.cb.onToggleMute());
+  }
+
+  updateMute(muted: boolean) {
+    this.muteBtn.classList.toggle('off', muted);
   }
 
   showPause(stats: [string, string][]) {
@@ -149,17 +177,31 @@ export class Ui {
     el.classList.add('show');
   }
 
-  showMenu(bestWave = 0, wins = 0) {
+  showMenu(view: MenuView) {
+    if (!view) return;
     this.hud.classList.add('hidden');
     this.overlay.classList.remove('hidden');
+    const chars = view.chars
+      .map(
+        (c) => `
+      <button class="char ${c.selected ? 'selected' : ''} ${c.unlocked ? '' : 'locked'}" data-id="${c.id}">
+        <span class="char-name">${c.name}</span>
+        ${c.unlocked ? '' : `<span class="char-cost">${c.cost}</span>`}
+      </button>`,
+      )
+      .join('');
     this.overlay.innerHTML = `
       <div class="panel menu-panel">
         <h1 class="title">丰收大作战</h1>
-        <div class="menu-hint">WASD 移动 · 自动攻击</div>
-        ${bestWave > 0 ? `<div class="menu-record">最佳 第 ${bestWave} 波${wins > 0 ? ` · 通关 ${wins}` : ''}</div>` : ''}
+        <div class="char-row">${chars}</div>
+        <div class="char-desc">${view.selectedDesc}</div>
+        <div class="menu-meta">${view.badges} 徽章${view.bestWave > 0 ? ` · 最佳 第 ${view.bestWave} 波${view.wins > 0 ? ` · 通关 ${view.wins}` : ''}` : ''}</div>
         <button class="btn primary big" id="btn-start">开始游戏</button>
       </div>
     `;
+    this.overlay.querySelectorAll<HTMLButtonElement>('.char').forEach((btn) => {
+      btn.addEventListener('click', () => this.cb.onSelectChar(btn.dataset.id ?? ''));
+    });
     $('#btn-start').addEventListener('click', () => this.cb.onStart());
   }
 
@@ -245,6 +287,7 @@ export class Ui {
     this.overlay.innerHTML = `
       <div class="panel end-panel">
         <h1 class="title">${view.win ? '丰收成功' : '挑战失败'}</h1>
+        <div class="end-badges">获得徽章 +${view.badgesEarned} · 共 ${view.badgesTotal}</div>
         <div class="stats">
           <div><span>到达波次</span><b>${view.wave} / 20</b></div>
           <div><span>等级</span><b>Lv.${view.level}</b></div>

@@ -13,10 +13,11 @@ import {
   pickWeighted,
   upgradePrice,
   MAX_WEAPON_SLOTS,
+  CHARACTERS,
   type Stats,
   type ItemDef,
 } from './content';
-import { Ui, type ShopView, type EndView } from './ui';
+import { Ui, type ShopView, type EndView, type MenuView } from './ui';
 
 type State = 'menu' | 'playing' | 'levelup' | 'shop' | 'gameover' | 'win';
 
@@ -64,6 +65,17 @@ interface Enemy {
   dashDirY: number;
   burnTime: number;
   burnDps: number;
+  volleyTimer: number;
+}
+
+interface AfterImage {
+  x: number;
+  y: number;
+  frame: string;
+  flip: boolean;
+  rot: number;
+  life: number;
+  maxLife: number;
 }
 
 type ProjectileKind = 'seed' | 'enemy' | 'boomerang' | 'chili';
@@ -204,6 +216,7 @@ export class Game {
   private effects: Effect[] = [];
   private floatTexts: FloatText[] = [];
   private zones: Zone[] = [];
+  private afterimages: AfterImage[] = [];
   private decor: Decor[] = [];
 
   private wave = 0;
@@ -222,6 +235,9 @@ export class Game {
 
   private bestWave = 0;
   private wins = 0;
+  private badges = 0;
+  private unlocked = new Set<string>();
+  private selectedChar = 'ahe';
 
   constructor(
     private renderer: Renderer,
@@ -233,8 +249,43 @@ export class Game {
     this.input.onPress = (code) => this.handleKey(code);
     this.resetPlayer();
     this.buildDecor();
-    this.ui.showMenu(this.bestWave, this.wins);
+    this.showMenuView();
     this.renderer.updateCamera(0, 0, 0, true);
+  }
+
+  private showMenuView() {
+    const chars = CHARACTERS.map((c) => ({
+      id: c.id,
+      name: c.name,
+      cost: c.cost,
+      unlocked: this.unlocked.has(c.id),
+      selected: this.selectedChar === c.id,
+    }));
+    const sel = CHARACTERS.find((c) => c.id === this.selectedChar) ?? CHARACTERS[0];
+    const view: MenuView = {
+      bestWave: this.bestWave,
+      wins: this.wins,
+      badges: this.badges,
+      chars,
+      selectedDesc: `${sel.name} · ${sel.desc}`,
+    };
+    this.ui.showMenu(view);
+  }
+
+  selectCharacter(id: string) {
+    if (this.state !== 'menu') return;
+    const ch = CHARACTERS.find((c) => c.id === id);
+    if (!ch) return;
+    if (!this.unlocked.has(id)) {
+      if (this.badges < ch.cost) return;
+      this.badges -= ch.cost;
+      this.unlocked.add(id);
+      this.sfx.unlock();
+      this.sfx.buy();
+    }
+    this.selectedChar = id;
+    this.saveMeta();
+    this.showMenuView();
   }
 
   // ───────────────────────── meta ─────────────────────────
@@ -243,19 +294,40 @@ export class Game {
     try {
       const raw = localStorage.getItem(META_KEY);
       if (raw) {
-        const data = JSON.parse(raw) as { bestWave?: number; wins?: number };
+        const data = JSON.parse(raw) as {
+          bestWave?: number;
+          wins?: number;
+          badges?: number;
+          unlocked?: string[];
+          selected?: string;
+        };
         this.bestWave = data.bestWave ?? 0;
         this.wins = data.wins ?? 0;
+        this.badges = data.badges ?? 0;
+        this.unlocked = new Set(data.unlocked ?? []);
+        this.selectedChar = data.selected ?? 'ahe';
       }
     } catch {
       /* ignore */
     }
+    for (const c of CHARACTERS) {
+      if (c.cost === 0) this.unlocked.add(c.id);
+    }
+    if (!this.unlocked.has(this.selectedChar)) this.selectedChar = 'ahe';
   }
 
   private saveMeta() {
     try {
-      if (this.wave > this.bestWave) this.bestWave = this.wave;
-      localStorage.setItem(META_KEY, JSON.stringify({ bestWave: this.bestWave, wins: this.wins }));
+      localStorage.setItem(
+        META_KEY,
+        JSON.stringify({
+          bestWave: this.bestWave,
+          wins: this.wins,
+          badges: this.badges,
+          unlocked: [...this.unlocked],
+          selected: this.selectedChar,
+        }),
+      );
     } catch {
       /* ignore */
     }
@@ -265,6 +337,8 @@ export class Game {
 
   private resetPlayer() {
     const stats = baseStats();
+    const ch = CHARACTERS.find((c) => c.id === this.selectedChar) ?? CHARACTERS[0];
+    ch.apply(stats);
     this.player = {
       x: 0,
       y: 0,
@@ -275,7 +349,7 @@ export class Game {
       pendingLevels: 0,
       materials: 0,
       totalMaterials: 0,
-      weapons: [{ id: 'sickle', level: 1, timer: 0 }],
+      weapons: [{ id: ch.weapon, level: 1, timer: 0 }],
       bees: [],
       beeDamage: 6,
       invuln: 0,
@@ -322,6 +396,19 @@ export class Game {
       }
     }
 
+    // 树木
+    let trees = 0;
+    let guard = 0;
+    while (trees < 14 && guard++ < 200) {
+      const x = (rnd() - 0.5) * (ARENA_W - 120);
+      const y = (rnd() - 0.5) * (ARENA_H - 120);
+      if (Math.hypot(x, y) < 120) continue;
+      const scale = 0.8 + rnd() * 0.35;
+      add('tree', x, y, scale);
+      add('shadow', x, y - 18 * scale, 2.6 * scale);
+      trees++;
+    }
+
     // 四周边界灌木
     for (let x = -ARENA_W / 2 + 24; x <= ARENA_W / 2 - 24; x += 46) {
       add('bush', x + (rnd() - 0.5) * 10, ARENA_H / 2 - 8 + (rnd() - 0.5) * 6, 1.05 + rnd() * 0.25);
@@ -349,6 +436,7 @@ export class Game {
     this.rerolls = 0;
     this.floatTexts = [];
     this.zones = [];
+    this.afterimages = [];
     this.afterLevelup = 'play';
     this.bossJustDied = false;
     this.accum = 0;
@@ -442,7 +530,9 @@ export class Game {
 
   private buildStatsView(): [string, string][] {
     const s = this.player.stats;
+    const ch = CHARACTERS.find((c) => c.id === this.selectedChar);
     return [
+      ['角色', ch ? ch.name : '阿禾'],
       ['最大生命', `${Math.round(s.maxHp)}`],
       ['伤害', `${Math.round(s.damageMult * 100)}%`],
       ['攻击速度', `${Math.round(s.attackSpeed * 100)}%`],
@@ -488,6 +578,11 @@ export class Game {
     }
     if (code === 'Space' || code === 'ShiftLeft' || code === 'ShiftRight') {
       if (this.state === 'playing' && !this.paused) this.tryDash();
+      return;
+    }
+    if (code === 'KeyM') {
+      const muted = this.sfx.toggleMute();
+      this.ui.updateMute(muted);
       return;
     }
     if (this.state !== 'levelup') return;
@@ -552,6 +647,9 @@ export class Game {
   private finish(win: boolean) {
     this.state = win ? 'win' : 'gameover';
     if (win) this.wins += 1;
+    if (this.wave > this.bestWave) this.bestWave = this.wave;
+    const earned = Math.max(1, this.wave) + (win ? 20 : 0);
+    this.badges += earned;
     this.saveMeta();
     this.sfx.stopMusic();
     if (win) this.sfx.win();
@@ -562,6 +660,8 @@ export class Game {
       level: this.player.level,
       kills: this.kills,
       totalMaterials: this.player.totalMaterials,
+      badgesEarned: earned,
+      badgesTotal: this.badges,
     };
     this.ui.showEnd(view);
   }
@@ -707,6 +807,7 @@ export class Game {
       dashDirY: 0,
       burnTime: 0,
       burnDps: 0,
+      volleyTimer: rand(1.5, 3),
     };
   }
 
@@ -917,6 +1018,18 @@ export class Game {
       p.y += p.dashDirY * DASH_SPEED * dt;
       p.moving = true;
       p.moveTime += dt;
+      {
+        const ph = p.moveTime * 9;
+        this.afterimages.push({
+          x: p.x,
+          y: p.y,
+          frame: Math.floor(ph) % 2 === 0 ? 'player' : 'player_walk',
+          flip: p.faceLeft,
+          rot: Math.sin(ph) * 0.055,
+          life: 0.22,
+          maxLife: 0.22,
+        });
+      }
       if (Math.random() < 0.8) {
         this.particles.push({
           x: p.x + rand(-3, 3),
@@ -973,6 +1086,7 @@ export class Game {
     this.effects = this.effects.filter((ef) => ef.life > 0);
     this.floatTexts = this.floatTexts.filter((ft) => ft.life > 0);
     this.zones = this.zones.filter((z) => z.life > 0);
+    this.afterimages = this.afterimages.filter((a) => a.life > 0);
 
     if (this.bossJustDied) {
       this.bossJustDied = false;
@@ -1212,6 +1326,32 @@ export class Game {
             this.enemies.push(this.makeEnemy('aphid', e.x + rand(-24, 24), e.y + rand(-24, 24), false));
           }
         }
+        if (enraged) {
+          e.volleyTimer -= dt;
+          if (e.volleyTimer <= 0) {
+            e.volleyTimer = 3.2;
+            this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.3, maxLife: 0.3, radius: 56 });
+            this.sfx.shoot();
+            const n = 10;
+            for (let i = 0; i < n; i++) {
+              const a = (Math.PI * 2 * i) / n + this.time;
+              this.projectiles.push({
+                x: e.x,
+                y: e.y,
+                vx: Math.cos(a) * 112,
+                vy: Math.sin(a) * 112,
+                radius: 4,
+                damage: e.damage * 0.7,
+                life: 3,
+                friendly: false,
+                scale: 1.1,
+                dead: false,
+                kind: 'enemy',
+                age: 0,
+              });
+            }
+          }
+        }
       } else {
         e.x += (dx / dist) * e.speed * dt;
         e.y += (dy / dist) * e.speed * dt;
@@ -1402,6 +1542,7 @@ export class Game {
       ft.y += ft.vy * dt;
       ft.vy *= Math.max(0, 1 - 2 * dt);
     }
+    for (const a of this.afterimages) a.life -= dt;
     for (const z of this.zones) {
       z.life -= dt;
       z.tick -= dt;
@@ -1555,6 +1696,19 @@ export class Game {
         });
       }
 
+      if (e.elite) {
+        const ar = e.radius * 4.6;
+        batch.push({
+          frame: 'ring',
+          x: e.x,
+          y: e.y - e.radius * 0.4,
+          w: ar,
+          h: ar * 0.55,
+          alpha: 0.3 + 0.16 * Math.sin(this.time * 6 + e.phase),
+          tint: 0xffd75e,
+          order: -e.y - 0.3,
+        });
+      }
       batch.push({
         frame: 'shadow',
         x: e.x,
@@ -1574,6 +1728,25 @@ export class Game {
         order: -e.y,
         flash: e.flash > 0 ? Math.min(1, e.flash / 0.12) : e.windup > 0 ? 0.18 + 0.18 * Math.sin(this.time * 26) : 0,
         tint: e.elite ? 0xfff0c8 : e.boss && e.hp < e.maxHp * 0.5 ? 0xffc2b0 : undefined,
+      });
+    }
+
+    // 冲刺残影
+    for (const a of this.afterimages) {
+      if (a.life <= 0) continue;
+      const af = atlas.frames[a.frame];
+      if (!af) continue;
+      batch.push({
+        frame: a.frame,
+        x: a.x,
+        y: a.y,
+        w: af.w,
+        h: af.h,
+        rot: a.rot,
+        flip: a.flip,
+        alpha: (a.life / a.maxLife) * 0.5,
+        tint: 0x9be7ff,
+        order: -a.y + 0.01,
       });
     }
 

@@ -410,6 +410,47 @@ export function buildAtlas(): Atlas {
     });
   }
 
+  // 程序化：树
+  place('tree', 32, 42, (ox, oy) => {
+    const blobs = [
+      { x: 16, y: 13, r: 11 },
+      { x: 9, y: 19, r: 8 },
+      { x: 23, y: 19, r: 8 },
+      { x: 16, y: 23, r: 9 },
+    ];
+    const inBlob = (x: number, y: number) =>
+      y < 36 && blobs.some((b) => (x - b.x) * (x - b.x) + (y - b.y) * (y - b.y) <= b.r * b.r);
+    const inTrunk = (x: number, y: number) => x >= 13 && x <= 19 && y >= 26 && y <= 41;
+    const solid = (x: number, y: number) => inBlob(x, y) || inTrunk(x, y);
+    ctx.fillStyle = '#2f4a2a';
+    for (let y = 0; y < 42; y++) {
+      for (let x = 0; x < 32; x++) {
+        if (solid(x, y)) continue;
+        if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) {
+          ctx.fillRect(ox + x, oy + y, 1, 1);
+        }
+      }
+    }
+    for (let y = 0; y < 42; y++) {
+      for (let x = 0; x < 32; x++) {
+        if (!solid(x, y)) continue;
+        let color: string;
+        if (inTrunk(x, y) && !inBlob(x, y)) {
+          color = x <= 14 ? '#b07d4f' : '#8d5f37';
+        } else if (inBlob(x, y)) {
+          const t = (x + y * 0.6) / 40;
+          color = t < 0.45 ? '#8ed36b' : t < 0.75 ? '#6fb94a' : '#4e9239';
+          if ((x * 7 + y * 13) % 23 === 0) color = '#a6e07f';
+          if ((x * 5 + y * 11) % 29 === 0) color = '#3f7a2e';
+        } else {
+          continue;
+        }
+        ctx.fillStyle = color;
+        ctx.fillRect(ox + x, oy + y, 1, 1);
+      }
+    }
+  });
+
   const texture = new THREE.CanvasTexture(canvas);
   texture.magFilter = THREE.NearestFilter;
   texture.minFilter = THREE.NearestFilter;

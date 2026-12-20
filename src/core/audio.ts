@@ -7,6 +7,36 @@ export class Sfx {
   private master: GainNode | null = null;
   private lastAt: Record<string, number> = {};
   private musicTimer: number | null = null;
+  private muted: boolean;
+
+  constructor() {
+    let m = false;
+    try {
+      m = localStorage.getItem('{{SECRET_wm3vohqx}}') === '1';
+    } catch {
+      /* ignore */
+    }
+    this.muted = m;
+  }
+
+  get isMuted() {
+    return this.muted;
+  }
+
+  setMuted(m: boolean) {
+    this.muted = m;
+    try {
+      localStorage.setItem('{{SECRET_wm3vohqx}}', m ? '1' : '0');
+    } catch {
+      /* ignore */
+    }
+    if (this.master) this.master.gain.value = m ? 0 : 0.32;
+  }
+
+  toggleMute() {
+    this.setMuted(!this.muted);
+    return this.muted;
+  }
 
   unlock() {
     this.ensure();
@@ -20,7 +50,7 @@ export class Sfx {
       if (!AC) return null;
       this.ctx = new AC();
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.32;
+      this.master.gain.value = this.muted ? 0 : 0.32;
       this.master.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume();
