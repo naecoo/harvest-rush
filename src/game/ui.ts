@@ -10,11 +10,13 @@ export interface HudState {
   isBoss: boolean;
   materials: number;
   dashPct: number;
-  weapons: { name: string; level: number }[];
+  weapons: { id: string; name: string; level: number }[];
   boss?: { name: string; hp: number; maxHp: number };
 }
 
 export interface ShopOfferView {
+  id: string;
+  kind: string;
   name: string;
   desc: string;
   price: number;
@@ -31,6 +33,7 @@ export interface ShopView {
 }
 
 export interface BoonView {
+  id: string;
   name: string;
   desc: string;
 }
@@ -114,6 +117,8 @@ export class Ui {
   private bossName: HTMLElement;
   private bossFill: HTMLElement;
   private weaponSig = '';
+  private iconURL = '';
+  private iconFrames: Record<string, { x: number; y: number; w: number; h: number }> | null = null;
 
   constructor(private root: HTMLElement, private cb: UiCallbacks) {
     root.innerHTML = `
@@ -163,6 +168,22 @@ export class Ui {
 
   updateMute(muted: boolean) {
     this.muteBtn.classList.toggle('off', muted);
+  }
+
+  setIconAtlas(frames: Record<string, { x: number; y: number; w: number; h: number }>, canvas: HTMLCanvasElement) {
+    this.iconFrames = frames;
+    this.iconURL = canvas.toDataURL('image/png');
+  }
+
+  private icon(name: string, scale = 1): string {
+    const f = this.iconFrames?.['icon_' + name];
+    if (!f || !this.iconURL) return '';
+    const size = 512 * scale;
+    const total = Math.max(1, 512 - f.w);
+    const totalY = Math.max(1, 512 - f.h);
+    const posX = (f.x / total) * 100;
+    const posY = (f.y / totalY) * 100;
+    return `<i class="ico" style="width:calc(var(--px) * ${f.w * scale});height:calc(var(--px) * ${f.h * scale});background-image:url(${this.iconURL});background-size:calc(var(--px) * ${size}) calc(var(--px) * ${size});background-position:${posX}% ${posY}%"></i>`;
   }
 
   showPause(stats: [string, string][]) {
@@ -284,6 +305,7 @@ export class Ui {
         return `
         <div class="card ${o.sold ? 'sold' : ''}">
           <div class="card-tag">${o.tag}</div>
+          <div class="card-icon">${this.icon(o.id, 1.25)}</div>
           <div class="card-name">${o.name}</div>
           <div class="card-desc">${o.desc}</div>
           <button class="btn buy" data-i="${i}" ${disabled ? 'disabled' : ''}>
@@ -330,6 +352,7 @@ export class Ui {
               (b, i) => `
             <button class="card boon" data-i="${i}">
               <div class="card-key">${i + 1}</div>
+              <div class="card-icon">${this.icon(b.id, 1.35)}</div>
               <div class="card-name">${b.name}</div>
               <div class="card-desc">${b.desc}</div>
             </button>`,
@@ -382,7 +405,7 @@ export class Ui {
     if (sig !== this.weaponSig) {
       this.weaponSig = sig;
       this.weaponList.innerHTML = s.weapons
-        .map((w) => `<span class="chip"><i class="dot"></i>${w.name} <b>Lv.${w.level}</b></span>`)
+        .map((w) => `<span class="chip">${this.icon(w.id, 1.1)}${w.name} <b>Lv.${w.level}</b></span>`)
         .join('');
     }
     if (s.boss) {

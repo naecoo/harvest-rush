@@ -32,6 +32,7 @@ const ui = new Ui(uiRoot, {
   onMenu: () => game.returnToMenu(),
 });
 
+ui.setIconAtlas(renderer.atlas.frames, renderer.atlas.canvas);
 game = new Game(renderer, input, ui, sfx);
 ui.updateMute(sfx.isMuted);
 

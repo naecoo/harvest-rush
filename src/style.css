@@ -802,3 +802,25 @@ body {
 .stats b {
   color: #4a3222;
 }
+
+.ico {
+  display: inline-block;
+  flex: none;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  vertical-align: middle;
+}
+
+.card-icon {
+  display: flex;
+  align-items: center;
+  min-height: 1.9em;
+}
+
+.card.boon .card-icon {
+  justify-content: center;
+}
+
+.chip .ico {
+  margin-right: 0.1em;
+}

@@ -875,6 +875,8 @@ export class Game {
       materials: p.materials,
       rerollCost: this.rerollCost(),
       offers: this.offers.map((o) => ({
+        id: o.id,
+        kind: o.kind,
         name: o.name,
         desc: o.desc,
         price: o.price,
@@ -897,7 +899,7 @@ export class Game {
     this.boons = pool.slice(0, 3);
     this.state = 'levelup';
     this.sfx.levelUp();
-    this.ui.showLevelUp(this.player.level, this.boons.map((b) => ({ name: b.name, desc: b.desc })));
+    this.ui.showLevelUp(this.player.level, this.boons.map((b) => ({ id: b.id, name: b.name, desc: b.desc })));
   }
 
   private checkLevelUp() {
@@ -2431,7 +2433,7 @@ export class Game {
         isBoss: !!def?.boss,
         materials: p.materials,
         dashPct: Math.max(0, Math.min(1, 1 - p.dashCd / DASH_COOLDOWN)),
-        weapons: p.weapons.map((w) => ({ name: WEAPONS[w.id]?.name ?? w.id, level: w.level })),
+        weapons: p.weapons.map((w) => ({ id: w.id, name: WEAPONS[w.id]?.name ?? w.id, level: w.level })),
         boss: boss
           ? {
               name:
