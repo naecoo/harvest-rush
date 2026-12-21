@@ -47,6 +47,7 @@ npm run preview  # 预览构建产物
 - **反馈**：伤害飘字（暴击金色）、击退、受击闪白、顿帧、屏震、受击红屏、波次横幅、攻击预警线、精英金色光环、Boss 阶段切换爆发
 - **音效 & BGM**：纯 WebAudio 程序化合成，包含战斗音效与轻快循环 BGM，支持静音
 - **像素美术全部程序化生成**（图集 + 草地贴图 + 树木 + 小麦/干草堆 + 环境花粉粒子），无外部素材依赖
+- **像素字体**：Fusion Pixel 12px（SIL OFL 1.1），通过 `subset-font` 脚本按游戏用字裁剪，子集约 21KB（源 936KB）
 
 ## 技术要点
 
@@ -57,6 +58,17 @@ npm run preview  # 预览构建产物
 - **图集程序化生成**（`src/render/atlas.ts`）：ASCII 像素图 + Canvas 程序化特效帧（阴影、挥砍弧、光环、粒子）
 - **固定 60Hz 逻辑步长** + 渲染插值跟随相机 + 屏幕震动
 - **数据驱动**：武器/道具/敌人/波次集中在 `src/game/content.ts`
+
+### 字体处理
+
+```bash
+npm run fonts    # 扫描 src/ 中文字符 -> subset-font 裁剪 -> src/assets/fonts/pixel.woff2
+npm run build    # 自动执行 prebuild（重新生成字体子集）后构建
+```
+
+- 源字体：`assets/fonts/fusion-pixel-12px-proportional-zh_hans.woff2`（Fusion Pixel，OFL 1.1，见 `assets/fonts/OFL.txt`）
+- 脚本：`scripts/build-font.mjs`，自动收集界面与代码中出现的中文/ASCII/标点，输出仅 21KB 的 WOFF2 子集
+- 修改游戏文案后重新执行 `npm run fonts` 即可（`npm run build` 已自动包含）
 
 ### 目录结构
 

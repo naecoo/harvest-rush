@@ -163,8 +163,8 @@ export class Ui {
           <div class="bar boss"><div class="fill" id="boss-fill"></div></div>
         </div>
       </div>
-      <div id="overlay" class="overlay hidden"></div>
       <div id="wave-banner" class="wave-banner"></div>
+      <div id="overlay" class="overlay hidden"></div>
       <div id="hurt-flash"></div>
       <div id="touch-ui">
         <div id="joy-base"><div id="joy-knob"></div></div>
