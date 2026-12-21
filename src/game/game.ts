@@ -455,7 +455,7 @@ export class Game {
       this.settings.particles = !this.settings.particles;
       this.saveSettings();
     }
-    this.ui.showSettings({ ...this.settings });
+    this.ui.refreshSettings({ ...this.settings });
   }
 
   closeSettings() {

@@ -295,6 +295,9 @@ body {
   border-radius: 1em;
   box-shadow: 0 0.45em 0 rgba(70, 48, 31, 0.55);
   padding: 1.4em 1.6em 1.5em;
+}
+
+.overlay.animate .panel {
   animation: panelIn 0.16s ease-out;
 }
 

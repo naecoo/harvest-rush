@@ -217,7 +217,7 @@ export class Ui {
   }
 
   showPause(stats: [string, string][]) {
-    this.overlay.classList.remove('hidden');
+    this.showOverlay();
     const rows = stats.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
     this.overlay.innerHTML = `
       <div class="panel pause-panel">
@@ -255,11 +255,40 @@ export class Ui {
     el.classList.add('show');
   }
 
+  private showOverlay() {
+    if (this.overlay.classList.contains('hidden')) {
+      this.overlay.classList.add('animate');
+      this.overlay.classList.remove('hidden');
+    } else {
+      this.overlay.classList.remove('animate');
+    }
+  }
+
+  refreshSettings(view: SettingsView) {
+    this.overlay.querySelectorAll<HTMLButtonElement>('.toggle').forEach((btn) => {
+      const key = btn.dataset.k;
+      if (key === 'volume') {
+        btn.textContent = ['低', '中', '高'][view.volume] ?? '中';
+        btn.classList.add('on');
+        return;
+      }
+      const map: Record<string, boolean> = {
+        sound: view.sound,
+        music: view.music,
+        shake: view.shake,
+        particles: view.particles,
+      };
+      const on = !!map[key ?? ''];
+      btn.textContent = on ? '开' : '关';
+      btn.classList.toggle('on', on);
+    });
+  }
+
   showMenu(view: MenuView) {
     if (!view) return;
     this.hideBanner();
     this.hud.classList.add('hidden');
-    this.overlay.classList.remove('hidden');
+    this.showOverlay();
     const chars = view.chars
       .map(
         (c) => `
@@ -304,7 +333,7 @@ export class Ui {
   }
 
   showCompendium(view: CompendiumView) {
-    this.overlay.classList.remove('hidden');
+    this.showOverlay();
     const section = (title: string, entries: CodexEntry[], counts: [number, number], kind: string) => `
       <div class="codex-section">
         <div class="codex-title">${title} <span>${counts[0]} / ${counts[1]}</span></div>
@@ -340,7 +369,7 @@ export class Ui {
   }
 
   showSettings(view: SettingsView) {
-    this.overlay.classList.remove('hidden');
+    this.showOverlay();
     const row = (label: string, key: string, on: boolean) => `
       <div class="setting-row"><span>${label}</span><button class="toggle ${on ? 'on' : ''}" data-k="${key}">${on ? '开' : '关'}</button></div>`;
     this.overlay.innerHTML = `
@@ -369,12 +398,13 @@ export class Ui {
   }
 
   hideOverlay() {
+    this.overlay.classList.remove('animate');
     this.overlay.classList.add('hidden');
     this.overlay.innerHTML = '';
   }
 
   showShop(view: ShopView) {
-    this.overlay.classList.remove('hidden');
+    this.showOverlay();
     const cards = view.offers
       .map((o, i) => {
         const disabled = o.sold || !o.affordable;
@@ -418,7 +448,7 @@ export class Ui {
   }
 
   showLevelUp(level: number, boons: BoonView[]) {
-    this.overlay.classList.remove('hidden');
+    this.showOverlay();
     this.overlay.innerHTML = `
       <div class="panel levelup-panel">
         <div class="panel-title">升级 · Lv.${level}</div>
@@ -445,7 +475,7 @@ export class Ui {
   showEnd(view: EndView) {
     this.hideBanner();
     this.hud.classList.add('hidden');
-    this.overlay.classList.remove('hidden');
+    this.showOverlay();
     this.overlay.innerHTML = `
       <div class="panel end-panel">
         <h1 class="title">${view.win ? '丰收成功' : '挑战失败'}</h1>
