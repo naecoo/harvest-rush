@@ -41,6 +41,7 @@ export interface BoonView {
 export interface EndView {
   win: boolean;
   wave: number;
+  waveTotal: number;
   level: number;
   kills: number;
   totalMaterials: number;
@@ -383,7 +384,7 @@ export class Ui {
         <h1 class="title">${view.win ? '丰收成功' : '挑战失败'}</h1>
         <div class="end-badges">获得徽章 +${view.badgesEarned} · 共 ${view.badgesTotal}</div>
         <div class="stats">
-          <div><span>到达波次</span><b>${view.wave} / 20</b></div>
+          <div><span>到达波次</span><b>${view.wave}${view.waveTotal > 0 ? ` / ${view.waveTotal}` : ''}</b></div>
           <div><span>等级</span><b>Lv.${view.level}</b></div>
           <div><span>击退敌人</span><b>${view.kills}</b></div>
           <div><span>收获收成</span><b>${Math.floor(view.totalMaterials)}</b></div>

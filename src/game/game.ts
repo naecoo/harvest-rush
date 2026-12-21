@@ -16,6 +16,9 @@ import {
   CHARACTERS,
   MODES,
   waveDef,
+  maxWaves,
+  dailyKey,
+  dailySeed,
   type Stats,
   type ItemDef,
   type ModeId,
@@ -215,7 +218,17 @@ interface ScarecrowUnit {
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-const rand = (a: number, b: number) => a + Math.random() * (b - a);
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 const META_KEY = 'harvest_rush_meta_v1';
 const SETTINGS_KEY = '{{SECRET_kw8j06fe}}';
@@ -259,6 +272,9 @@ export class Game {
   private paused = false;
   private hitStop = 0;
   private heartbeatTimer = 0;
+  private rng: () => number = Math.random;
+  private runSeed = 0;
+  private dailyBest = { date: '', wave: 0 };
 
   private bestWave = 0;
   private wins = 0;
@@ -303,6 +319,12 @@ export class Game {
       selected: this.mode === m.id,
     }));
     const selMode = MODES.find((m) => m.id === this.mode) ?? MODES[0];
+    let modeDesc = `${selMode.name} · ${selMode.desc}`;
+    if (this.mode === 'daily') {
+      const today = dailyKey();
+      const best = this.dailyBest.date === today ? this.dailyBest.wave : 0;
+      modeDesc = `每日 · 今日最佳 ${best > 0 ? `第 ${best} 波` : '—'}`;
+    }
     const view: MenuView = {
       bestWave: this.bestWave,
       wins: this.wins,
@@ -310,7 +332,7 @@ export class Game {
       chars,
       selectedDesc: `${sel.name} · ${sel.desc}`,
       modes,
-      selectedModeDesc: `${selMode.name} · ${selMode.desc}`,
+      selectedModeDesc: modeDesc,
     };
     this.ui.showMenu(view);
   }
@@ -414,15 +436,20 @@ export class Game {
           unlocked?: string[];
           selected?: string;
           mode?: string;
+          dailyBest?: { date?: string; wave?: number };
         };
         this.bestWave = data.bestWave ?? 0;
         this.wins = data.wins ?? 0;
         this.badges = data.badges ?? 0;
         this.unlocked = new Set(data.unlocked ?? []);
         this.selectedChar = data.selected ?? 'ahe';
-        if (data.mode === 'normal' || data.mode === 'hard' || data.mode === 'endless') {
-          this.mode = data.mode;
+        if (['normal', 'hard', 'endless', 'short', 'daily'].includes(data.mode ?? '')) {
+          this.mode = data.mode as ModeId;
         }
+        this.dailyBest = {
+          date: data.dailyBest?.date ?? '',
+          wave: data.dailyBest?.wave ?? 0,
+        };
       }
     } catch {
       /* ignore */
@@ -446,6 +473,7 @@ export class Game {
           unlocked: [...this.unlocked],
           selected: this.selectedChar,
           mode: this.mode,
+          dailyBest: this.dailyBest,
         }),
       );
     } catch {
@@ -573,6 +601,8 @@ export class Game {
   // ───────────────────────── public API ─────────────────────────
 
   startRun() {
+    this.runSeed = this.mode === 'daily' ? dailySeed() : (Math.random() * 0xffffffff) >>> 0;
+    this.rng = mulberry32(this.runSeed);
     this.resetPlayer();
     this.enemies = [];
     this.projectiles = [];
@@ -634,7 +664,8 @@ export class Game {
     if (this.player.materials < cost) return;
     this.player.materials -= cost;
     this.rerolls += 1;
-    this.rollOffers();
+    const rr = this.rerolls;
+    this.seededRoll(this.wave * 101 + 7 + rr * 997, () => this.rollOffers());
     this.showShop();
   }
 
@@ -709,6 +740,18 @@ export class Game {
     if (this.settings.shake) this.renderer.addShake(mag, dur);
   }
 
+  private rand(a: number, b: number) {
+    return a + this.rng() * (b - a);
+  }
+
+  /** 使用独立种子流执行一次随机过程（用于每日挑战的商店/天赋确定性） */
+  private seededRoll(key: number, fn: () => void) {
+    const saved = this.rng;
+    this.rng = mulberry32((this.runSeed ^ Math.imul(key, 0x9e3779b1)) >>> 0);
+    fn();
+    this.rng = saved;
+  }
+
   requestDash() {
     if (this.state === 'playing' && !this.paused) this.tryDash();
   }
@@ -764,7 +807,7 @@ export class Game {
 
   private startWave(n: number) {
     this.wave = n;
-    const def = waveDef(n);
+    const def = waveDef(n, this.mode);
     this.waveTime = def?.duration ?? 20;
     this.spawnTimer = 0.5;
     this.afterLevelup = 'play';
@@ -786,7 +829,8 @@ export class Game {
   }
 
   private endWave() {
-    if (this.wave >= 20 && this.mode !== 'endless') {
+    const maxW = maxWaves(this.mode);
+    if (maxW > 0 && this.wave >= maxW) {
       this.finish(true);
       return;
     }
@@ -827,13 +871,21 @@ export class Game {
     if (this.wave > this.bestWave) this.bestWave = this.wave;
     const earned = Math.round((Math.max(1, this.wave) + (win ? 20 : 0)) * (this.mode === 'hard' ? 1.25 : 1));
     this.badges += earned;
+    if (this.mode === 'daily') {
+      const today = dailyKey();
+      const reached = win ? maxWaves('daily') : this.wave;
+      if (this.dailyBest.date !== today || reached > this.dailyBest.wave) {
+        this.dailyBest = { date: today, wave: reached };
+      }
+    }
     this.saveMeta();
     this.sfx.stopMusic();
     if (win) this.sfx.win();
     else this.sfx.gameOver();
     const view: EndView = {
       win,
-      wave: win ? 20 : this.wave,
+      wave: win ? maxWaves(this.mode) || this.wave : this.wave,
+      waveTotal: maxWaves(this.mode),
       level: this.player.level,
       kills: this.kills,
       totalMaterials: this.player.totalMaterials,
@@ -846,7 +898,7 @@ export class Game {
   private enterShop() {
     this.state = 'shop';
     this.rerolls = 0;
-    this.rollOffers();
+    this.seededRoll(this.wave * 101 + 7, () => this.rollOffers());
     this.showShop();
   }
 
@@ -880,7 +932,7 @@ export class Game {
     }
     // 洗牌
     for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(this.rng() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
     this.offers = pool.slice(0, 4).map((o) => ({ ...o, sold: false }));
@@ -910,11 +962,13 @@ export class Game {
 
   private openLevelUp() {
     const pool = [...ITEMS];
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    this.boons = pool.slice(0, 3);
+    this.seededRoll(this.wave * 131 + this.player.level * 17 + 3, () => {
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(this.rng() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      this.boons = pool.slice(0, 3);
+    });
     this.state = 'levelup';
     this.sfx.levelUp();
     this.ui.showLevelUp(this.player.level, this.boons.map((b) => ({ id: b.id, name: b.name, desc: b.desc })));
@@ -941,8 +995,8 @@ export class Game {
 
   private randomSpawnPos(minR = 270, maxR = 340): { x: number; y: number } {
     const p = this.player;
-    const a = Math.random() * Math.PI * 2;
-    const r = rand(minR, maxR);
+    const a = this.rng() * Math.PI * 2;
+    const r = this.rand(minR, maxR);
     return {
       x: clamp(p.x + Math.cos(a) * r, -ARENA_W / 2 + 16, ARENA_W / 2 - 16),
       y: clamp(p.y + Math.sin(a) * r, -ARENA_H / 2 + 16, ARENA_H / 2 - 16),
@@ -957,7 +1011,8 @@ export class Game {
       if (type === 'crow') {
         hp = 1000 * Math.pow(1.75, Math.floor(Math.max(0, this.wave - 20) / 20));
       } else {
-        hp = 420 * Math.pow(1.75, Math.floor(Math.max(0, this.wave - 10) / 20));
+        const early = this.wave < 10 ? 0.75 : 1;
+        hp = 420 * early * Math.pow(1.75, Math.floor(Math.max(0, this.wave - 10) / 20));
       }
     }
     if (elite) hp *= 12;
@@ -977,14 +1032,14 @@ export class Game {
       flash: 0,
       elite,
       boss: isBoss,
-      shootTimer: rand(1, 2.2),
-      dashTimer: rand(2.5, 4.5),
+      shootTimer: this.rand(1, 2.2),
+      dashTimer: this.rand(2.5, 4.5),
       dashTime: 0,
       dashVx: 0,
       dashVy: 0,
       spawnTimer: 2.5,
       dead: false,
-      phase: Math.random() * Math.PI * 2,
+      phase: this.rng() * Math.PI * 2,
       kx: 0,
       ky: 0,
       spawnT: 0,
@@ -993,7 +1048,7 @@ export class Game {
       dashDirY: 0,
       burnTime: 0,
       burnDps: 0,
-      volleyTimer: rand(1.5, 3),
+      volleyTimer: this.rand(1.5, 3),
       wetTime: 0,
       bossPhase: 1,
       windupKind: '',
@@ -1040,7 +1095,7 @@ export class Game {
   private hurtEnemy(e: Enemy, raw: number, fire = false, knock = 1) {
     if (e.dead) return;
     let dmg = raw * this.player.stats.damageMult;
-    const crit = Math.random() < this.player.stats.crit;
+    const crit = this.rng() < this.player.stats.crit;
     if (crit) dmg *= this.player.stats.critDmg;
     if (fire && e.wetTime > 0) {
       e.wetTime = 0;
@@ -1072,7 +1127,7 @@ export class Game {
 
   private spawnDamageText(x: number, y: number, amount: number, crit: boolean) {
     this.floatTexts.push({
-      x: x + rand(-4, 4),
+      x: x + this.rand(-4, 4),
       y,
       vy: 28,
       life: 0.55,
@@ -1093,7 +1148,7 @@ export class Game {
     const seeds = this.player.stats.dandelion;
     if (seeds > 0 && !e.boss) {
       for (let i = 0; i < seeds; i++) {
-        const a = (Math.PI * 2 * i) / seeds + Math.random() * 0.5;
+        const a = (Math.PI * 2 * i) / seeds + this.rng() * 0.5;
         this.projectiles.push({
           x: e.x,
           y: e.y,
@@ -1125,8 +1180,8 @@ export class Game {
     const n = Math.min(8, Math.max(1, Math.ceil(total / 3)));
     const per = total / n;
     for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const s = rand(25, 85);
+      const a = this.rng() * Math.PI * 2;
+      const s = this.rand(25, 85);
       this.pickups.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, value: per, age: 0, dead: false });
     }
   }
@@ -1134,9 +1189,9 @@ export class Game {
   private spawnSparks(x: number, y: number, color: number, count: number, speed: number) {
     if (!this.settings.particles) return;
     for (let i = 0; i < count; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const s = rand(speed * 0.3, speed);
-      const life = rand(0.22, 0.5);
+      const a = this.rng() * Math.PI * 2;
+      const s = this.rand(speed * 0.3, speed);
+      const life = this.rand(0.22, 0.5);
       this.particles.push({
         x,
         y,
@@ -1144,7 +1199,7 @@ export class Game {
         vy: Math.sin(a) * s,
         life,
         maxLife: life,
-        size: rand(2, 4),
+        size: this.rand(2, 4),
         color,
       });
     }
@@ -1244,12 +1299,12 @@ export class Game {
           maxLife: 0.22,
         });
       }
-      if (Math.random() < 0.8) {
+      if (this.rng() < 0.8) {
         this.particles.push({
-          x: p.x + rand(-3, 3),
-          y: p.y + rand(-5, 5),
-          vx: -p.dashDirX * 40 + rand(-10, 10),
-          vy: -p.dashDirY * 40 + rand(-10, 10),
+          x: p.x + this.rand(-3, 3),
+          y: p.y + this.rand(-5, 5),
+          vx: -p.dashDirX * 40 + this.rand(-10, 10),
+          vy: -p.dashDirY * 40 + this.rand(-10, 10),
           life: 0.26,
           maxLife: 0.26,
           size: 4,
@@ -1265,10 +1320,10 @@ export class Game {
       if (p.stepTimer <= 0) {
         p.stepTimer = 0.22;
         this.particles.push({
-          x: p.x + rand(-3, 3),
-          y: p.y - 7 + rand(-2, 2),
-          vx: -ax.x * 18 + rand(-8, 8),
-          vy: -ax.y * 18 + rand(-4, 4),
+          x: p.x + this.rand(-3, 3),
+          y: p.y - 7 + this.rand(-2, 2),
+          vx: -ax.x * 18 + this.rand(-8, 8),
+          vy: -ax.y * 18 + this.rand(-4, 4),
           life: 0.28,
           maxLife: 0.28,
           size: 3,
@@ -1408,8 +1463,8 @@ export class Game {
         w.timer = 1.8;
         const target = this.nearestEnemy(p.x, p.y, 300);
         const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
-        const tx = target ? target.x + rand(-8, 8) : p.x + Math.cos(aim) * 140;
-        const ty = target ? target.y + rand(-8, 8) : p.y + Math.sin(aim) * 140;
+        const tx = target ? target.x + this.rand(-8, 8) : p.x + Math.cos(aim) * 140;
+        const ty = target ? target.y + this.rand(-8, 8) : p.y + Math.sin(aim) * 140;
         this.sfx.shoot();
         this.projectiles.push({
           x: p.x,
@@ -1532,7 +1587,7 @@ export class Game {
     if (!hive) return;
     const want = 2 + (hive.level - 1) + p.stats.beeBonus;
     while (p.bees.length < want) {
-      p.bees.push({ angle: Math.random() * Math.PI * 2, x: p.x, y: p.y, hitTimer: 0 });
+      p.bees.push({ angle: this.rng() * Math.PI * 2, x: p.x, y: p.y, hitTimer: 0 });
     }
     p.beeDamage = 6 * (1 + 0.35 * (hive.level - 1)) * p.stats.beeDmgMult;
     for (const bee of p.bees) {
@@ -1561,13 +1616,13 @@ export class Game {
       e.spawnT = Math.min(1, e.spawnT + dt);
       if (e.wetTime > 0) {
         e.wetTime -= dt;
-        if (Math.random() < dt * 3) this.spawnSparks(e.x + rand(-3, 3), e.y - 2, 0xa6d8ff, 1, 20);
+        if (this.rng() < dt * 3) this.spawnSparks(e.x + this.rand(-3, 3), e.y - 2, 0xa6d8ff, 1, 20);
       }
       // 灼烧
       if (e.burnTime > 0) {
         e.burnTime -= dt;
         e.hp -= e.burnDps * dt;
-        if (Math.random() < dt * 6) this.spawnSparks(e.x + rand(-3, 3), e.y + rand(-2, 2), 0xff8a3c, 1, 20);
+        if (this.rng() < dt * 6) this.spawnSparks(e.x + this.rand(-3, 3), e.y + this.rand(-2, 2), 0xff8a3c, 1, 20);
         if (e.hp <= 0) {
           this.killEnemy(e);
           continue;
@@ -1620,7 +1675,7 @@ export class Game {
               kind: 'enemy',
               age: 0,
             });
-            e.shootTimer = rand(2.3, 2.9);
+            e.shootTimer = this.rand(2.3, 2.9);
           }
         } else {
           e.shootTimer -= dt;
@@ -1648,7 +1703,7 @@ export class Game {
                 age: 0,
               });
             }
-            e.shootTimer = rand(2.4, 3.2);
+            e.shootTimer = this.rand(2.4, 3.2);
           }
         } else {
           e.x += (dx / dist) * e.speed * wetSlow * dt;
@@ -1676,7 +1731,7 @@ export class Game {
           e.dashTime -= dt;
           e.x += e.dashVx * dt;
           e.y += e.dashVy * dt;
-          if (Math.random() < 0.5) this.spawnSparks(e.x, e.y - 4, 0xd9c7a0, 1, 30);
+          if (this.rng() < 0.5) this.spawnSparks(e.x, e.y - 4, 0xd9c7a0, 1, 30);
         } else {
           e.x += (dx / dist) * e.speed * wetSlow * spdMult * dt;
           e.y += (dy / dist) * e.speed * wetSlow * spdMult * dt;
@@ -1691,7 +1746,7 @@ export class Game {
           e.spawnTimer = ph === 1 ? 3.4 : ph === 2 ? 3.0 : 2.4;
           const n = ph === 1 ? 3 : 4;
           for (let i = 0; i < n; i++) {
-            this.enemies.push(this.makeEnemy('aphid', e.x + rand(-24, 24), e.y + rand(-24, 24), false));
+            this.enemies.push(this.makeEnemy('aphid', e.x + this.rand(-24, 24), e.y + this.rand(-24, 24), false));
           }
         }
         if (ph >= 2) {
@@ -1764,7 +1819,7 @@ export class Game {
           e.dashTime -= dt;
           e.x += e.dashVx * dt;
           e.y += e.dashVy * dt;
-          if (Math.random() < 0.5) this.spawnSparks(e.x, e.y - 4, 0xcfc6e0, 1, 30);
+          if (this.rng() < 0.5) this.spawnSparks(e.x, e.y - 4, 0xcfc6e0, 1, 30);
         } else {
           const want = 125;
           let mvx = 0;
@@ -2016,14 +2071,14 @@ export class Game {
     for (const z of this.zones) {
       z.life -= dt;
       z.tick -= dt;
-      if (Math.random() < dt * 10) {
-        const a = Math.random() * Math.PI * 2;
-        const r = Math.random() * z.radius;
+      if (this.rng() < dt * 10) {
+        const a = this.rng() * Math.PI * 2;
+        const r = this.rng() * z.radius;
         this.particles.push({
           x: z.x + Math.cos(a) * r,
           y: z.y + Math.sin(a) * r,
-          vx: rand(-8, 8),
-          vy: rand(12, 30),
+          vx: this.rand(-8, 8),
+          vy: this.rand(12, 30),
           life: 0.35,
           maxLife: 0.35,
           size: 3,
@@ -2045,14 +2100,14 @@ export class Game {
   }
 
   private updateWave(dt: number) {
-    const def = waveDef(this.wave);
+    const def = waveDef(this.wave, this.mode);
     if (!def) return;
     this.waveTime -= dt;
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) {
       this.spawnTimer = def.interval;
       for (let i = 0; i < def.count; i++) {
-        this.spawnEnemy(pickWeighted(def.types), false);
+        this.spawnEnemy(pickWeighted(def.types, this.rng), false);
       }
     }
     if (!def.boss && this.waveTime <= 0) {
@@ -2452,7 +2507,7 @@ export class Game {
 
     // HUD
     if (this.state === 'playing' || this.state === 'levelup' || this.state === 'shop') {
-      const def = waveDef(this.wave);
+      const def = waveDef(this.wave, this.mode);
       const boss = this.enemies.find((e) => e.boss && !e.dead);
       this.ui.updateHud({
         hp: p.hp,
@@ -2461,7 +2516,7 @@ export class Game {
         xp: p.xp,
         xpNeed: xpToNext(p.level),
         wave: this.wave,
-        waveTotal: this.mode === 'endless' ? 0 : WAVES.length,
+        waveTotal: maxWaves(this.mode),
         timeLeft: this.waveTime,
         isBoss: !!def?.boss,
         materials: p.materials,

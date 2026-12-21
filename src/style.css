@@ -521,7 +521,8 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.45em;
+  flex-wrap: wrap;
+  gap: 0.4em 0.45em;
   margin-top: 0.55em;
 }
 

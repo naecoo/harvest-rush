@@ -207,7 +207,7 @@ export const CHARACTERS: CharacterDef[] = [
   },
 ];
 
-export type ModeId = 'normal' | 'hard' | 'endless';
+export type ModeId = 'normal' | 'hard' | 'endless' | 'short' | 'daily';
 
 export interface ModeDef {
   id: ModeId;
@@ -217,14 +217,42 @@ export interface ModeDef {
 }
 
 export const MODES: ModeDef[] = [
-  { id: 'normal', name: '普通', desc: '标准田园', winReq: 0 },
+  { id: 'normal', name: '普通', desc: '标准 20 波', winReq: 0 },
   { id: 'hard', name: '枯萎季', desc: '敌人更强 · 收成 +20%', winReq: 0 },
   { id: 'endless', name: '无尽', desc: '通关后仍可继续挑战', winReq: 1 },
+  { id: 'short', name: '短局', desc: '8 波快速一局', winReq: 0 },
+  { id: 'daily', name: '每日', desc: '固定种子 · 每日冲分', winReq: 0 },
 ];
 
-/** 获取波次定义：前 20 波固定，之后为无尽模式生成 */
-export function waveDef(n: number): WaveDef {
-  if (n <= WAVES.length) return WAVES[n - 1];
+/** 各模式通关所需波数（无尽模式为 0 表示不设上限） */
+export function maxWaves(mode: ModeId): number {
+  if (mode === 'short') return 8;
+  if (mode === 'daily') return 10;
+  if (mode === 'endless') return 0;
+  return 20;
+}
+
+/** 每日挑战的日期键与种子 */
+export function dailyKey(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function dailySeed(d = new Date()): number {
+  const key = dailyKey(d);
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) {
+    h ^= key.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/** 获取波次定义：前 20 波固定，短局在第 8 波放 Boss，之后为无尽模式生成 */
+export function waveDef(n: number, mode: ModeId = 'normal'): WaveDef {
+  if (n <= WAVES.length) {
+    if (mode === 'short' && n === 8) return { ...WAVES[7], duration: 40, boss: 'vole' };
+    return WAVES[n - 1];
+  }
   const boss = n % 20 === 0 ? 'crow' : n % 10 === 0 ? 'vole' : undefined;
   return {
     duration: boss ? 50 : 35,
@@ -240,9 +268,9 @@ export function xpToNext(level: number): number {
   return Math.floor(16 * Math.pow(1.16, level - 1));
 }
 
-export function pickWeighted(types: { type: string; w: number }[]): string {
+export function pickWeighted(types: { type: string; w: number }[], rnd: () => number = Math.random): string {
   const total = types.reduce((a, b) => a + b.w, 0);
-  let r = Math.random() * total;
+  let r = rnd() * total;
   for (const t of types) {
     r -= t.w;
     if (r <= 0) return t.type;
