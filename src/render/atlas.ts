@@ -857,13 +857,26 @@ export function buildAtlas(): Atlas {
   return { canvas, frames, width: size, height: size };
 }
 
-/** 草地可平铺贴图（64×64，最近邻） */
-export function makeGrassCanvas(): HTMLCanvasElement {
+/** 草地可平铺贴图（64×64，最近邻），支持四季主题 */
+export type GrassTheme = 'spring' | 'summer' | 'autumn' | 'winter';
+
+const GRASS_PALETTES: Record<
+  GrassTheme,
+  { base: string; dark: string; light: string; blade: string; fleck: [string, string] }
+> = {
+  spring: { base: '#74bf4d', dark: '#69b043', light: '#82cc5a', blade: '#5fa63c', fleck: ['#ffe58a', '#fff6dc'] },
+  summer: { base: '#5bb87a', dark: '#4fa96d', light: '#6fcc8e', blade: '#429a62', fleck: ['#a6e6ff', '#fff6dc'] },
+  autumn: { base: '#b0b54a', dark: '#a2a63f', light: '#c6c95c', blade: '#8e9432', fleck: ['#ff9a4a', '#e4572e'] },
+  winter: { base: '#a9cdbf', dark: '#9cc0b2', light: '#bfe0d3', blade: '#8bb2a3', fleck: ['#ffffff', '#dff4ff'] },
+};
+
+export function makeGrassCanvas(theme: GrassTheme = 'spring'): HTMLCanvasElement {
+  const pal = GRASS_PALETTES[theme] ?? GRASS_PALETTES.spring;
   const c = document.createElement('canvas');
   c.width = 64;
   c.height = 64;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#74bf4d';
+  ctx.fillStyle = pal.base;
   ctx.fillRect(0, 0, 64, 64);
   let seed = 20240607;
   const rnd = () => {
@@ -875,24 +888,23 @@ export function makeGrassCanvas(): HTMLCanvasElement {
     const y = Math.floor(rnd() * 64);
     const t = rnd();
     if (t < 0.45) {
-      ctx.fillStyle = '#69b043';
+      ctx.fillStyle = pal.dark;
       ctx.fillRect(x, y, 1, 1);
     } else if (t < 0.8) {
-      ctx.fillStyle = '#82cc5a';
+      ctx.fillStyle = pal.light;
       ctx.fillRect(x, y, 1, 1);
     } else {
-      ctx.fillStyle = '#5fa63c';
+      ctx.fillStyle = pal.blade;
       ctx.fillRect(x, y, 2, 1);
       ctx.fillRect(x + 1, (y + 63) % 64, 1, 1);
     }
   }
-  // 少量小花点缀
   for (let i = 0; i < 5; i++) {
     const x = Math.floor(rnd() * 60) + 2;
     const y = Math.floor(rnd() * 60) + 2;
-    ctx.fillStyle = i % 2 === 0 ? '#ffe58a' : '#fff6dc';
+    ctx.fillStyle = pal.fleck[i % 2];
     ctx.fillRect(x, y, 1, 1);
-    ctx.fillStyle = '#f5b942';
+    ctx.fillStyle = pal.fleck[(i + 1) % 2];
     ctx.fillRect(x, y + 1, 1, 1);
   }
   return c;

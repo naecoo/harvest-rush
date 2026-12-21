@@ -1,4 +1,4 @@
-import { buildAtlas, makeGrassCanvas, type Atlas } from './atlas';
+import { buildAtlas, makeGrassCanvas, type Atlas, type GrassTheme } from './atlas';
 import { SpriteBatch } from './spriteBatch';
 
 export const VIEW_W = 480;
@@ -61,6 +61,8 @@ export class Renderer {
   private groundProgram: WebGLProgram;
   private groundVao: WebGLVertexArrayObject;
   private grassTex: WebGLTexture;
+  private grassThemes: Record<GrassTheme, WebGLTexture>;
+  private region: GrassTheme = 'spring';
   private gCam: WebGLUniformLocation | null;
   private gHalf: WebGLUniformLocation | null;
 
@@ -79,8 +81,14 @@ export class Renderer {
     this.atlas = buildAtlas();
     this.batch = new SpriteBatch(gl, this.atlas);
 
-    // 草地贴图（可重复）
-    this.grassTex = this.createTexture(makeGrassCanvas(), true);
+    // 草地贴图（可重复，四季主题）
+    this.grassThemes = {
+      spring: this.createTexture(makeGrassCanvas('spring'), true),
+      summer: this.createTexture(makeGrassCanvas('summer'), true),
+      autumn: this.createTexture(makeGrassCanvas('autumn'), true),
+      winter: this.createTexture(makeGrassCanvas('winter'), true),
+    };
+    this.grassTex = this.grassThemes.spring;
 
     // 地面程序
     const vs = compileGround(gl, gl.VERTEX_SHADER, GROUND_VERT);
@@ -135,6 +143,12 @@ export class Renderer {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
     gl.bindTexture(gl.TEXTURE_2D, null);
     return tex;
+  }
+
+  /** 切换区域草地主题 */
+  setRegion(theme: GrassTheme) {
+    this.region = theme;
+    this.grassTex = this.grassThemes[theme] ?? this.grassThemes.spring;
   }
 
   /** 镜头轻微推近（暴击 / 重击 / Boss 阶段切换） */

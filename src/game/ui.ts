@@ -75,6 +75,7 @@ export interface MenuView {
 }
 
 export interface SettingsView {
+  volume: number;
   sound: boolean;
   music: boolean;
   shake: boolean;
@@ -346,6 +347,7 @@ export class Ui {
       <div class="panel settings-panel">
         <div class="panel-title">设置</div>
         <div class="setting-rows">
+          <div class="setting-row"><span>音量</span><button class="toggle on" data-k="volume">${['低', '中', '高'][view.volume] ?? '中'}</button></div>
           ${row('音效', 'sound', view.sound)}
           ${row('音乐', 'music', view.music)}
           ${row('震屏', 'shake', view.shake)}

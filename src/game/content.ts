@@ -264,6 +264,22 @@ export function waveDef(n: number, mode: ModeId = 'normal'): WaveDef {
   };
 }
 
+export type RegionId = 'spring' | 'summer' | 'autumn' | 'winter';
+
+export const REGIONS: { id: RegionId; name: string; from: number }[] = [
+  { id: 'spring', name: '春 · 菜园', from: 1 },
+  { id: 'summer', name: '夏 · 溪畔', from: 6 },
+  { id: 'autumn', name: '秋 · 果园', from: 11 },
+  { id: 'winter', name: '冬 · 温室', from: 16 },
+];
+
+export function regionForWave(wave: number): RegionId {
+  if (wave >= 16) return 'winter';
+  if (wave >= 11) return 'autumn';
+  if (wave >= 6) return 'summer';
+  return 'spring';
+}
+
 export function xpToNext(level: number): number {
   return Math.floor(16 * Math.pow(1.16, level - 1));
 }

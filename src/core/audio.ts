@@ -4,7 +4,15 @@
  * - 支持「田园 / Boss」两种音乐情绪
  */
 type Bus = 'sfx' | 'music';
-type Mood = 'field' | 'boss';
+export type Mood = 'field' | 'summer' | 'autumn' | 'winter' | 'boss';
+
+const MOOD_CFG: Record<Mood, { stepDur: number; transpose: number; leadType: OscillatorType; leadVol: number; drums: boolean }> = {
+  field: { stepDur: 0.3, transpose: 0, leadType: 'square', leadVol: 0.026, drums: false },
+  summer: { stepDur: 0.27, transpose: 2, leadType: 'triangle', leadVol: 0.034, drums: false },
+  autumn: { stepDur: 0.32, transpose: -2, leadType: 'triangle', leadVol: 0.032, drums: false },
+  winter: { stepDur: 0.36, transpose: 5, leadType: 'sine', leadVol: 0.042, drums: false },
+  boss: { stepDur: 0.22, transpose: 0, leadType: 'square', leadVol: 0.03, drums: true },
+};
 
 const CHORDS = [
   [261.63, 329.63, 392.0],
@@ -36,6 +44,12 @@ export class Sfx {
   private mood: Mood = 'field';
   private sfxOn = true;
   private musicOn = true;
+  private volumeLevel = 1;
+
+  setVolume(level: number) {
+    this.volumeLevel = Math.max(0, Math.min(2, Math.round(level)));
+    if (this.master) this.master.gain.value = [0.18, 0.32, 0.5][this.volumeLevel];
+  }
 
   setSfxEnabled(on: boolean) {
     this.sfxOn = on;
@@ -59,7 +73,7 @@ export class Sfx {
       if (!AC) return null;
       this.ctx = new AC();
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.32;
+      this.master.gain.value = [0.18, 0.32, 0.5][this.volumeLevel];
       this.master.connect(this.ctx.destination);
       this.sfxBus = this.ctx.createGain();
       this.sfxBus.gain.value = this.sfxOn ? 1 : 0;
@@ -141,10 +155,12 @@ export class Sfx {
     if (this.musicTimer !== null && this.mood === mood) return;
     this.stopMusic();
     this.mood = mood;
+    const cfg = MOOD_CFG[mood] ?? MOOD_CFG.field;
     const boss = mood === 'boss';
-    const stepDur = boss ? 0.22 : 0.3;
-    const chords = boss ? BOSS_CHORDS : CHORDS;
-    const lead = boss ? BOSS_LEAD : LEAD;
+    const stepDur = cfg.stepDur;
+    const semis = Math.pow(2, cfg.transpose / 12);
+    const chords = (boss ? BOSS_CHORDS : CHORDS).map((c) => c.map((f) => f * semis));
+    const lead = (boss ? BOSS_LEAD : LEAD).map((f) => (f > 0 ? f * semis : 0));
     let step = 0;
     let nextTime = ctx.currentTime + 0.12;
     const schedule = () => {
@@ -160,7 +176,7 @@ export class Sfx {
         }
         const note = lead[step % 16];
         if (note > 0) {
-          this.tone({ freq: note, dur: boss ? 0.16 : 0.24, type: 'square', vol: boss ? 0.03 : 0.026, at, bus: 'music' });
+          this.tone({ freq: note, dur: boss ? 0.16 : 0.24, type: cfg.leadType, vol: cfg.leadVol, at, bus: 'music' });
         }
         if (step % 2 === 1) {
           this.noise(boss ? 0.05 : 0.04, boss ? 0.022 : 0.012, 7000, 0, at, 'music');

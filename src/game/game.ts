@@ -19,6 +19,9 @@ import {
   maxWaves,
   dailyKey,
   dailySeed,
+  regionForWave,
+  REGIONS,
+  type RegionId,
   type Stats,
   type ItemDef,
   type ModeId,
@@ -234,6 +237,7 @@ const META_KEY = 'harvest_rush_meta_v1';
 const SETTINGS_KEY = '{{SECRET_kw8j06fe}}';
 
 interface SettingsState {
+  volume: number;
   sound: boolean;
   music: boolean;
   shake: boolean;
@@ -288,7 +292,8 @@ export class Game {
   private unlocked = new Set<string>();
   private selectedChar = 'ahe';
   private mode: ModeId = 'normal';
-  private settings: SettingsState = { sound: true, music: true, shake: true, particles: true };
+  private settings: SettingsState = { volume: 1, sound: true, music: true, shake: true, particles: true };
+  private currentRegion: RegionId | '' = '';
   private settingsReturn: 'menu' | 'pause' = 'menu';
   private inSettings = false;
 
@@ -300,6 +305,7 @@ export class Game {
   ) {
     this.loadMeta();
     this.loadSettings();
+    this.sfx.setVolume(this.settings.volume);
     this.sfx.setSfxEnabled(this.settings.sound);
     this.sfx.setMusicEnabled(this.settings.music);
     this.input.onPress = (code) => this.handleKey(code);
@@ -438,6 +444,10 @@ export class Game {
       this.settings.music = !this.settings.music;
       this.sfx.setMusicEnabled(this.settings.music);
       this.saveSettings();
+    } else if (key === 'volume') {
+      this.settings.volume = (this.settings.volume + 1) % 3;
+      this.sfx.setVolume(this.settings.volume);
+      this.saveSettings();
     } else if (key === 'shake') {
       this.settings.shake = !this.settings.shake;
       this.saveSettings();
@@ -564,6 +574,7 @@ export class Game {
       if (raw) {
         const d = JSON.parse(raw) as Partial<SettingsState>;
         this.settings = {
+          volume: typeof d.volume === 'number' ? Math.max(0, Math.min(2, Math.round(d.volume))) : 1,
           sound: d.sound ?? true,
           music: d.music ?? true,
           shake: d.shake ?? true,
@@ -700,6 +711,7 @@ export class Game {
     this.accum = 0;
     this.paused = false;
     this.inSettings = false;
+    this.currentRegion = '';
     this.hitStop = 0;
     this.sfx.unlock();
     this.renderer.updateCamera(0, 0, 0, true);
@@ -899,8 +911,13 @@ export class Game {
     this.state = 'playing';
     this.ui.hideOverlay();
     this.sfx.waveStart();
-    this.sfx.startMusic(def?.boss ? 'boss' : 'field');
-    this.ui.showBanner(def?.boss ? 'BOSS 来袭' : `第 ${n} 波`);
+    const region = regionForWave(n);
+    this.sfx.startMusic(def?.boss ? 'boss' : region === 'spring' ? 'field' : region);
+    const regionChanged = region !== this.currentRegion;
+    this.currentRegion = region;
+    this.renderer.setRegion(region);
+    const regionName = REGIONS.find((r) => r.id === region)?.name ?? '';
+    this.ui.showBanner(def?.boss ? 'BOSS 来袭' : regionChanged ? regionName : `第 ${n} 波`);
     if (def?.elite) {
       for (let i = 0; i < def.elite; i++) {
         const pos = this.randomSpawnPos(160, 240);
@@ -2575,6 +2592,14 @@ export class Game {
         const by = cy + Math.cos(t * 0.8 + i * 1.3) * 120 + Math.sin(t + i * 0.5) * 30;
         const alpha = 0.22 + 0.22 * Math.sin(t * 2 + i);
         const sz = 2 + (i % 2);
+        const pollenTint =
+          this.currentRegion === 'summer'
+            ? 0xb8f0ff
+            : this.currentRegion === 'autumn'
+              ? 0xffb36b
+              : this.currentRegion === 'winter'
+                ? 0xffffff
+                : 0xfff6c0;
         batch.push({
           frame: 'spark',
           x: bx,
@@ -2582,7 +2607,7 @@ export class Game {
           w: sz,
           h: sz,
           alpha,
-          tint: i % 3 === 0 ? 0xfff6c0 : 0xffffff,
+          tint: i % 3 === 0 ? pollenTint : 0xffffff,
           order: 1500,
         });
       }
