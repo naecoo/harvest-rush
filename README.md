@@ -2,7 +2,7 @@
 
 明亮治愈像素风的俯视角波次生存 Roguelike（《土豆兄弟》玩法内核 + 《星露谷物语》式暖色美术），运行在浏览器中，基于自研**原生 WebGL2 渲染层**（零引擎依赖，JS gzip ≈25KB，可移植到小游戏）。
 
-**设计文档**：[`GDD.md`](./GDD.md)　**演进路线**：[`ROADMAP.md`](./ROADMAP.md)（美术/字体/UI、音效、动效、引擎迁移、微信/抖音小游戏与增长规划）
+**设计文档**：[`GDD.md`](./GDD.md)　**演进路线**：[`ROADMAP.md`](./ROADMAP.md)　**AI 工作流调研**：[`docs/AI_WORKFLOW_RESEARCH.md`](./docs/AI_WORKFLOW_RESEARCH.md)
 
 ---
 
