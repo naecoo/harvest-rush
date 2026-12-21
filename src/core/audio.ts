@@ -1,41 +1,50 @@
 /**
- * 纯 WebAudio 程序化音效（无外部音频资源）。
- * 首次用户手势后解锁 AudioContext。
+ * 纯 WebAudio 程序化音效与循环 BGM（无外部音频资源）。
+ * - 音效与音乐分路（可独立开关）
+ * - 支持「田园 / Boss」两种音乐情绪
  */
+type Bus = 'sfx' | 'music';
+type Mood = 'field' | 'boss';
+
+const CHORDS = [
+  [261.63, 329.63, 392.0],
+  [220.0, 261.63, 329.63],
+  [174.61, 220.0, 261.63],
+  [196.0, 246.94, 293.66],
+];
+const LEAD = [
+  523.25, 0, 659.25, 587.33, 523.25, 0, 783.99, 0, 659.25, 0, 587.33, 523.25, 440.0, 0, 392.0, 0,
+];
+// Boss 情绪：小调紧张进行
+const BOSS_CHORDS = [
+  [220.0, 261.63, 329.63],
+  [164.81, 196.0, 246.94],
+  [174.61, 220.0, 261.63],
+  [196.0, 246.94, 293.66],
+];
+const BOSS_LEAD = [
+  659.25, 783.99, 880.0, 659.25, 587.33, 659.25, 987.77, 880.0, 659.25, 783.99, 880.0, 987.77, 880.0, 659.25, 587.33, 523.25,
+];
+
 export class Sfx {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  private sfxBus: GainNode | null = null;
+  private musicBus: GainNode | null = null;
   private lastAt: Record<string, number> = {};
   private musicTimer: number | null = null;
-  private muted: boolean;
+  private mood: Mood = 'field';
+  private sfxOn = true;
+  private musicOn = true;
 
-  constructor() {
-    let m = false;
-    try {
-      m = localStorage.getItem('{{SECRET_wm3vohqx}}') === '1';
-    } catch {
-      /* ignore */
-    }
-    this.muted = m;
+  setSfxEnabled(on: boolean) {
+    this.sfxOn = on;
+    if (this.sfxBus) this.sfxBus.gain.value = on ? 1 : 0;
   }
 
-  get isMuted() {
-    return this.muted;
-  }
-
-  setMuted(m: boolean) {
-    this.muted = m;
-    try {
-      localStorage.setItem('{{SECRET_wm3vohqx}}', m ? '1' : '0');
-    } catch {
-      /* ignore */
-    }
-    if (this.master) this.master.gain.value = m ? 0 : 0.32;
-  }
-
-  toggleMute() {
-    this.setMuted(!this.muted);
-    return this.muted;
+  setMusicEnabled(on: boolean) {
+    this.musicOn = on;
+    if (this.musicBus) this.musicBus.gain.value = on ? 1 : 0;
   }
 
   unlock() {
@@ -50,11 +59,21 @@ export class Sfx {
       if (!AC) return null;
       this.ctx = new AC();
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.32;
+      this.master.gain.value = 0.32;
       this.master.connect(this.ctx.destination);
+      this.sfxBus = this.ctx.createGain();
+      this.sfxBus.gain.value = this.sfxOn ? 1 : 0;
+      this.sfxBus.connect(this.master);
+      this.musicBus = this.ctx.createGain();
+      this.musicBus.gain.value = this.musicOn ? 1 : 0;
+      this.musicBus.connect(this.master);
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume();
     return this.ctx;
+  }
+
+  private bus(b: Bus): GainNode | null {
+    return b === 'music' ? this.musicBus : this.sfxBus;
   }
 
   /** 节流：同一音效在 ms 内只播放一次，避免密集刷屏 */
@@ -73,9 +92,11 @@ export class Sfx {
     vol?: number;
     delay?: number;
     at?: number;
+    bus?: Bus;
   }) {
     const ctx = this.ensure();
-    if (!ctx || !this.master) return;
+    const target = this.bus(o.bus ?? 'sfx');
+    if (!ctx || !target) return;
     const t0 = o.at ?? ctx.currentTime + (o.delay ?? 0);
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -86,14 +107,15 @@ export class Sfx {
     gain.gain.setValueAtTime(0.0001, t0);
     gain.gain.exponentialRampToValueAtTime(v, t0 + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
-    osc.connect(gain).connect(this.master);
+    osc.connect(gain).connect(target);
     osc.start(t0);
     osc.stop(t0 + o.dur + 0.03);
   }
 
-  private noise(dur: number, vol: number, lowpass = 2000, delay = 0, at?: number) {
+  private noise(dur: number, vol: number, lowpass = 2000, delay = 0, at?: number, bus: Bus = 'sfx') {
     const ctx = this.ensure();
-    if (!ctx || !this.master) return;
+    const target = this.bus(bus);
+    if (!ctx || !target) return;
     const t0 = at ?? ctx.currentTime + delay;
     const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -107,46 +129,44 @@ export class Sfx {
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(vol, t0);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(filter).connect(gain).connect(this.master);
+    src.connect(filter).connect(gain).connect(target);
     src.start(t0);
   }
 
-  // ───────── 音乐（程序化轻快田园循环） ─────────
+  // ───────── 音乐（程序化循环，支持田园 / Boss 情绪） ─────────
 
-  private static readonly CHORDS = [
-    [261.63, 329.63, 392.0],
-    [220.0, 261.63, 329.63],
-    [174.61, 220.0, 261.63],
-    [196.0, 246.94, 293.66],
-  ];
-
-  private static readonly LEAD = [
-    523.25, 0, 659.25, 587.33, 523.25, 0, 783.99, 0, 659.25, 0, 587.33, 523.25, 440.0, 0, 392.0, 0,
-  ];
-
-  startMusic() {
+  startMusic(mood: Mood = 'field') {
     const ctx = this.ensure();
-    if (!ctx || this.musicTimer !== null) return;
-    const stepDur = 0.3;
+    if (!ctx || !this.musicBus) return;
+    if (this.musicTimer !== null && this.mood === mood) return;
+    this.stopMusic();
+    this.mood = mood;
+    const boss = mood === 'boss';
+    const stepDur = boss ? 0.22 : 0.3;
+    const chords = boss ? BOSS_CHORDS : CHORDS;
+    const lead = boss ? BOSS_LEAD : LEAD;
     let step = 0;
     let nextTime = ctx.currentTime + 0.12;
     const schedule = () => {
       if (!this.ctx) return;
       while (nextTime < this.ctx.currentTime + 0.7) {
         const at = nextTime;
-        const chord = Sfx.CHORDS[Math.floor(step / 4) % 4];
-        if (step % 4 === 0) {
-          this.tone({ freq: chord[0] / 2, dur: 0.55, type: 'triangle', vol: 0.075, at });
+        const chord = chords[Math.floor(step / 4) % 4];
+        if (step % (boss ? 2 : 4) === 0) {
+          this.tone({ freq: chord[0] / 2, dur: boss ? 0.3 : 0.55, type: 'triangle', vol: boss ? 0.08 : 0.075, at, bus: 'music' });
         }
         if (step % 2 === 0) {
-          this.tone({ freq: chord[(step / 2) % 3], dur: 0.2, type: 'triangle', vol: 0.026, at });
+          this.tone({ freq: chord[(step / 2) % 3], dur: 0.2, type: 'triangle', vol: 0.026, at, bus: 'music' });
         }
-        const lead = Sfx.LEAD[step % 16];
-        if (lead > 0) {
-          this.tone({ freq: lead, dur: 0.24, type: 'square', vol: 0.026, at });
+        const note = lead[step % 16];
+        if (note > 0) {
+          this.tone({ freq: note, dur: boss ? 0.16 : 0.24, type: 'square', vol: boss ? 0.03 : 0.026, at, bus: 'music' });
         }
         if (step % 2 === 1) {
-          this.noise(0.04, 0.012, 7000, 0, at);
+          this.noise(boss ? 0.05 : 0.04, boss ? 0.022 : 0.012, 7000, 0, at, 'music');
+        }
+        if (boss && step % 4 === 2) {
+          this.tone({ freq: 90, to: 50, dur: 0.12, type: 'sine', vol: 0.12, at, bus: 'music' });
         }
         nextTime += stepDur;
         step++;
@@ -164,11 +184,6 @@ export class Sfx {
   }
 
   // ───────── 游戏音效 ─────────
-
-  splash() {
-    this.noise(0.12, 0.1, 1600);
-    this.tone({ freq: 520, to: 300, dur: 0.1, type: 'triangle', vol: 0.07 });
-  }
 
   mallet() {
     if (!this.allow('mallet', 90)) return;
@@ -191,6 +206,11 @@ export class Sfx {
   heartbeat() {
     this.tone({ freq: 70, to: 45, dur: 0.12, type: 'sine', vol: 0.28 });
     this.tone({ freq: 64, to: 40, dur: 0.12, type: 'sine', vol: 0.22, delay: 0.16 });
+  }
+
+  splash() {
+    this.noise(0.12, 0.1, 1600);
+    this.tone({ freq: 520, to: 300, dur: 0.1, type: 'triangle', vol: 0.07 });
   }
 
   dash() {

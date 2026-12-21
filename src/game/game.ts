@@ -222,6 +222,7 @@ const SETTINGS_KEY = '{{SECRET_kw8j06fe}}';
 
 interface SettingsState {
   sound: boolean;
+  music: boolean;
   shake: boolean;
   particles: boolean;
 }
@@ -265,7 +266,7 @@ export class Game {
   private unlocked = new Set<string>();
   private selectedChar = 'ahe';
   private mode: ModeId = 'normal';
-  private settings: SettingsState = { sound: true, shake: true, particles: true };
+  private settings: SettingsState = { sound: true, music: true, shake: true, particles: true };
   private settingsReturn: 'menu' | 'pause' = 'menu';
   private inSettings = false;
 
@@ -277,7 +278,8 @@ export class Game {
   ) {
     this.loadMeta();
     this.loadSettings();
-    this.sfx.setMuted(!this.settings.sound);
+    this.sfx.setSfxEnabled(this.settings.sound);
+    this.sfx.setMusicEnabled(this.settings.music);
     this.input.onPress = (code) => this.handleKey(code);
     this.resetPlayer();
     this.buildDecor();
@@ -322,9 +324,13 @@ export class Game {
     this.showMenuView();
   }
 
+  get soundEnabled() {
+    return this.settings.sound;
+  }
+
   toggleSound() {
     this.settings.sound = !this.settings.sound;
-    this.sfx.setMuted(!this.settings.sound);
+    this.sfx.setSfxEnabled(this.settings.sound);
     this.ui.updateMute(!this.settings.sound);
     this.saveSettings();
   }
@@ -340,6 +346,10 @@ export class Game {
   toggleSetting(key: string) {
     if (key === 'sound') {
       this.toggleSound();
+    } else if (key === 'music') {
+      this.settings.music = !this.settings.music;
+      this.sfx.setMusicEnabled(this.settings.music);
+      this.saveSettings();
     } else if (key === 'shake') {
       this.settings.shake = !this.settings.shake;
       this.saveSettings();
@@ -449,12 +459,11 @@ export class Game {
       if (raw) {
         const d = JSON.parse(raw) as Partial<SettingsState>;
         this.settings = {
-          sound: d.sound ?? !this.sfx.isMuted,
+          sound: d.sound ?? true,
+          music: d.music ?? true,
           shake: d.shake ?? true,
           particles: d.particles ?? true,
         };
-      } else {
-        this.settings.sound = !this.sfx.isMuted;
       }
     } catch {
       /* ignore */
@@ -586,7 +595,6 @@ export class Game {
     this.inSettings = false;
     this.hitStop = 0;
     this.sfx.unlock();
-    this.sfx.startMusic();
     this.renderer.updateCamera(0, 0, 0, true);
     this.ui.showHud();
     this.startWave(1);
@@ -763,6 +771,7 @@ export class Game {
     this.state = 'playing';
     this.ui.hideOverlay();
     this.sfx.waveStart();
+    this.sfx.startMusic(def?.boss ? 'boss' : 'field');
     this.ui.showBanner(def?.boss ? 'BOSS 来袭' : `第 ${n} 波`);
     if (def?.elite) {
       for (let i = 0; i < def.elite; i++) {

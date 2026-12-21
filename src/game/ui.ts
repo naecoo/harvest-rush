@@ -75,6 +75,7 @@ export interface MenuView {
 
 export interface SettingsView {
   sound: boolean;
+  music: boolean;
   shake: boolean;
   particles: boolean;
 }
@@ -281,6 +282,7 @@ export class Ui {
         <div class="panel-title">设置</div>
         <div class="setting-rows">
           ${row('音效', 'sound', view.sound)}
+          ${row('音乐', 'music', view.music)}
           ${row('震屏', 'shake', view.shake)}
           ${row('粒子', 'particles', view.particles)}
         </div>

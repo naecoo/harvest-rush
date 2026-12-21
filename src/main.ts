@@ -35,7 +35,7 @@ const ui = new Ui(uiRoot, {
 ui.setIconAtlas(renderer.atlas.frames, renderer.atlas.canvas);
 input.onTouchDash = () => game.requestDash();
 game = new Game(renderer, input, ui, sfx);
-ui.updateMute(sfx.isMuted);
+ui.updateMute(!game.soundEnabled);
 
 // 首次用户手势解锁音频
 const unlock = () => sfx.unlock();
