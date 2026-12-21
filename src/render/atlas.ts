@@ -1,5 +1,3 @@
-import * as THREE from 'three';
-
 export interface Frame {
   x: number;
   y: number;
@@ -8,7 +6,7 @@ export interface Frame {
 }
 
 export interface Atlas {
-  texture: THREE.Texture;
+  canvas: HTMLCanvasElement;
   frames: Record<string, Frame>;
   width: number;
   height: number;
@@ -518,19 +516,11 @@ export function buildAtlas(): Atlas {
     }
   });
 
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.magFilter = THREE.NearestFilter;
-  texture.minFilter = THREE.NearestFilter;
-  texture.generateMipmaps = false;
-  texture.flipY = false;
-  texture.colorSpace = THREE.NoColorSpace;
-  texture.needsUpdate = true;
-
-  return { texture, frames, width: size, height: size };
+  return { canvas, frames, width: size, height: size };
 }
 
 /** 草地可平铺贴图（64×64，最近邻） */
-export function makeGrassTexture(): THREE.Texture {
+export function makeGrassCanvas(): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = 64;
   c.height = 64;
@@ -567,12 +557,5 @@ export function makeGrassTexture(): THREE.Texture {
     ctx.fillStyle = '#f5b942';
     ctx.fillRect(x, y + 1, 1, 1);
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
-  tex.generateMipmaps = false;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.colorSpace = THREE.NoColorSpace;
-  return tex;
+  return c;
 }
