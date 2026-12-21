@@ -30,6 +30,8 @@ const ui = new Ui(uiRoot, {
   onToggleSetting: (key) => game.toggleSetting(key),
   onCloseSettings: () => game.closeSettings(),
   onMenu: () => game.returnToMenu(),
+  onOpenCompendium: () => game.openCompendium(),
+  onCloseCompendium: () => game.closeCompendium(),
 });
 
 ui.setIconAtlas(renderer.atlas.frames, renderer.atlas.canvas);

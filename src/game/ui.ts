@@ -81,6 +81,20 @@ export interface SettingsView {
   particles: boolean;
 }
 
+export interface CodexEntry {
+  icon: string;
+  name: string;
+  desc: string;
+  found: boolean;
+}
+
+export interface CompendiumView {
+  weapons: CodexEntry[];
+  items: CodexEntry[];
+  enemies: CodexEntry[];
+  counts: { weapons: [number, number]; items: [number, number]; enemies: [number, number] };
+}
+
 export interface UiCallbacks {
   onStart: () => void;
   onBuy: (index: number) => void;
@@ -97,6 +111,8 @@ export interface UiCallbacks {
   onToggleSetting: (key: string) => void;
   onCloseSettings: () => void;
   onMenu: () => void;
+  onOpenCompendium: () => void;
+  onCloseCompendium: () => void;
 }
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -185,7 +201,11 @@ export class Ui {
   }
 
   private icon(name: string, scale = 1): string {
-    const f = this.iconFrames?.['icon_' + name];
+    return this.iconFrame('icon_' + name, scale);
+  }
+
+  private iconFrame(frameName: string, scale = 1): string {
+    const f = this.iconFrames?.[frameName];
     if (!f || !this.iconURL) return '';
     const size = 512 * scale;
     const total = Math.max(1, 512 - f.w);
@@ -214,6 +234,11 @@ export class Ui {
     this.overlay.querySelector('#btn-restart')?.addEventListener('click', () => this.cb.onRestart());
   }
 
+  hideBanner() {
+    this.banner.classList.remove('show');
+    this.banner.textContent = '';
+  }
+
   showBanner(text: string) {
     this.banner.textContent = text;
     this.banner.classList.remove('show');
@@ -231,6 +256,7 @@ export class Ui {
 
   showMenu(view: MenuView) {
     if (!view) return;
+    this.hideBanner();
     this.hud.classList.add('hidden');
     this.overlay.classList.remove('hidden');
     const chars = view.chars
@@ -260,6 +286,7 @@ export class Ui {
         <div class="menu-meta">${view.badges} 徽章${view.bestWave > 0 ? ` · 最佳 第 ${view.bestWave} 波${view.wins > 0 ? ` · 通关 ${view.wins}` : ''}` : ''}</div>
         <div class="menu-actions">
           <button class="btn primary big" id="btn-start">开始游戏</button>
+          <button class="btn ghost" id="btn-compendium">图鉴</button>
           <button class="btn ghost" id="btn-settings">设置</button>
         </div>
       </div>
@@ -272,6 +299,43 @@ export class Ui {
     });
     $('#btn-start').addEventListener('click', () => this.cb.onStart());
     $('#btn-settings').addEventListener('click', () => this.cb.onOpenSettings());
+    $('#btn-compendium').addEventListener('click', () => this.cb.onOpenCompendium());
+  }
+
+  showCompendium(view: CompendiumView) {
+    this.overlay.classList.remove('hidden');
+    const section = (title: string, entries: CodexEntry[], counts: [number, number], kind: string) => `
+      <div class="codex-section">
+        <div class="codex-title">${title} <span>${counts[0]} / ${counts[1]}</span></div>
+        <div class="codex-grid">
+          ${entries
+            .map(
+              (e) => `
+            <div class="codex-item ${e.found ? '' : 'locked'}" data-kind="${kind}">
+              <div class="codex-icon">${e.found ? this.iconFrame(e.icon, 1.5) : '<span class="codex-q">?</span>'}</div>
+              <div class="codex-text">
+                <b>${e.found ? e.name : '???'}</b>
+                <span>${e.found ? e.desc : ''}</span>
+              </div>
+            </div>`,
+            )
+            .join('')}
+        </div>
+      </div>`;
+    this.overlay.innerHTML = `
+      <div class="panel codex-panel">
+        <div class="panel-title">图鉴</div>
+        <div class="codex-scroll">
+          ${section('武器', view.weapons, view.counts.weapons, 'weapon')}
+          ${section('道具', view.items, view.counts.items, 'item')}
+          ${section('敌人', view.enemies, view.counts.enemies, 'enemy')}
+        </div>
+        <div class="pause-actions">
+          <button class="btn primary" id="btn-codex-back">返回</button>
+        </div>
+      </div>
+    `;
+    this.overlay.querySelector('#btn-codex-back')?.addEventListener('click', () => this.cb.onCloseCompendium());
   }
 
   showSettings(view: SettingsView) {
@@ -377,6 +441,7 @@ export class Ui {
   }
 
   showEnd(view: EndView) {
+    this.hideBanner();
     this.hud.classList.add('hidden');
     this.overlay.classList.remove('hidden');
     this.overlay.innerHTML = `

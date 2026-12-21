@@ -23,7 +23,7 @@ import {
   type ItemDef,
   type ModeId,
 } from './content';
-import { Ui, type ShopView, type EndView, type MenuView } from './ui';
+import { Ui, type ShopView, type EndView, type MenuView, type CompendiumView } from './ui';
 
 type State = 'menu' | 'playing' | 'levelup' | 'shop' | 'gameover' | 'win';
 
@@ -275,6 +275,12 @@ export class Game {
   private rng: () => number = Math.random;
   private runSeed = 0;
   private dailyBest = { date: '', wave: 0 };
+  private discovered = {
+    weapons: new Set<string>(),
+    items: new Set<string>(),
+    enemies: new Set<string>(),
+  };
+  private compendiumOpen = false;
 
   private bestWave = 0;
   private wins = 0;
@@ -301,6 +307,66 @@ export class Game {
     this.buildDecor();
     this.showMenuView();
     this.renderer.updateCamera(0, 0, 0, true);
+  }
+
+  private discover(kind: 'weapons' | 'items' | 'enemies', id: string) {
+    const set = this.discovered[kind];
+    if (!set.has(id)) {
+      set.add(id);
+      this.saveMeta();
+    }
+  }
+
+  openCompendium() {
+    if (this.state !== 'menu') return;
+    this.compendiumOpen = true;
+    this.ui.showCompendium(this.buildCompendiumView());
+  }
+
+  closeCompendium() {
+    this.compendiumOpen = false;
+    this.showMenuView();
+  }
+
+  private buildCompendiumView(): CompendiumView {
+    const weapons = WEAPON_IDS.map((id) => {
+      const def = WEAPONS[id];
+      return {
+        icon: 'icon_' + id,
+        name: def.name,
+        desc: def.desc,
+        found: this.discovered.weapons.has(id),
+      };
+    });
+    const items = ITEMS.map((it) => ({
+      icon: 'icon_' + it.id,
+      name: it.name,
+      desc: it.desc,
+      found: this.discovered.items.has(it.id),
+    }));
+    const enemySprite: Record<string, string> = { crow: 'sparrow' };
+    const enemies = Object.keys(ENEMIES).map((type) => {
+      const def = ENEMIES[type];
+      return {
+        icon: enemySprite[type] ?? def.sprite,
+        name: def.name,
+        desc: `生命 ${def.hp}`,
+        found: this.discovered.enemies.has(type),
+      };
+    });
+    const wc = weapons.filter((w) => w.found).length;
+    const ic = items.filter((i) => i.found).length;
+    const ec = enemies.filter((e) => e.found).length;
+    return {
+      weapons,
+      items,
+      enemies,
+      counts: {
+        weapons: [wc, weapons.length],
+        items: [ic, items.length],
+        enemies: [ec, enemies.length],
+      },
+    };
   }
 
   private showMenuView() {
@@ -437,6 +503,7 @@ export class Game {
           selected?: string;
           mode?: string;
           dailyBest?: { date?: string; wave?: number };
+          discovered?: { weapons?: string[]; items?: string[]; enemies?: string[] };
         };
         this.bestWave = data.bestWave ?? 0;
         this.wins = data.wins ?? 0;
@@ -449,6 +516,11 @@ export class Game {
         this.dailyBest = {
           date: data.dailyBest?.date ?? '',
           wave: data.dailyBest?.wave ?? 0,
+        };
+        this.discovered = {
+          weapons: new Set(data.discovered?.weapons ?? []),
+          items: new Set(data.discovered?.items ?? []),
+          enemies: new Set(data.discovered?.enemies ?? []),
         };
       }
     } catch {
@@ -474,6 +546,11 @@ export class Game {
           selected: this.selectedChar,
           mode: this.mode,
           dailyBest: this.dailyBest,
+          discovered: {
+            weapons: [...this.discovered.weapons],
+            items: [...this.discovered.items],
+            enemies: [...this.discovered.enemies],
+          },
         }),
       );
     } catch {
@@ -627,6 +704,7 @@ export class Game {
     this.sfx.unlock();
     this.renderer.updateCamera(0, 0, 0, true);
     this.ui.showHud();
+    for (const w of this.player.weapons) this.discover('weapons', w.id);
     this.startWave(1);
   }
 
@@ -650,9 +728,11 @@ export class Game {
       } else {
         p.weapons.push({ id: offer.id, level: 1, timer: 0 });
       }
+      this.discover('weapons', offer.id);
     } else {
       const item = ITEM_MAP[offer.id];
       if (item) item.apply(p.stats, (n) => (p.hp = Math.min(p.stats.maxHp, p.hp + n)));
+      this.discover('items', offer.id);
     }
     this.sfx.buy();
     this.showShop();
@@ -679,6 +759,7 @@ export class Game {
     const item = this.boons[i];
     if (!item) return;
     const p = this.player;
+    this.discover('items', item.id);
     item.apply(p.stats, (n) => (p.hp = Math.min(p.stats.maxHp, p.hp + n)));
     p.pendingLevels = Math.max(0, p.pendingLevels - 1);
     if (p.pendingLevels > 0) {
@@ -784,6 +865,10 @@ export class Game {
   private handleKey(code: string) {
     if (code === 'KeyM') {
       this.toggleSound();
+      return;
+    }
+    if (this.compendiumOpen) {
+      if (code === 'Escape') this.closeCompendium();
       return;
     }
     if (this.inSettings) {
@@ -1142,6 +1227,7 @@ export class Game {
     if (e.dead) return;
     e.dead = true;
     this.kills += 1;
+    this.discover('enemies', e.type);
     this.spawnPickups(e.x, e.y, e.drop);
     this.spawnSparks(e.x, e.y, e.boss ? 0xffe58a : 0xfff2c0, e.boss ? 30 : 9, e.boss ? 160 : 100);
     this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.25, maxLife: 0.25, radius: e.boss ? 64 : e.radius * 3 });

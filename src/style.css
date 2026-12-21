@@ -886,3 +886,96 @@ body.touch-mode #touch-ui {
   pointer-events: auto;
   touch-action: none;
 }
+
+/* 图鉴 */
+.codex-panel {
+  width: min(46em, 94%);
+  max-height: 88%;
+  display: flex;
+  flex-direction: column;
+  padding: 1.2em 1.4em 1.3em;
+}
+
+.codex-scroll {
+  overflow-y: auto;
+  margin-top: 0.6em;
+  padding-right: 0.3em;
+}
+
+.codex-section {
+  margin-bottom: 0.8em;
+}
+
+.codex-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.9em;
+  font-weight: 900;
+  color: #6b4a2f;
+  margin-bottom: 0.4em;
+}
+
+.codex-title span {
+  font-size: 0.78em;
+  font-weight: 800;
+  color: #b08b5a;
+}
+
+.codex-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.4em 0.5em;
+}
+
+.codex-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  background: var(--cream-2);
+  border: 0.12em solid #e6d2a8;
+  border-radius: 0.6em;
+  padding: 0.35em 0.5em;
+  min-height: 2.6em;
+}
+
+.codex-item.locked {
+  opacity: 0.55;
+}
+
+.codex-icon {
+  width: 1.9em;
+  height: 1.9em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.codex-q {
+  font-size: 0.9em;
+  font-weight: 900;
+  color: #b08b5a;
+}
+
+.codex-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.codex-text b {
+  font-size: 0.78em;
+  font-weight: 900;
+  color: #4a3222;
+}
+
+.codex-text span {
+  font-size: 0.62em;
+  font-weight: 700;
+  color: #8a6a45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
