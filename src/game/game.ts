@@ -257,6 +257,7 @@ export class Game {
   private accum = 0;
   private paused = false;
   private hitStop = 0;
+  private heartbeatTimer = 0;
 
   private bestWave = 0;
   private wins = 0;
@@ -700,6 +701,14 @@ export class Game {
     if (this.settings.shake) this.renderer.addShake(mag, dur);
   }
 
+  requestDash() {
+    if (this.state === 'playing' && !this.paused) this.tryDash();
+  }
+
+  private punch(amount: number) {
+    if (this.settings.shake) this.renderer.zoomPunch(amount);
+  }
+
   private tryDash() {
     const p = this.player;
     if (p.dashCd > 0 || p.dashTime > 0) return;
@@ -995,6 +1004,7 @@ export class Game {
       this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.3, maxLife: 0.3, radius: 46, color: 0xff9a6a });
       this.spawnSparks(e.x, e.y, 0xffd75e, 16, 150);
       this.shake(4, 0.3);
+      this.punch(0.04);
       this.hitStop = Math.max(this.hitStop, 0.05);
       this.sfx.explode();
       e.flash = 0.3;
@@ -1044,6 +1054,7 @@ export class Game {
     if (crit) {
       this.hitStop = Math.max(this.hitStop, 0.022);
       this.sfx.crit();
+      this.punch(0.018);
     } else {
       this.sfx.hit();
     }
@@ -1093,6 +1104,7 @@ export class Game {
     if (e.boss) {
       this.bossJustDied = true;
       this.shake(6, 0.5);
+      this.punch(0.05);
       this.hitStop = 0.1;
       this.sfx.bossDie();
     } else {
@@ -1137,6 +1149,7 @@ export class Game {
     p.invuln = 0.6;
     p.hitFlash = 0.18;
     this.shake(4, 0.25);
+    this.punch(0.03);
     this.ui.flashHurt();
     this.sfx.hurt();
     if (srcX !== undefined && srcY !== undefined) {
@@ -1261,6 +1274,16 @@ export class Game {
     if (p.stats.regen > 0 && p.hp < p.stats.maxHp) {
       p.hp = Math.min(p.stats.maxHp, p.hp + p.stats.regen * dt);
     }
+    // 低血量心跳
+    if (p.hp > 0 && p.hp < p.stats.maxHp * 0.3) {
+      this.heartbeatTimer -= dt;
+      if (this.heartbeatTimer <= 0) {
+        this.heartbeatTimer = 0.95;
+        this.sfx.heartbeat();
+      }
+    } else {
+      this.heartbeatTimer = 0.4;
+    }
 
     this.updateWeapons(dt);
     this.updateBees(dt);
@@ -1356,7 +1379,7 @@ export class Game {
         w.timer = 1.0;
         const target = this.nearestEnemy(p.x, p.y, 420);
         const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
-        this.sfx.shoot();
+        this.sfx.frisbee();
         this.projectiles.push({
           x: p.x,
           y: p.y,
@@ -1456,8 +1479,9 @@ export class Game {
           radius: 1.7,
           color: 0xffc25a,
         });
-        this.sfx.slash();
+        this.sfx.mallet();
         this.shake(1.5, 0.1);
+        this.punch(0.022);
       } else if (w.id === 'scarecrow') {
         const maxCount = 1 + (w.level >= 3 ? 1 : 0);
         if (this.scarecrows.length < maxCount) {
@@ -1466,7 +1490,7 @@ export class Game {
           const sy = clamp(target ? target.y : p.y + 8, -ARENA_H / 2 + 20, ARENA_H / 2 - 20);
           this.scarecrows.push({ x: sx, y: sy, life: 5, maxLife: 5, timer: 0.35, level: w.level });
           this.effects.push({ kind: 'ring', x: sx, y: sy, rot: 0, life: 0.3, maxLife: 0.3, radius: 22 });
-          this.sfx.shoot();
+          this.sfx.scarecrow();
           w.timer = 3.5;
         } else {
           w.timer = 0.6;

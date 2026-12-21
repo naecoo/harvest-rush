@@ -170,6 +170,29 @@ export class Sfx {
     this.tone({ freq: 520, to: 300, dur: 0.1, type: 'triangle', vol: 0.07 });
   }
 
+  mallet() {
+    if (!this.allow('mallet', 90)) return;
+    this.noise(0.18, 0.16, 700);
+    this.tone({ freq: 180, to: 60, dur: 0.22, type: 'sawtooth', vol: 0.16 });
+  }
+
+  frisbee() {
+    if (!this.allow('frisbee', 70)) return;
+    this.noise(0.22, 0.08, 2400);
+    this.tone({ freq: 620, to: 880, dur: 0.16, type: 'triangle', vol: 0.07 });
+  }
+
+  scarecrow() {
+    if (!this.allow('scarecrow', 90)) return;
+    this.tone({ freq: 300, dur: 0.06, type: 'square', vol: 0.08 });
+    this.tone({ freq: 240, dur: 0.08, type: 'square', vol: 0.06, delay: 0.06 });
+  }
+
+  heartbeat() {
+    this.tone({ freq: 70, to: 45, dur: 0.12, type: 'sine', vol: 0.28 });
+    this.tone({ freq: 64, to: 40, dur: 0.12, type: 'sine', vol: 0.22, delay: 0.16 });
+  }
+
   dash() {
     this.noise(0.16, 0.12, 2200);
     this.tone({ freq: 380, to: 720, dur: 0.12, type: 'triangle', vol: 0.1 });

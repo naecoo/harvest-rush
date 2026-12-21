@@ -103,6 +103,8 @@ export class Ui {
   private hud: HTMLElement;
   private overlay: HTMLElement;
   private hpFill: HTMLElement;
+  private hpLagEl: HTMLElement;
+  private hpLag = 1;
   private hpText: HTMLElement;
   private xpFill: HTMLElement;
   private xpText: HTMLElement;
@@ -124,7 +126,7 @@ export class Ui {
     root.innerHTML = `
       <div id="hud" class="hidden">
         <div class="hud-tl">
-          <div class="bar hp"><div class="fill" id="hp-fill"></div><span class="bar-text" id="hp-text">100 / 100</span></div>
+          <div class="bar hp"><div class="fill lag" id="hp-lag"></div><div class="fill" id="hp-fill"></div><span class="bar-text" id="hp-text">100 / 100</span></div>
           <div class="bar xp"><div class="fill" id="xp-fill"></div><span class="bar-text" id="xp-text">Lv.1</span></div>
           <div class="bar dash"><div class="fill" id="dash-fill"></div><span class="bar-text" id="dash-text">冲刺</span></div>
         </div>
@@ -145,10 +147,15 @@ export class Ui {
       <div id="overlay" class="overlay hidden"></div>
       <div id="wave-banner" class="wave-banner"></div>
       <div id="hurt-flash"></div>
+      <div id="touch-ui">
+        <div id="joy-base"><div id="joy-knob"></div></div>
+        <button id="dash-btn" class="btn primary">冲刺</button>
+      </div>
     `;
     this.hud = $('#hud');
     this.overlay = $('#overlay');
     this.hpFill = $('#hp-fill');
+    this.hpLagEl = $('#hp-lag');
     this.hpText = $('#hp-text');
     this.xpFill = $('#xp-fill');
     this.xpText = $('#xp-text');
@@ -392,6 +399,9 @@ export class Ui {
   updateHud(s: HudState) {
     const hpPct = Math.max(0, Math.min(100, (s.hp / s.maxHp) * 100));
     this.hpFill.style.width = `${hpPct}%`;
+    if (hpPct > this.hpLag) this.hpLag = hpPct;
+    else this.hpLag = Math.max(hpPct, this.hpLag - 0.012);
+    this.hpLagEl.style.width = `${this.hpLag}%`;
     this.hpText.textContent = `${Math.ceil(Math.max(0, s.hp))} / ${Math.round(s.maxHp)}`;
     const xpPct = Math.max(0, Math.min(100, (s.xp / s.xpNeed) * 100));
     this.xpFill.style.width = `${xpPct}%`;

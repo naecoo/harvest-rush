@@ -824,3 +824,64 @@ body {
 .chip .ico {
   margin-right: 0.1em;
 }
+
+/* HP 延迟掉血条 */
+.bar.hp .fill {
+  position: relative;
+}
+
+.bar.hp .fill.lag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: #ffe3ae;
+  opacity: 0.85;
+  transition: none;
+}
+
+/* 触屏虚拟摇杆 */
+#touch-ui {
+  display: none;
+}
+
+body.touch-mode #touch-ui {
+  display: block;
+}
+
+#joy-base {
+  position: absolute;
+  width: 7em;
+  height: 7em;
+  margin-left: -3.5em;
+  margin-top: -3.5em;
+  border-radius: 50%;
+  background: rgba(255, 246, 220, 0.22);
+  border: 0.18em solid rgba(107, 74, 47, 0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+#joy-knob {
+  width: 3em;
+  height: 3em;
+  border-radius: 50%;
+  background: rgba(255, 246, 220, 0.88);
+  border: 0.16em solid rgba(107, 74, 47, 0.7);
+  box-shadow: 0 0.12em 0 rgba(70, 48, 31, 0.4);
+}
+
+#dash-btn {
+  position: absolute;
+  right: 1.4em;
+  bottom: 2.4em;
+  width: 4.4em;
+  height: 4.4em;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 0.9em;
+  pointer-events: auto;
+  touch-action: none;
+}
