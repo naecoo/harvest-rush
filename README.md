@@ -88,6 +88,26 @@ src/
    └─ game.ts          状态机、战斗、波次、掉落、商店逻辑
 ```
 
+## AI 美术流水线（本地 Draw Things，零费用）
+
+原图由本机 **Draw Things**（Free，macOS）生成，再由仓库脚本自动像素化为游戏规格资产。
+
+**一次性准备（在 Draw Things App 里操作）**
+1. 模型列表下载一个模型（推荐 Apache-2.0 可商用）：**FLUX.2 klein 4B 6-bit** 或 **Z-Image Turbo**（SDXL Turbo 商用需确认 Stability 会员条款）
+2. 设置（⌘,）→ **API Server** → 启用 HTTP API（默认端口 `7860`）
+
+**命令**
+```bash
+npm run art:gen -- --probe           # 检查 Draw Things API 与当前模型
+npm run art:gen -- --all             # 按 assets/recipes/art.json 批量出图 → assets/raw/
+npm run art:gen -- --only char_ahe   # 只出某一张（--force 覆盖已有）
+npm run art:conform -- --all         # 去背 → 最近邻缩放 → 调色板量化 → 描边 → assets/conformed/
+```
+
+- 配方：`assets/recipes/art.json`（35 项：4 角色 / 5 小怪 / 2 Boss / 8 武器图标 / 16 道具图标；统一风格 prompt + 负面词 + 目标像素尺寸）
+- 规范化：`scripts/conform-art.mjs`（纯 Node 零依赖：`scripts/png.mjs` + `scripts/palette.mjs`），输出 `assets/conformed/<id>.png`、联系表 `_contact.png`、清单 `assets/generated-assets.json`
+- 生成原图 `assets/raw/` 不提交 git；确认后的 `conformed` 与 manifest 入库
+
 ## 后续规划
 
 详见 [`ROADMAP.md`](./ROADMAP.md)：手绘美术资产替换、位图字体、音效与动效打磨、小游戏（微信 / 抖音）适配与增长。

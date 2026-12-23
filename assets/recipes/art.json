@@ -1,0 +1,505 @@
+{
+  "project": "harvest-rush",
+  "style": "2D pixel art game asset, 16-bit SNES style, bright cozy farm aesthetic, warm saturated colors, dark brown outline, crisp pixels, centered single subject, full body, plain solid light cream background, no text, no frame",
+  "negative": "blurry, realistic, photo, 3d render, complex background, scenery, multiple subjects, cropped, text, watermark, signature, ui, border, frame, low quality",
+  "drawthings": {
+    "baseUrl": "http://127.0.0.1:7860",
+    "width": 512,
+    "height": 512,
+    "steps": 24,
+    "cfgScale": 5,
+    "sampler": "Euler a"
+  },
+  "entries": [
+    {
+      "id": "char_ahe",
+      "kind": "character",
+      "prompt": "a cheerful young farmer wearing a big straw hat with a red band, blue overalls, red neckerchief, front view standing idle",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "char_laotian",
+      "kind": "character",
+      "prompt": "a strong kind old farmer with a straw hat, brown vest over beige shirt, grey mustache, front view standing idle",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "char_xiaomi",
+      "kind": "character",
+      "prompt": "a cute little beekeeper girl with a straw hat and yellow dress, holding a tiny honey jar, smiling, front view standing idle",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "char_daocao",
+      "kind": "character",
+      "prompt": "a sturdy scarecrow-themed farmer wearing overalls and a red kerchief, determined friendly face, front view standing idle",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "enemy_snail",
+      "kind": "enemy",
+      "prompt": "a cute round garden snail with a golden spiral shell and shiny happy eyes, side view",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0"
+    },
+    {
+      "id": "enemy_aphid",
+      "kind": "enemy",
+      "prompt": "a tiny round purple aphid bug with big glossy eyes, cute, side view",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#fff8e0"
+    },
+    {
+      "id": "enemy_ladybug",
+      "kind": "enemy",
+      "prompt": "a cute plump red ladybug with black spots and big shiny eyes, side view",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0"
+    },
+    {
+      "id": "enemy_sparrow",
+      "kind": "enemy",
+      "prompt": "a plump little brown sparrow with spread wings, cute, side view flying",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0"
+    },
+    {
+      "id": "enemy_hedgehog",
+      "kind": "enemy",
+      "prompt": "a small round brown hedgehog with yellow tipped spikes and cute eyes, side view",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0"
+    },
+    {
+      "id": "boss_vole",
+      "kind": "boss",
+      "prompt": "a huge chubby brown vole king wearing a small golden crown, stern but cute face, front view",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        24,
+        24
+      ],
+      "outline": "#fff8e0"
+    },
+    {
+      "id": "boss_crow",
+      "kind": "boss",
+      "prompt": "a large majestic dark purple crow lord with spread wings, glowing pink eyes, small crown of feathers, front view",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        24,
+        24
+      ],
+      "outline": "#fff8e0"
+    },
+    {
+      "id": "icon_sickle",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a curved steel sickle with wooden handle",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_slingshot",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a wooden Y-shaped slingshot with leather band",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_beehive",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a golden beehive with one tiny bee",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_frisbee",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a yellow spinning flying disc",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_chili",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a red chili pepper bomb with a lit fuse",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_watering",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a blue watering can",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_mallet",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a pumpkin-headed wooden mallet",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_scarecrow",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a tiny scarecrow with straw hat",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_hat",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a straw farmer hat with red band",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_honey",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a honey jar with golden honey and wooden dipper",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_scissors",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a pair of silver scissors",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_pumpkin",
+      "kind": "icon",
+      "prompt": "a small pixel icon of an orange jack-o-lantern pumpkin lamp",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_brush",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a honey brush with yellow bristles",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_cart",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a little wooden garden cart with two wheels",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_bucket",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a metal bucket",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_telescope",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a brass telescope on a small stand",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_coin",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a golden lucky coin with a clover mark",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_fertilizer",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a brown fertilizer sack",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_thorn",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a green thorny vine",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_dandelion",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a white fluffy dandelion with seeds",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_queen",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a cute queen bee with a tiny golden crown",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_oil",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a bottle of fiery oil with a flame mark",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_sprinkler",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a blue water sprinkler with water drops",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_raincloud",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a small white rain cloud with falling drops",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    }
+  ]
+}
