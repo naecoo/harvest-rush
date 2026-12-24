@@ -1110,3 +1110,10 @@ body.touch-mode #touch-ui {
 .hud-tc {
   top: calc(0.9em + env(safe-area-inset-top, 0px));
 }
+
+/* 自动检测到手柄时的轻提示（菜单/暂停/商店等有 .menu-meta 或底部空白处） */
+body.gamepad-on .menu-meta::after {
+  content: ' · 手柄已连接';
+  color: var(--green-2);
+  font-weight: 700;
+}

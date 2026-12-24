@@ -1,5 +1,14 @@
+import { readGamepad, type PadState } from './pad';
+
 export class Input {
   private down = new Set<string>();
+  hasGamepad = false;
+  gamepadId = '';
+
+  private padIndex: number | null = null;
+  private padState: PadState = readGamepad(null);
+  private padPrev = { dash: false, confirm: false, cancel: false, pause: false, up: false, down: false, left: false, right: false };
+
   onPress: ((code: string) => void) | null = null;
   onTouchDash: (() => void) | null = null;
 
@@ -28,6 +37,16 @@ export class Input {
     target.addEventListener('pointermove', (e) => this.onPointerMove(e as PointerEvent));
     target.addEventListener('pointerup', (e) => this.onPointerUp(e as PointerEvent));
     target.addEventListener('pointercancel', (e) => this.onPointerUp(e as PointerEvent));
+
+    target.addEventListener('gamepadconnected', (e) => {
+      const ev = e as GamepadEvent;
+      if (ev.gamepad) this.padIndex = ev.gamepad.index;
+      this.hasGamepad = true;
+    });
+    target.addEventListener('gamepaddisconnected', (e) => {
+      const ev = e as GamepadEvent;
+      if (ev.gamepad && this.padIndex === ev.gamepad.index) this.padIndex = null;
+    });
   }
 
   private stageRect() {
@@ -90,7 +109,118 @@ export class Input {
     return codes.some((c) => this.down.has(c));
   }
 
+  /** 每帧轮询手柄：自动检测、手柄 UI 焦点导航、A 确认 / B 返回 / X·RT 冲刺 / Start 暂停 */
+  pollGamepad() {
+    const nav = navigator as Navigator & { getGamepads?: () => (Gamepad | null)[] };
+    const pads = nav.getGamepads ? nav.getGamepads() : [];
+    let pad: Gamepad | null = null;
+    if (this.padIndex !== null) pad = pads[this.padIndex] ?? null;
+    if (!pad) {
+      for (const p of pads) {
+        if (p && p.connected) {
+          pad = p;
+          this.padIndex = p.index;
+          break;
+        }
+      }
+    }
+    if (!pad) {
+      const was = this.hasGamepad;
+      this.hasGamepad = false;
+      this.padState = readGamepad(null);
+      if (was) document.body.classList.remove('gamepad-on');
+      return;
+    }
+    this.hasGamepad = true;
+    this.gamepadId = pad.id;
+    document.body.classList.add('gamepad-on');
+    const s = readGamepad(pad);
+    this.padState = s;
+    const prev = this.padPrev;
+    const overlay = document.getElementById('overlay');
+    const menuOpen = !!overlay && !overlay.classList.contains('hidden') && overlay.innerHTML.trim().length > 0;
+    if (menuOpen && overlay) {
+      if (s.confirm && !prev.confirm) {
+        this.ensureFocus(overlay)?.click();
+      }
+      if (s.cancel && !prev.cancel) this.onPress?.('Escape');
+      if (s.pause && !prev.pause) this.onPress?.('Escape');
+      this.navFocus(s, prev, overlay);
+    } else {
+      if (s.confirm && !prev.confirm) this.onPress?.('Space');
+      if (s.dash && !prev.dash) this.onPress?.('Space');
+      if (s.pause && !prev.pause) this.onPress?.('KeyP');
+      if (s.cancel && !prev.cancel) this.onPress?.('Escape');
+    }
+    this.padPrev = {
+      dash: s.dash,
+      confirm: s.confirm,
+      cancel: s.cancel,
+      pause: s.pause,
+      up: s.dir.up,
+      down: s.dir.down,
+      left: s.dir.left,
+      right: s.dir.right,
+    };
+  }
+
+  private focusables(overlay: HTMLElement): HTMLButtonElement[] {
+    return Array.from(overlay.querySelectorAll<HTMLButtonElement>('button:not([disabled])')).filter(
+      (b) => b.getClientRects().length > 0,
+    );
+  }
+
+  private ensureFocus(overlay: HTMLElement): HTMLButtonElement | null {
+    const active = document.activeElement;
+    if (active instanceof HTMLButtonElement && overlay.contains(active) && !active.disabled) return active;
+    const list = this.focusables(overlay);
+    if (list.length === 0) return null;
+    list[0].focus({ preventScroll: true });
+    return list[0];
+  }
+
+  private navFocus(s: PadState, prev: typeof this.padPrev, overlay: HTMLElement) {
+    const steps: [boolean, boolean, number, number][] = [
+      [s.dir.up, prev.up, 0, -1],
+      [s.dir.down, prev.down, 0, 1],
+      [s.dir.left, prev.left, -1, 0],
+      [s.dir.right, prev.right, 1, 0],
+    ];
+    for (const [now, was, dx, dy] of steps) {
+      if (!now || was) continue;
+      const cur = this.ensureFocus(overlay);
+      if (!cur) continue;
+      const list = this.focusables(overlay);
+      const c = cur.getBoundingClientRect();
+      const cx = c.left + c.width / 2;
+      const cy = c.top + c.height / 2;
+      let best: HTMLButtonElement | null = null;
+      let bestScore = Infinity;
+      for (const b of list) {
+        if (b === cur) continue;
+        const r = b.getBoundingClientRect();
+        const bx = r.left + r.width / 2;
+        const by = r.top + r.height / 2;
+        const ddx = bx - cx;
+        const ddy = by - cy;
+        const along = ddx * dx + ddy * dy;
+        if (along <= 2) continue;
+        const perp = Math.abs(ddx * dy - ddy * dx);
+        const score = along + perp * 2.2;
+        if (score < bestScore) {
+          bestScore = score;
+          best = b;
+        }
+      }
+      best?.focus({ preventScroll: true });
+      break;
+    }
+  }
+
   axis(): { x: number; y: number } {
+    if (this.hasGamepad && (this.padState.x !== 0 || this.padState.y !== 0)) {
+      return { x: this.padState.x, y: this.padState.y };
+    }
     if (this.touchId !== null) {
       const x = this.joyX;
       const y = this.joyY;

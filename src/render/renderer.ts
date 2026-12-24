@@ -87,6 +87,7 @@ export class Renderer {
       summer: this.createTexture(makeGrassCanvas('summer'), true),
       autumn: this.createTexture(makeGrassCanvas('autumn'), true),
       winter: this.createTexture(makeGrassCanvas('winter'), true),
+      moon: this.createTexture(makeGrassCanvas('moon'), true),
     };
     this.grassTex = this.grassThemes.spring;
 

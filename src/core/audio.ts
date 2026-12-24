@@ -4,13 +4,14 @@
  * - 支持「田园 / Boss」两种音乐情绪
  */
 type Bus = 'sfx' | 'music';
-export type Mood = 'field' | 'summer' | 'autumn' | 'winter' | 'boss';
+export type Mood = 'field' | 'summer' | 'autumn' | 'winter' | 'moon' | 'boss';
 
 const MOOD_CFG: Record<Mood, { stepDur: number; transpose: number; leadType: OscillatorType; leadVol: number; drums: boolean }> = {
   field: { stepDur: 0.3, transpose: 0, leadType: 'square', leadVol: 0.026, drums: false },
   summer: { stepDur: 0.27, transpose: 2, leadType: 'triangle', leadVol: 0.034, drums: false },
   autumn: { stepDur: 0.32, transpose: -2, leadType: 'triangle', leadVol: 0.032, drums: false },
   winter: { stepDur: 0.36, transpose: 5, leadType: 'sine', leadVol: 0.042, drums: false },
+  moon: { stepDur: 0.38, transpose: 7, leadType: 'sine', leadVol: 0.038, drums: false },
   boss: { stepDur: 0.22, transpose: 0, leadType: 'square', leadVol: 0.03, drums: true },
 };
 

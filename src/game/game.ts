@@ -27,6 +27,11 @@ import {
   type ModeId,
 } from './content';
 import { Ui, type ShopView, type EndView, type MenuView, type CompendiumView } from './ui';
+import { storage } from '../platform/storage';
+import { mulberry32 } from './rng';
+import { armorDamage, resolveHit, bossPhaseFor, wetSlowFactor } from './rules';
+import { resolvePlayerFrame, type PlayerAnimKind } from './playerAnim';
+import { resolveEnemyFrame, type EnemyAnimKind } from './enemyAnim';
 
 type State = 'menu' | 'playing' | 'levelup' | 'shop' | 'gameover' | 'win';
 
@@ -78,6 +83,7 @@ interface Enemy {
   wetTime: number;
   bossPhase: number;
   windupKind: string;
+  hurtT: number;
 }
 
 interface AfterImage {
@@ -227,17 +233,6 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 /** 临时开发开关：为 true 时开放全部角色与模式（不做徽章/通关前置校验），正式发布前可改回 false */
 const UNLOCK_ALL = true;
 
-function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 const META_KEY = 'harvest_rush_meta_v1';
 const SETTINGS_KEY = '{{SECRET_kw8j06fe}}';
 
@@ -266,6 +261,7 @@ export class Game {
   private afterimages: AfterImage[] = [];
   private scarecrows: ScarecrowUnit[] = [];
   private decor: Decor[] = [];
+  private regionDecor: Record<string, Decor[]> = {};
 
   private wave = 0;
   private waveTime = 0;
@@ -510,7 +506,7 @@ export class Game {
 
   private loadMeta() {
     try {
-      const raw = localStorage.getItem(META_KEY);
+      const raw = storage.get(META_KEY);
       if (raw) {
         const data = JSON.parse(raw) as {
           bestWave?: number;
@@ -553,7 +549,7 @@ export class Game {
 
   private saveMeta() {
     try {
-      localStorage.setItem(
+      storage.set(
         META_KEY,
         JSON.stringify({
           bestWave: this.bestWave,
@@ -577,7 +573,7 @@ export class Game {
 
   private loadSettings() {
     try {
-      const raw = localStorage.getItem(SETTINGS_KEY);
+      const raw = storage.get(SETTINGS_KEY);
       if (raw) {
         const d = JSON.parse(raw) as Partial<SettingsState>;
         this.settings = {
@@ -595,7 +591,7 @@ export class Game {
 
   private saveSettings() {
     try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings));
+      storage.set(SETTINGS_KEY, JSON.stringify(this.settings));
     } catch {
       /* ignore */
     }
@@ -693,6 +689,31 @@ export class Game {
       add('bush', -ARENA_W / 2 + 8 + (rnd() - 0.5) * 6, y + (rnd() - 0.5) * 10, 1.05 + rnd() * 0.25);
       add('bush', ARENA_W / 2 - 8 + (rnd() - 0.5) * 6, y + (rnd() - 0.5) * 10, 1.05 + rnd() * 0.25);
     }
+
+    // 区域专属装饰（按当前区域显示）
+    const addReg = (region: string, frame: string, x: number, y: number, scale = 1) => {
+      const f = atlas.frames[frame];
+      if (!f) return;
+      (this.regionDecor[region] ??= []).push({ frame, x, y, scale, w: f.w * scale, h: f.h * scale });
+    };
+    const scatter = (region: string, frame: string, count: number, scale: number, minR = 70) => {
+      let placed = 0;
+      let guard2 = 0;
+      while (placed < count && guard2++ < count * 20) {
+        const x = (rnd() - 0.5) * (ARENA_W - 130);
+        const y = (rnd() - 0.5) * (ARENA_H - 130);
+        if (Math.hypot(x, y) < minR) continue;
+        addReg(region, frame, x, y, scale * (0.9 + rnd() * 0.25));
+        placed++;
+      }
+    };
+    scatter('spring', 'flowerbed', 8, 1);
+    scatter('summer', 'pond', 4, 1, 110);
+    scatter('summer', 'lilypad', 10, 1, 60);
+    scatter('autumn', 'pumpkinpatch', 8, 1);
+    scatter('winter', 'snowpile', 10, 1);
+    scatter('moon', 'moonflower', 12, 1);
+    scatter('moon', 'pond', 2, 1.1, 120);
   }
 
   // ───────────────────────── public API ─────────────────────────
@@ -816,30 +837,11 @@ export class Game {
     else this.ui.hideOverlay();
   }
 
-  private playerFrame(kind: 'idle' | 'walk' | 'attack' | 'hurt' = 'idle', phase = 0): string {
-    const atlas = this.renderer.atlas;
-    const prefix = this.selectedChar === 'ahe' ? 'char_ahe' : `char_${this.selectedChar}`;
-    const base = this.selectedChar === 'ahe' ? 'player' : `char_${this.selectedChar}`;
-    const pick = (name: string) => (atlas.frames[name] ? name : null);
-    if (kind === 'hurt') {
-      const f = pick(`${prefix}_hurt`);
-      if (f) return f;
-    }
-    if (kind === 'attack') {
-      const f = pick(`${prefix}_attack`);
-      if (f) return f;
-    }
-    if (kind === 'walk') {
-      const f1 = pick(`${prefix}_walk1`);
-      const f2 = pick(`${prefix}_walk2`);
-      if (f1 && f2) return Math.floor(phase) % 2 === 0 ? f1 : f2;
-      if (f1) return f1;
-      // 无 AI 动作帧时的兜底：老的 2 帧程序化行走
-      if (!atlas.overridden[base] && this.selectedChar === 'ahe' && atlas.frames['player_walk']) {
-        return Math.floor(phase) % 2 === 0 ? 'player' : 'player_walk';
-      }
-    }
-    return atlas.frames[base] ? base : 'player';
+  private playerFrame(kind: PlayerAnimKind = 'idle', phase = 0): string {
+    return resolvePlayerFrame(this.selectedChar, kind, phase, {
+      frames: this.renderer.atlas.frames,
+      overridden: this.renderer.atlas.overridden,
+    });
   }
 
   private buildStatsView(): [string, string][] {
@@ -1142,19 +1144,23 @@ export class Game {
 
   private makeEnemy(type: string, x: number, y: number, elite: boolean): Enemy {
     const def = ENEMIES[type];
-    const isBoss = type === 'vole' || type === 'crow';
+    const isBoss = type === 'vole' || type === 'crow' || type === 'kingsui';
     let hp = def.hp * (1 + 0.09 * Math.max(0, this.wave - 1));
     if (isBoss) {
-      if (type === 'crow') {
-        hp = 1000 * Math.pow(1.75, Math.floor(Math.max(0, this.wave - 20) / 20));
+      const tier = (base: number) => Math.pow(1.75, Math.floor(Math.max(0, this.wave - base) / 20));
+      if (type === 'kingsui') {
+        hp = 1600 * tier(20);
+      } else if (type === 'crow') {
+        hp = 1000 * (this.wave < 20 ? 0.8 : 1) * tier(20);
       } else {
         const early = this.wave < 10 ? 0.75 : 1;
-        hp = 420 * early * Math.pow(1.75, Math.floor(Math.max(0, this.wave - 10) / 20));
+        hp = 420 * early * tier(10);
       }
     }
     if (elite) hp *= 12;
     if (this.mode === 'hard') hp *= 1.3;
-    const sprite = def.sprite === 'crow' && !this.renderer.atlas.frames['crow'] ? 'sparrow' : def.sprite;
+    const frames = this.renderer.atlas.frames;
+    const sprite = def.sprite === 'crow' && !frames['crow'] ? 'sparrow' : def.sprite === 'kingsui' && !frames['kingsui'] ? 'vole' : def.sprite;
     return {
       type,
       x,
@@ -1168,6 +1174,7 @@ export class Game {
       sprite,
       scale: def.scale * (elite ? 1.45 : 1),
       flash: 0,
+      hurtT: 0,
       elite,
       boss: isBoss,
       shootTimer: this.rand(1, 2.2),
@@ -1199,7 +1206,7 @@ export class Game {
   }
 
   private updateBossPhase(e: Enemy): number {
-    const want = e.hp / e.maxHp > 0.66 ? 1 : e.hp / e.maxHp > 0.33 ? 2 : 3;
+    const want = bossPhaseFor(e.hp, e.maxHp);
     if (want > e.bossPhase) {
       e.bossPhase = want;
       this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.45, maxLife: 0.45, radius: 84 });
@@ -1232,16 +1239,16 @@ export class Game {
 
   private hurtEnemy(e: Enemy, raw: number, fire = false, knock = 1) {
     if (e.dead) return;
-    let dmg = raw * this.player.stats.damageMult;
-    const crit = this.rng() < this.player.stats.crit;
-    if (crit) dmg *= this.player.stats.critDmg;
-    if (fire && e.wetTime > 0) {
+    const hit = resolveHit(raw, this.player.stats, this.rng(), fire, e.wetTime > 0);
+    const dmg = hit.dmg;
+    const crit = hit.crit;
+    if (hit.evaporated) {
       e.wetTime = 0;
-      dmg *= 1.5 * this.player.stats.evapMult;
       this.spawnSparks(e.x, e.y, 0xdff4ff, 8, 80);
     }
     e.hp -= dmg;
     e.flash = 0.12;
+    e.hurtT = 0.14;
     // 击退
     const ang = Math.atan2(e.y - this.player.y, e.x - this.player.x);
     const kb = (crit ? 130 : 75) * knock * (e.boss ? 0.12 : e.elite ? 0.45 : 1);
@@ -1347,7 +1354,7 @@ export class Game {
   private hurtPlayer(raw: number, srcX?: number, srcY?: number) {
     const p = this.player;
     if (p.invuln > 0 || this.state !== 'playing') return;
-    const dmg = raw * (100 / (100 + p.stats.armor));
+    const dmg = armorDamage(raw, p.stats.armor);
     p.hp -= dmg;
     p.invuln = 0.6;
     p.hurtTimer = 0.28;
@@ -1434,7 +1441,7 @@ export class Game {
         this.afterimages.push({
           x: p.x,
           y: p.y,
-          frame: this.playerFrame(p.attackTimer > 0 ? 'attack' : p.hurtTimer > 0 ? 'hurt' : 'walk', ph),
+          frame: this.playerFrame(p.hurtTimer > 0 ? 'hurt' : p.dashTime > 0 ? 'dash' : p.attackTimer > 0 ? 'attack' : 'walk', ph),
           flip: p.faceLeft,
           rot: Math.sin(ph) * 0.055,
           life: 0.22,
@@ -1708,6 +1715,115 @@ export class Game {
         } else {
           w.timer = 0.6;
         }
+      } else if (w.id === 'pitchfork') {
+        w.timer = 0.75;
+        const target = this.nearestEnemy(p.x, p.y, 200);
+        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
+        const range = 88 + 5 * (w.level - 1);
+        const half = 0.35;
+        p.attackTimer = 0.22;
+        const hits: { e: Enemy; d: number }[] = [];
+        for (const e of this.enemies) {
+          if (e.dead) continue;
+          const dx = e.x - p.x;
+          const dy = e.y - p.y;
+          const d = Math.hypot(dx, dy);
+          if (d > range + e.radius) continue;
+          const ang = Math.atan2(dy, dx);
+          const diff = Math.atan2(Math.sin(ang - aim), Math.cos(ang - aim));
+          if (Math.abs(diff) <= half + e.radius / Math.max(d, 8)) hits.push({ e, d });
+        }
+        hits.sort((a, b) => a.d - b.d);
+        for (const { e } of hits.slice(0, 2)) this.hurtEnemy(e, 12 * lvMult, false, 0.7);
+        this.effects.push({
+          kind: 'slash',
+          x: p.x + Math.cos(aim) * 34,
+          y: p.y + Math.sin(aim) * 34,
+          rot: aim,
+          life: 0.14,
+          maxLife: 0.14,
+          radius: 1.25,
+          color: 0xfff2b0,
+        });
+        this.sfx.slash();
+      } else if (w.id === 'peashooter') {
+        w.timer = 0.9;
+        const target = this.nearestEnemy(p.x, p.y, 420);
+        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
+        p.attackTimer = 0.16;
+        this.sfx.shoot();
+        for (let k = -1; k <= 1; k++) {
+          const a = aim + k * 0.1;
+          this.projectiles.push({
+            x: p.x,
+            y: p.y,
+            vx: Math.cos(a) * 330,
+            vy: Math.sin(a) * 330,
+            radius: 4,
+            damage: 4.5 * lvMult,
+            life: 1.2,
+            friendly: true,
+            scale: 0.95,
+            dead: false,
+            kind: 'seed',
+            age: 0,
+          });
+        }
+      } else if (w.id === 'bugnet') {
+        w.timer = 1.1;
+        const target = this.nearestEnemy(p.x, p.y, 160);
+        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
+        const range = 52 + 4 * (w.level - 1);
+        const half = 1.35;
+        p.attackTimer = 0.22;
+        for (const e of this.enemies.slice()) {
+          if (e.dead) continue;
+          const dx = e.x - p.x;
+          const dy = e.y - p.y;
+          const d = Math.hypot(dx, dy);
+          if (d > range + e.radius) continue;
+          const ang = Math.atan2(dy, dx);
+          const diff = Math.atan2(Math.sin(ang - aim), Math.cos(ang - aim));
+          if (Math.abs(diff) <= half + e.radius / Math.max(d, 8)) {
+            this.hurtEnemy(e, 5 * lvMult);
+            if (!e.dead) e.wetTime = Math.max(e.wetTime, 1.6);
+            this.spawnSparks(e.x, e.y, 0xffffff, 2, 50);
+          }
+        }
+        this.effects.push({
+          kind: 'slash',
+          x: p.x + Math.cos(aim) * 22,
+          y: p.y + Math.sin(aim) * 22,
+          rot: aim,
+          life: 0.16,
+          maxLife: 0.16,
+          radius: 1.5,
+          color: 0xffffff,
+        });
+        this.sfx.splash();
+      } else if (w.id === 'sunflower') {
+        w.timer = 2.2;
+        const n = 8 + (w.level - 1) * 2;
+        p.attackTimer = 0.26;
+        this.sfx.shoot();
+        for (let i = 0; i < n; i++) {
+          const a = (Math.PI * 2 * i) / n + this.time;
+          this.projectiles.push({
+            x: p.x,
+            y: p.y,
+            vx: Math.cos(a) * 210,
+            vy: Math.sin(a) * 210,
+            radius: 5,
+            damage: 5 * lvMult,
+            life: 0.72,
+            friendly: true,
+            scale: 1.15,
+            dead: false,
+            kind: 'seed',
+            age: 0,
+          });
+        }
+        this.effects.push({ kind: 'ring', x: p.x, y: p.y, rot: 0, life: 0.25, maxLife: 0.25, radius: 28, color: 0xffe58a });
       }
     }
   }
@@ -1762,6 +1878,7 @@ export class Game {
     for (const e of this.enemies) {
       if (e.dead) continue;
       e.flash = Math.max(0, e.flash - dt);
+      e.hurtT = Math.max(0, e.hurtT - dt);
       e.spawnT = Math.min(1, e.spawnT + dt);
       if (e.wetTime > 0) {
         e.wetTime -= dt;
@@ -1786,7 +1903,7 @@ export class Game {
       const dx = p.x - e.x;
       const dy = p.y - e.y;
       const dist = Math.hypot(dx, dy) || 1;
-      const wetSlow = e.wetTime > 0 ? (e.boss ? 0.85 : 0.65) : 1;
+      const wetSlow = wetSlowFactor(e.wetTime > 0, e.boss);
 
       if (e.type === 'sparrow') {
         const want = 105;
@@ -2025,6 +2142,67 @@ export class Game {
             const pos = this.randomSpawnPos(80, 160);
             this.enemies.push(this.makeEnemy('sparrow', pos.x, pos.y, false));
           }
+        }
+      } else if (e.type === 'kingsui') {
+        const ph = this.updateBossPhase(e);
+        e.spawnTimer -= dt;
+        e.volleyTimer -= dt;
+        e.dashTimer -= dt;
+        if (e.windup > 0) {
+          e.windup -= dt;
+          if (e.windup <= 0) {
+            e.dashTime = 0.5;
+            const sp = ph === 1 ? 210 : ph === 2 ? 235 : 260;
+            e.dashVx = e.dashDirX * sp;
+            e.dashVy = e.dashDirY * sp;
+            this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.3, maxLife: 0.3, radius: 44 });
+            this.sfx.dash();
+          }
+        } else if (e.dashTime > 0) {
+          e.dashTime -= dt;
+          e.x += e.dashVx * dt;
+          e.y += e.dashVy * dt;
+          if (this.rng() < 0.5) this.spawnSparks(e.x, e.y - 4, 0xffe58a, 1, 30);
+        } else {
+          const spd = e.speed * wetSlow * (ph === 1 ? 1 : ph === 2 ? 1.25 : 1.5);
+          e.x += (dx / dist) * spd * dt;
+          e.y += (dy / dist) * spd * dt;
+          if (e.dashTimer <= 0) {
+            e.dashTimer = ph === 1 ? 5.0 : ph === 2 ? 4.0 : 3.0;
+            e.dashDirX = dx / dist;
+            e.dashDirY = dy / dist;
+            e.windup = ph === 1 ? 0.7 : ph === 2 ? 0.6 : 0.5;
+            e.windupKind = 'dash';
+          }
+        }
+        if (e.volleyTimer <= 0) {
+          e.volleyTimer = ph === 1 ? 3.4 : ph === 2 ? 2.6 : 2.0;
+          this.effects.push({ kind: 'ring', x: e.x, y: e.y, rot: 0, life: 0.35, maxLife: 0.35, radius: 58, color: 0xffe58a });
+          this.sfx.shoot();
+          const n = ph === 1 ? 10 : ph === 2 ? 14 : 18;
+          const sp = ph === 1 ? 105 : ph === 2 ? 120 : 135;
+          for (let i = 0; i < n; i++) {
+            const a = (Math.PI * 2 * i) / n + this.time * (ph === 3 ? 1.4 : 0.8);
+            this.projectiles.push({
+              x: e.x,
+              y: e.y,
+              vx: Math.cos(a) * sp,
+              vy: Math.sin(a) * sp,
+              radius: 4,
+              damage: e.damage * 0.65,
+              life: 3.2,
+              friendly: false,
+              scale: 1.15,
+              dead: false,
+              kind: 'enemy',
+              age: 0,
+            });
+          }
+        }
+        if (e.spawnTimer <= 0) {
+          e.spawnTimer = ph === 1 ? 5.0 : ph === 2 ? 4.0 : 3.2;
+          const pos = this.randomSpawnPos(80, 160);
+          this.enemies.push(this.makeEnemy(ph >= 3 ? 'sparrow' : 'ladybug', pos.x, pos.y, false));
         }
       } else {
         e.x += (dx / dist) * e.speed * wetSlow * dt;
@@ -2280,6 +2458,9 @@ export class Game {
     for (const d of this.decor) {
       batch.push({ frame: d.frame, x: d.x, y: d.y, w: d.w, h: d.h, order: -1000 - d.y * 0.01 });
     }
+    for (const d of this.regionDecor[this.currentRegion || 'spring'] ?? []) {
+      batch.push({ frame: d.frame, x: d.x, y: d.y, w: d.w, h: d.h, order: -999 - d.y * 0.01 });
+    }
 
     // 火焰区域
     for (const z of this.zones) {
@@ -2301,7 +2482,9 @@ export class Game {
     // 敌人
     for (const e of this.enemies) {
       if (e.dead) continue;
-      const f = atlas.frames[e.sprite];
+      const animKind: EnemyAnimKind = e.hurtT > 0 ? 'hurt' : e.windup > 0 || e.dashTime > 0 ? 'attack' : 'walk';
+      const enemyFrame = resolveEnemyFrame(e.type, e.sprite, animKind, this.time * (e.boss ? 5 : 8) + e.phase, atlas.frames);
+      const f = atlas.frames[enemyFrame] ?? atlas.frames[e.sprite];
       if (!f) continue;
       // 出场弹入
       const st = Math.min(1, e.spawnT / 0.25);
@@ -2411,6 +2594,23 @@ export class Game {
         }
       }
 
+      if (e.type === 'kingsui' && e.windup > 0) {
+        const ang = Math.atan2(e.dashDirY, e.dashDirX);
+        const len = 140;
+        const pulse = 0.5 + 0.5 * Math.sin(this.time * 24);
+        batch.push({
+          frame: 'spark',
+          x: e.x + e.dashDirX * (len / 2),
+          y: e.y + e.dashDirY * (len / 2),
+          w: len,
+          h: 3 + pulse * 2,
+          rot: ang,
+          alpha: 0.25 + pulse * 0.35,
+          tint: 0xffd75e,
+          order: -e.y + 0.25,
+        });
+      }
+
       if (e.elite) {
         const ar = e.radius * 4.6;
         batch.push({
@@ -2434,7 +2634,7 @@ export class Game {
         order: -e.y - 0.2,
       });
       batch.push({
-        frame: e.sprite,
+        frame: enemyFrame,
         x: e.x,
         y: e.y + bob,
         w,
@@ -2482,8 +2682,8 @@ export class Game {
       const blink = p.invuln > 0 && Math.floor(p.invuln * 24) % 2 === 0;
       const baseFrame = this.selectedChar === 'ahe' ? 'player' : `char_${this.selectedChar}`;
       const aiChar = !!atlas.overridden[baseFrame];
-      const kind: 'idle' | 'walk' | 'attack' | 'hurt' =
-        p.hurtTimer > 0 ? 'hurt' : p.attackTimer > 0 ? 'attack' : p.moving ? 'walk' : 'idle';
+      const kind: PlayerAnimKind =
+        p.hurtTimer > 0 ? 'hurt' : p.dashTime > 0 ? 'dash' : p.attackTimer > 0 ? 'attack' : p.moving ? 'walk' : 'idle';
       const ph = p.moveTime * 6.5;
       const frame = this.playerFrame(kind, ph);
       // AI 动作帧已包含姿态变化：不再叠加起伏/倾斜/压缩（修复“忽高忽低”）；旧程序化精灵仍保留原动效
@@ -2661,7 +2861,9 @@ export class Game {
               ? 0xffb36b
               : this.currentRegion === 'winter'
                 ? 0xffffff
-                : 0xfff6c0;
+                : this.currentRegion === 'moon'
+                  ? 0xd9c7ff
+                  : 0xfff6c0;
         batch.push({
           frame: 'spark',
           x: bx,
@@ -2671,6 +2873,28 @@ export class Game {
           alpha,
           tint: i % 3 === 0 ? pollenTint : 0xffffff,
           order: 1500,
+        });
+      }
+      // 季节漂落物：春花瓣 / 夏绿叶 / 秋落叶 / 冬雪花 / 月夜萤火
+      const reg = this.currentRegion || 'spring';
+      const sfFrame = reg === 'spring' ? 'petal' : reg === 'summer' ? 'leaf' : reg === 'autumn' ? 'leaf' : reg === 'winter' ? 'flake' : 'firefly';
+      const sfTint = reg === 'summer' ? 0x9bd86b : reg === 'autumn' ? 0xffb347 : reg === 'moon' ? 0xfff3a8 : undefined;
+      for (let i = 0; i < 9; i++) {
+        const speed = reg === 'moon' ? -9 : 22 + (i % 3) * 7;
+        const px = cx + Math.sin(this.time * 0.5 + i * 1.9) * 55 + (((i * 97) % 460) - 230);
+        const span = 300;
+        const py = cy + ((((i * 53 + this.time * speed) % span) + span) % span) - span / 2;
+        const al = 0.45 + 0.3 * Math.sin(this.time * (reg === 'moon' ? 4 : 2) + i);
+        batch.push({
+          frame: sfFrame,
+          x: px,
+          y: py,
+          w: sfFrame === 'leaf' ? 5 : 4,
+          h: sfFrame === 'leaf' ? 4 : 4,
+          alpha: Math.max(0.18, al),
+          tint: sfTint,
+          rot: reg === 'moon' ? 0 : Math.sin(this.time * 2 + i) * 0.6,
+          order: 1600,
         });
       }
     }

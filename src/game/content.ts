@@ -72,6 +72,20 @@ export const ITEMS: ItemDef[] = [
   { id: 'oil', name: '火焰油', desc: '攻击附带灼烧 3/秒', price: 20, apply: (s) => { s.burn += 3; } },
   { id: 'sprinkler', name: '洒水器', desc: '每 4 秒湿润周围敌人', price: 22, apply: (s) => { s.sprinkler += 1; } },
   { id: 'raincloud', name: '雨云', desc: '蒸发伤害 +50%', price: 20, apply: (s) => { s.evapMult += 0.5; } },
+  { id: 'compost', name: '堆肥', desc: '最大生命 +25 · 回复 +0.5', price: 24, apply: (s) => { s.maxHp += 25; s.regen += 0.5; } },
+  { id: 'boots', name: '雨靴', desc: '移动速度 +15%', price: 18, apply: (s) => { s.moveSpeed += 0.15; } },
+  { id: 'strawhat', name: '农夫斗笠', desc: '护甲 +6 · 最大生命 +10', price: 22, apply: (s) => { s.armor += 6; s.maxHp += 10; } },
+  { id: 'copper', name: '铜护符', desc: '受击反伤 +15', price: 20, apply: (s) => { s.thorns += 15; } },
+  { id: 'beeswax', name: '蜂蜡', desc: '蜜蜂伤害 +50%', price: 22, apply: (s) => { s.beeDmgMult += 0.5; } },
+  { id: 'mead', name: '蜂蜜酒', desc: '攻击速度 +8% · 伤害 +5%', price: 24, apply: (s) => { s.attackSpeed += 0.08; s.damageMult += 0.05; } },
+  { id: 'torch', name: '火把', desc: '灼烧 +2/秒', price: 20, apply: (s) => { s.burn += 2; } },
+  { id: 'raindrop', name: '雨滴瓶', desc: '蒸发伤害 +25%', price: 18, apply: (s) => { s.evapMult += 0.25; } },
+  { id: 'nozzle', name: '喷嘴', desc: '洒水器 +1', price: 20, apply: (s) => { s.sprinkler += 1; } },
+  { id: 'clover', name: '四叶草', desc: '暴击率 +4% · 暴击伤害 +10%', price: 18, apply: (s) => { s.crit += 0.04; s.critDmg += 0.1; } },
+  { id: 'luckystar', name: '幸运星', desc: '收获 +3 · 拾取范围 +15', price: 18, apply: (s) => { s.harvest += 3; s.pickupRange += 15; } },
+  { id: 'wristband', name: '稻草护腕', desc: '伤害 +6% · 攻击速度 +6%', price: 20, apply: (s) => { s.damageMult += 0.06; s.attackSpeed += 0.06; } },
+  { id: 'dew', name: '露珠', desc: '每秒回复 +1', price: 22, apply: (s) => { s.regen += 1; } },
+  { id: 'horn', name: '丰收号角', desc: '击杀迸发 +2 · 每波收获 +2', price: 24, apply: (s) => { s.dandelion += 2; s.harvest += 2; } },
 ];
 
 export const ITEM_MAP: Record<string, ItemDef> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
@@ -92,6 +106,10 @@ export const WEAPONS: Record<string, WeaponDef> = {
   watering: { id: 'watering', name: '水壶', desc: '扇形湿润减速', price: 20 },
   mallet: { id: 'mallet', name: '南瓜锤', desc: '重击范围击退', price: 30 },
   scarecrow: { id: 'scarecrow', name: '稻草人', desc: '放置范围脉冲', price: 30 },
+  pitchfork: { id: 'pitchfork', name: '草叉', desc: '直线穿透 2 敌', price: 26 },
+  peashooter: { id: 'peashooter', name: '豌豆枪', desc: '三连速射', price: 26 },
+  bugnet: { id: 'bugnet', name: '捕虫网', desc: '大范围缠绕减速', price: 22 },
+  sunflower: { id: 'sunflower', name: '太阳花', desc: '环形花瓣弹幕', price: 30 },
 };
 
 export const WEAPON_IDS = Object.keys(WEAPONS);
@@ -122,6 +140,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   hedgehog: { type: 'hedgehog', name: '刺猬', hp: 36, speed: 30, damage: 8, radius: 8, drop: 5, sprite: 'hedgehog', scale: 1 },
   vole: { type: 'vole', name: '田鼠大王', hp: 420, speed: 30, damage: 14, radius: 20, drop: 40, sprite: 'vole', scale: 2 },
   crow: { type: 'crow', name: '乌鸦领主', hp: 1000, speed: 42, damage: 12, radius: 18, drop: 60, sprite: 'crow', scale: 2.4 },
+  kingsui: { type: 'kingsui', name: '丰收之神 · 金穗', hp: 1600, speed: 34, damage: 14, radius: 20, drop: 80, sprite: 'kingsui', scale: 2.2 },
 };
 
 export interface WaveDef {
@@ -150,12 +169,12 @@ export const WAVES: WaveDef[] = [
   { duration: 30, interval: 0.72, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 3], ['hedgehog', 1]) },
   { duration: 32, interval: 0.7, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2], ['hedgehog', 1]) },
   { duration: 32, interval: 0.7, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2], ['hedgehog', 1]) },
-  { duration: 32, interval: 0.68, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 2], ['snail', 2], ['hedgehog', 1]), elite: 2 },
+  { duration: 45, interval: 0.95, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 2], ['snail', 2], ['hedgehog', 1]), boss: 'crow' },
   { duration: 34, interval: 0.68, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]) },
   { duration: 34, interval: 0.66, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]) },
   { duration: 35, interval: 0.66, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]) },
   { duration: 35, interval: 0.64, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]) },
-  { duration: 50, interval: 1.0, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2]), boss: 'crow' },
+  { duration: 50, interval: 1.0, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2]), boss: 'kingsui' },
 ];
 
 export interface CharacterDef {
@@ -253,7 +272,7 @@ export function waveDef(n: number, mode: ModeId = 'normal'): WaveDef {
     if (mode === 'short' && n === 8) return { ...WAVES[7], duration: 40, boss: 'vole' };
     return WAVES[n - 1];
   }
-  const boss = n % 20 === 0 ? 'crow' : n % 10 === 0 ? 'vole' : undefined;
+  const boss = n % 20 === 0 ? 'kingsui' : n % 20 === 15 ? 'crow' : n % 10 === 0 ? 'vole' : undefined;
   return {
     duration: boss ? 50 : 35,
     interval: Math.max(0.45, 0.62 - n * 0.002),
@@ -264,19 +283,21 @@ export function waveDef(n: number, mode: ModeId = 'normal'): WaveDef {
   };
 }
 
-export type RegionId = 'spring' | 'summer' | 'autumn' | 'winter';
+export type RegionId = 'spring' | 'summer' | 'autumn' | 'winter' | 'moon';
 
 export const REGIONS: { id: RegionId; name: string; from: number }[] = [
   { id: 'spring', name: '春 · 菜园', from: 1 },
-  { id: 'summer', name: '夏 · 溪畔', from: 6 },
-  { id: 'autumn', name: '秋 · 果园', from: 11 },
-  { id: 'winter', name: '冬 · 温室', from: 16 },
+  { id: 'summer', name: '夏 · 溪畔', from: 5 },
+  { id: 'autumn', name: '秋 · 果园', from: 9 },
+  { id: 'winter', name: '冬 · 温室', from: 13 },
+  { id: 'moon', name: '月 · 花房', from: 17 },
 ];
 
 export function regionForWave(wave: number): RegionId {
-  if (wave >= 16) return 'winter';
-  if (wave >= 11) return 'autumn';
-  if (wave >= 6) return 'summer';
+  if (wave >= 17) return 'moon';
+  if (wave >= 13) return 'winter';
+  if (wave >= 9) return 'autumn';
+  if (wave >= 5) return 'summer';
   return 'spring';
 }
 

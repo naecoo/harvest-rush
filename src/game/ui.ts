@@ -489,10 +489,10 @@ export class Ui {
         <h1 class="title">${view.win ? '丰收成功' : '挑战失败'}</h1>
         <div class="end-badges">获得徽章 +${view.badgesEarned} · 共 ${view.badgesTotal}</div>
         <div class="stats">
-          <div><span>到达波次</span><b>${view.wave}${view.waveTotal > 0 ? ` / ${view.waveTotal}` : ''}</b></div>
-          <div><span>等级</span><b>Lv.${view.level}</b></div>
-          <div><span>击退敌人</span><b>${view.kills}</b></div>
-          <div><span>收获收成</span><b>${Math.floor(view.totalMaterials)}</b></div>
+          <div><span>到达波次</span><b data-count="${view.wave}" data-suffix="${view.waveTotal > 0 ? ` / ${view.waveTotal}` : ''}">0</b></div>
+          <div><span>等级</span><b data-count="${view.level}" data-prefix="Lv.">Lv.0</b></div>
+          <div><span>击退敌人</span><b data-count="${view.kills}">0</b></div>
+          <div><span>收获收成</span><b data-count="${Math.floor(view.totalMaterials)}">0</b></div>
         </div>
         <div class="pause-actions">
           <button class="btn primary big" id="btn-restart">再来一局</button>
@@ -502,6 +502,20 @@ export class Ui {
     `;
     this.overlay.querySelector('#btn-restart')?.addEventListener('click', () => this.cb.onRestart());
     this.overlay.querySelector('#btn-menu')?.addEventListener('click', () => this.cb.onMenu());
+    // 结算数字滚动（easeOutCubic，约 0.65s）
+    const t0 = performance.now();
+    const counts = Array.from(this.overlay.querySelectorAll<HTMLElement>('[data-count]'));
+    const tick = (now: number) => {
+      if (this.overlay.classList.contains('hidden') || this.overlay.children.length === 0) return;
+      const t = Math.min(1, (now - t0) / 650);
+      const ease = 1 - Math.pow(1 - t, 3);
+      for (const el of counts) {
+        const target = Number(el.dataset.count ?? 0);
+        el.textContent = `${el.dataset.prefix ?? ''}${Math.round(target * ease)}${el.dataset.suffix ?? ''}`;
+      }
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }
 
   private hudCache: Record<string, string> = {};

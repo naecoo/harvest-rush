@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  xpToNext,
+  maxWaves,
+  waveDef,
+  regionForWave,
+  dailyKey,
+  dailySeed,
+  pickWeighted,
+  baseStats,
+  upgradePrice,
+  ITEMS,
+  WEAPONS,
+  CHARACTERS,
+  MODES,
+  ENEMIES,
+} from '../src/game/content.ts';
+import { mulberry32 } from '../src/game/rng.ts';
+
+test('经验曲线递增', () => {
+  assert.equal(xpToNext(1), 16);
+  for (let lv = 1; lv < 30; lv++) assert.ok(xpToNext(lv + 1) > xpToNext(lv));
+});
+
+test('模式波数', () => {
+  assert.equal(maxWaves('normal'), 20);
+  assert.equal(maxWaves('hard'), 20);
+  assert.equal(maxWaves('short'), 8);
+  assert.equal(maxWaves('daily'), 10);
+  assert.equal(maxWaves('endless'), 0);
+});
+
+test('波次定义：短局 8 波 Boss、Boss 波与无尽生成', () => {
+  const shortBoss = waveDef(8, 'short');
+  assert.equal(shortBoss.boss, 'vole');
+  assert.equal(shortBoss.duration, 40);
+  assert.equal(waveDef(10).boss, 'vole');
+  assert.equal(waveDef(15).boss, 'crow');
+  assert.equal(waveDef(20).boss, 'kingsui');
+  assert.equal(waveDef(19).boss, undefined);
+  const e21 = waveDef(21);
+  assert.equal(e21.boss, undefined);
+  assert.equal(e21.duration, 35);
+  assert.equal(waveDef(30).boss, 'vole');
+  assert.equal(waveDef(35).boss, 'crow');
+  assert.equal(waveDef(40).boss, 'kingsui');
+  assert.ok(waveDef(60).interval >= 0.45);
+});
+
+test('五区域与每日挑战种子', () => {
+  assert.equal(regionForWave(1), 'spring');
+  assert.equal(regionForWave(4), 'spring');
+  assert.equal(regionForWave(5), 'summer');
+  assert.equal(regionForWave(9), 'autumn');
+  assert.equal(regionForWave(13), 'winter');
+  assert.equal(regionForWave(17), 'moon');
+  assert.equal(regionForWave(20), 'moon');
+  const d = new Date(2026, 11, 25);
+  assert.equal(dailyKey(d), '2026-12-25');
+  assert.equal(dailySeed(d), dailySeed(new Date(2026, 11, 25)));
+  assert.notEqual(dailySeed(d), dailySeed(new Date(2026, 11, 26)));
+});
+
+test('pickWeighted 使用种子 RNG 可复现', () => {
+  const types = [
+    { type: 'a', w: 1 },
+    { type: 'b', w: 3 },
+  ];
+  const r1 = mulberry32(42);
+  const r2 = mulberry32(42);
+  for (let i = 0; i < 20; i++) {
+    assert.equal(pickWeighted(types, r1), pickWeighted(types, r2));
+  }
+  assert.equal(pickWeighted([{ type: 'only', w: 0 }], mulberry32(1)), 'only');
+});
+
+test('数据表基础约束', () => {
+  assert.ok(WEAPONS.sickle && WEAPONS.watering);
+  assert.equal(Object.keys(WEAPONS).length, 12);
+  assert.equal(ITEMS.length, 30);
+  assert.equal(CHARACTERS.length, 4);
+  assert.equal(MODES.length, 5);
+  assert.ok(ENEMIES.kingsui && ENEMIES.kingsui.hp >= 1000);
+  const s = baseStats();
+  assert.equal(s.maxHp, 100);
+  assert.equal(s.evapMult, 1);
+  assert.equal(s.beeDmgMult, 1);
+  assert.ok(upgradePrice(1, 22) < upgradePrice(3, 22));
+});

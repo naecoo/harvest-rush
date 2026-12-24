@@ -11,7 +11,16 @@ const FRAME_MAP: Record<string, string> = {
   enemy_hedgehog: 'hedgehog',
   boss_vole: 'vole',
   boss_crow: 'crow',
+  boss_kingsui: 'kingsui',
 };
+
+/** 把动作帧 id 映射为帧名：enemy_snail_walk1 → snail_walk1；boss_vole_attack → vole_attack */
+export function frameNameFor(id: string): string {
+  if (FRAME_MAP[id]) return FRAME_MAP[id];
+  const m = id.match(/^(?:enemy|boss)_([a-z]+)_(walk1|walk2|attack|hurt)$/);
+  if (m) return `${m[1]}_${m[2]}`;
+  return id;
+}
 
 export async function loadOverrides(): Promise<Record<string, HTMLImageElement>> {
   const modules = import.meta.glob('../../assets/conformed/*.png', {
@@ -24,7 +33,7 @@ export async function loadOverrides(): Promise<Record<string, HTMLImageElement>>
     const file = path.split('/').pop() ?? '';
     if (file.startsWith('_')) continue;
     const id = file.replace(/\.png$/, '');
-    const frame = FRAME_MAP[id] ?? id;
+    const frame = frameNameFor(id);
     try {
       const img = new Image();
       img.src = url;

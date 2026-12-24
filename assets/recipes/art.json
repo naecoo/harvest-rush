@@ -806,6 +806,880 @@
       ],
       "outline": "#3a2a2e",
       "fitHeight": true
+    },
+    {
+      "id": "enemy_aphid_walk1",
+      "kind": "anim",
+      "group": "enemy_aphid",
+      "init": "enemy_aphid",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same tiny round purple aphid bug with big glossy eyes, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_aphid_walk2",
+      "kind": "anim",
+      "group": "enemy_aphid",
+      "init": "enemy_aphid",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same tiny round purple aphid bug with big glossy eyes, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_aphid_attack",
+      "kind": "anim",
+      "group": "enemy_aphid",
+      "init": "enemy_aphid",
+      "strength": 0.95,
+      "steps": 8,
+      "prompt": "the same tiny round purple aphid bug with big glossy eyes, attack pose, lunging forward aggressively, mouth open, raising limbs or wings menacingly, dynamic action, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_aphid_hurt",
+      "kind": "anim",
+      "group": "enemy_aphid",
+      "init": "enemy_aphid",
+      "strength": 0.93,
+      "steps": 8,
+      "prompt": "the same tiny round purple aphid bug with big glossy eyes, hurt recoil pose, flinching backward, eyes squeezed shut, surprised pained expression, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_snail_walk1",
+      "kind": "anim",
+      "group": "enemy_snail",
+      "init": "enemy_snail",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_snail_walk2",
+      "kind": "anim",
+      "group": "enemy_snail",
+      "init": "enemy_snail",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_snail_attack",
+      "kind": "anim",
+      "group": "enemy_snail",
+      "init": "enemy_snail",
+      "strength": 0.95,
+      "steps": 8,
+      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, attack pose, lunging forward aggressively, mouth open, raising limbs or wings menacingly, dynamic action, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_snail_hurt",
+      "kind": "anim",
+      "group": "enemy_snail",
+      "init": "enemy_snail",
+      "strength": 0.93,
+      "steps": 8,
+      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, hurt recoil pose, flinching backward, eyes squeezed shut, surprised pained expression, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_ladybug_walk1",
+      "kind": "anim",
+      "group": "enemy_ladybug",
+      "init": "enemy_ladybug",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same cute plump red ladybug with black spots and big shiny eyes, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_ladybug_walk2",
+      "kind": "anim",
+      "group": "enemy_ladybug",
+      "init": "enemy_ladybug",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same cute plump red ladybug with black spots and big shiny eyes, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_ladybug_attack",
+      "kind": "anim",
+      "group": "enemy_ladybug",
+      "init": "enemy_ladybug",
+      "strength": 0.95,
+      "steps": 8,
+      "prompt": "the same cute plump red ladybug with black spots and big shiny eyes, attack pose, lunging forward aggressively, mouth open, raising limbs or wings menacingly, dynamic action, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_ladybug_hurt",
+      "kind": "anim",
+      "group": "enemy_ladybug",
+      "init": "enemy_ladybug",
+      "strength": 0.93,
+      "steps": 8,
+      "prompt": "the same cute plump red ladybug with black spots and big shiny eyes, hurt recoil pose, flinching backward, eyes squeezed shut, surprised pained expression, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_sparrow_walk1",
+      "kind": "anim",
+      "group": "enemy_sparrow",
+      "init": "enemy_sparrow",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same plump little brown sparrow with spread wings, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_sparrow_walk2",
+      "kind": "anim",
+      "group": "enemy_sparrow",
+      "init": "enemy_sparrow",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same plump little brown sparrow with spread wings, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_sparrow_attack",
+      "kind": "anim",
+      "group": "enemy_sparrow",
+      "init": "enemy_sparrow",
+      "strength": 0.95,
+      "steps": 8,
+      "prompt": "the same plump little brown sparrow with spread wings, attack pose, lunging forward aggressively, mouth open, raising limbs or wings menacingly, dynamic action, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_sparrow_hurt",
+      "kind": "anim",
+      "group": "enemy_sparrow",
+      "init": "enemy_sparrow",
+      "strength": 0.93,
+      "steps": 8,
+      "prompt": "the same plump little brown sparrow with spread wings, hurt recoil pose, flinching backward, eyes squeezed shut, surprised pained expression, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_hedgehog_walk1",
+      "kind": "anim",
+      "group": "enemy_hedgehog",
+      "init": "enemy_hedgehog",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same small round brown hedgehog with yellow tipped spikes, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_hedgehog_walk2",
+      "kind": "anim",
+      "group": "enemy_hedgehog",
+      "init": "enemy_hedgehog",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same small round brown hedgehog with yellow tipped spikes, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_hedgehog_attack",
+      "kind": "anim",
+      "group": "enemy_hedgehog",
+      "init": "enemy_hedgehog",
+      "strength": 0.95,
+      "steps": 8,
+      "prompt": "the same small round brown hedgehog with yellow tipped spikes, attack pose, lunging forward aggressively, mouth open, raising limbs or wings menacingly, dynamic action, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "enemy_hedgehog_hurt",
+      "kind": "anim",
+      "group": "enemy_hedgehog",
+      "init": "enemy_hedgehog",
+      "strength": 0.93,
+      "steps": 8,
+      "prompt": "the same small round brown hedgehog with yellow tipped spikes, hurt recoil pose, flinching backward, eyes squeezed shut, surprised pained expression, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "boss_vole_walk1",
+      "kind": "anim",
+      "group": "boss_vole",
+      "init": "boss_vole",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same huge chubby brown vole king wearing a small golden crown, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        24,
+        24
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "boss_vole_walk2",
+      "kind": "anim",
+      "group": "boss_vole",
+      "init": "boss_vole",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same huge chubby brown vole king wearing a small golden crown, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        24,
+        24
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "boss_vole_attack",
+      "kind": "anim",
+      "group": "boss_vole",
+      "init": "boss_vole",
+      "strength": 0.95,
+      "steps": 8,
+      "prompt": "the same huge chubby brown vole king wearing a small golden crown, attack pose, lunging forward aggressively, mouth open, raising limbs or wings menacingly, dynamic action, plain solid light cream background, no text, no frame",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        24,
+        24
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "boss_vole_hurt",
+      "kind": "anim",
+      "group": "boss_vole",
+      "init": "boss_vole",
+      "strength": 0.93,
+      "steps": 8,
+      "prompt": "the same huge chubby brown vole king wearing a small golden crown, hurt recoil pose, flinching backward, eyes squeezed shut, surprised pained expression, plain solid light cream background, no text, no frame",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        24,
+        24
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "boss_crow_walk1",
+      "kind": "anim",
+      "group": "boss_crow",
+      "init": "boss_crow",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same large majestic dark purple crow lord with spread wings and glowing pink eyes, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        24,
+        24
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "boss_crow_walk2",
+      "kind": "anim",
+      "group": "boss_crow",
+      "init": "boss_crow",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same large majestic dark purple crow lord with spread wings and glowing pink eyes, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        24,
+        24
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "boss_crow_attack",
+      "kind": "anim",
+      "group": "boss_crow",
+      "init": "boss_crow",
+      "strength": 0.95,
+      "steps": 8,
+      "prompt": "the same large majestic dark purple crow lord with spread wings and glowing pink eyes, attack pose, lunging forward aggressively, mouth open, raising limbs or wings menacingly, dynamic action, plain solid light cream background, no text, no frame",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        24,
+        24
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "boss_crow_hurt",
+      "kind": "anim",
+      "group": "boss_crow",
+      "init": "boss_crow",
+      "strength": 0.93,
+      "steps": 8,
+      "prompt": "the same large majestic dark purple crow lord with spread wings and glowing pink eyes, hurt recoil pose, flinching backward, eyes squeezed shut, surprised pained expression, plain solid light cream background, no text, no frame",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        24,
+        24
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "char_ahe_dash",
+      "kind": "anim",
+      "group": "char_ahe",
+      "init": "char_ahe",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_laotian_dash",
+      "kind": "anim",
+      "group": "char_laotian",
+      "init": "char_laotian",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_xiaomi_dash",
+      "kind": "anim",
+      "group": "char_xiaomi",
+      "init": "char_xiaomi",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_daocao_dash",
+      "kind": "anim",
+      "group": "char_daocao",
+      "init": "char_daocao",
+      "strength": 0.94,
+      "steps": 8,
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "boss_kingsui",
+      "kind": "boss",
+      "prompt": "a divine cute harvest goddess of golden wheat, chubby friendly face, long flowing golden hair made of wheat ears, a crown of wheat and sunflowers, flowing white and gold robe, holding a glowing golden wheat staff, radiant warm aura, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        28,
+        28
+      ],
+      "outline": "#fff8e0"
+    },
+    {
+      "id": "icon_pitchfork",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a wooden pitchfork with three steel prongs",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_peashooter",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a green pea pod launcher shooting green peas",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_bugnet",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a round bug-catching net on a wooden handle",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_sunflower",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a bright yellow sunflower with green leaves",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_compost",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a dark brown compost heap with a green sprout",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_boots",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a pair of red rubber rain boots",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_strawhat",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a conical straw farmer hat with chin strap",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_copper",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a round copper talisman with a clover engraving",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_beeswax",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a golden honeycomb chunk of beeswax",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_mead",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a mug of golden honey wine with white foam",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_torch",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a burning torch with orange flame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_raindrop",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a glass bottle holding a blue raindrop",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_nozzle",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a brass water sprinkler nozzle with blue drops",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_clover",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a bright green four-leaf clover",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_luckystar",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a shining golden five-pointed lucky star",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_wristband",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a woven straw wristband with red string",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_dew",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a clear dew drop on a tiny green leaf",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_horn",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a curved golden harvest horn with wheat",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
     }
   ]
 }

@@ -58,6 +58,7 @@ let last = performance.now();
 function frame(now: number) {
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
+  input.pollGamepad();
   game.update(dt);
   game.render(dt);
   requestAnimationFrame(frame);

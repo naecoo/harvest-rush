@@ -10,7 +10,8 @@
     "fonts": "node scripts/build-font.mjs",
     "prebuild": "node scripts/build-font.mjs",
     "art:gen": "node scripts/gen-art.mjs",
-    "art:conform": "node scripts/conform-art.mjs"
+    "art:conform": "node scripts/conform-art.mjs",
+    "test": "node --test tests/*.test.ts"
   },
   "devDependencies": {
     "subset-font": "^2.10.0",

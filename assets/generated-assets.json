@@ -1051,6 +1051,174 @@
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
       "updatedAt": "2026-12-24T14:40:27.413Z",
       "file": "assets/conformed/char_daocao_hurt.png"
+    },
+    {
+      "id": "enemy_aphid_walk1",
+      "kind": "anim",
+      "prompt": "the same tiny round purple aphid bug with big glossy eyes, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_aphid_walk1.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_aphid",
+      "strength": 0.94,
+      "target": [
+        12,
+        12
+      ],
+      "status": "generated",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:10:12.555Z"
+    },
+    {
+      "id": "enemy_aphid_walk2",
+      "kind": "anim",
+      "prompt": "the same tiny round purple aphid bug with big glossy eyes, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_aphid_walk2.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_aphid",
+      "strength": 0.94,
+      "target": [
+        12,
+        12
+      ],
+      "status": "generated",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:10:45.084Z"
+    },
+    {
+      "id": "enemy_aphid_attack",
+      "kind": "anim",
+      "prompt": "the same tiny round purple aphid bug with big glossy eyes, attack pose, lunging forward aggressively, mouth open, raising limbs or wings menacingly, dynamic action, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_aphid_attack.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_aphid",
+      "strength": 0.95,
+      "target": [
+        12,
+        12
+      ],
+      "status": "generated",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:11:18.069Z"
+    },
+    {
+      "id": "enemy_aphid_hurt",
+      "kind": "anim",
+      "prompt": "the same tiny round purple aphid bug with big glossy eyes, hurt recoil pose, flinching backward, eyes squeezed shut, surprised pained expression, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_aphid_hurt.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_aphid",
+      "strength": 0.93,
+      "target": [
+        12,
+        12
+      ],
+      "status": "generated",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:11:51.540Z"
+    },
+    {
+      "id": "enemy_snail_walk1",
+      "kind": "anim",
+      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_snail_walk1.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_snail",
+      "strength": 0.94,
+      "target": [
+        16,
+        14
+      ],
+      "status": "generated",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:12:24.507Z"
+    },
+    {
+      "id": "enemy_snail_walk2",
+      "kind": "anim",
+      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_snail_walk2.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_snail",
+      "strength": 0.94,
+      "target": [
+        16,
+        14
+      ],
+      "status": "generated",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:12:57.676Z"
+    },
+    {
+      "id": "enemy_snail_attack",
+      "kind": "anim",
+      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, attack pose, lunging forward aggressively, mouth open, raising limbs or wings menacingly, dynamic action, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_snail_attack.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_snail",
+      "strength": 0.95,
+      "target": [
+        16,
+        14
+      ],
+      "status": "generated",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:13:31.601Z"
+    },
+    {
+      "id": "enemy_snail_hurt",
+      "kind": "anim",
+      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, hurt recoil pose, flinching backward, eyes squeezed shut, surprised pained expression, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_snail_hurt.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_snail",
+      "strength": 0.93,
+      "target": [
+        16,
+        14
+      ],
+      "status": "generated",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:14:07.547Z"
     }
   ],
   "model": "flux_2_klein_4b_q8p.ckpt",

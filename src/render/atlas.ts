@@ -856,6 +856,69 @@ export function buildAtlas(overrides: Record<string, HTMLImageElement> = {}): At
     }
   });
 
+  // 程序化：区域装饰与季节氛围
+  const ellipse = (ctx2: CanvasRenderingContext2D, ox: number, oy: number, cx: number, cy: number, rx: number, ry: number, fill: string, stroke?: string) => {
+    ctx2.beginPath();
+    ctx2.ellipse(ox + cx, oy + cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx2.fillStyle = fill;
+    ctx2.fill();
+    if (stroke) {
+      ctx2.lineWidth = 1;
+      ctx2.strokeStyle = stroke;
+      ctx2.stroke();
+    }
+  };
+  place('pond', 38, 24, (ox, oy) => {
+    ellipse(ctx, ox, oy, 19, 12, 18, 9, '#3a2a2e');
+    ellipse(ctx, ox, oy, 19, 12, 17, 8, '#5fb8e8');
+    ellipse(ctx, ox, oy, 19, 13, 14, 5.5, '#8fd3f4');
+    ctx.fillStyle = '#bfe6ff';
+    ctx.fillRect(ox + 10, oy + 9, 6, 1);
+    ctx.fillRect(ox + 24, oy + 14, 5, 1);
+    ellipse(ctx, ox, oy, 12, 12, 2.5, 1.6, '#6fb94a', '#2f4a2a');
+    ellipse(ctx, ox, oy, 27, 10, 2.3, 1.5, '#6fb94a', '#2f4a2a');
+    ctx.fillStyle = '#f26d9c';
+    ctx.fillRect(ox + 12, oy + 10, 1, 1);
+  });
+  place('lilypad', 10, 7, (ox, oy) => { ellipse(ctx, ox, oy, 5, 3.5, 4, 2.5, '#4e9239', '#2f4a2a'); ellipse(ctx, ox, oy, 5, 3, 3.2, 1.9, '#8fd36b'); });
+  place('snowpile', 18, 11, (ox, oy) => { ellipse(ctx, ox, oy, 9, 6, 7.5, 4.2, '#9fc0cb'); ellipse(ctx, ox, oy, 9, 5, 6.5, 3.4, '#fff6dc'); ctx.fillStyle = '#dff4ff'; ctx.fillRect(ox + 6, oy + 3, 4, 1); });
+  place('pumpkinpatch', 16, 11, (ox, oy) => {
+    ellipse(ctx, ox, oy, 8, 8, 7, 2.4, '#6b4a2f');
+    for (const [px, py, r] of [[5, 6, 3], [11, 7, 3.4], [8, 4.5, 2.4]] as [number, number, number][]) {
+      ellipse(ctx, ox, oy, px, py, r, r * 0.85, '#3a2a2e');
+      ellipse(ctx, ox, oy, px, py, r - 0.7, r * 0.85 - 0.7, '#e4572e');
+      ctx.fillStyle = '#ff9a4a';
+      ctx.fillRect(ox + Math.floor(px - 1), oy + Math.floor(py - 1), 1, 1);
+      ctx.fillStyle = '#4e9239';
+      ctx.fillRect(ox + Math.floor(px), oy + Math.floor(py - r - 0.5), 1, 1);
+    }
+  });
+  place('moonflower', 10, 11, (ox, oy) => {
+    ctx.fillStyle = '#6fb94a';
+    ctx.fillRect(ox + 4, oy + 6, 2, 5);
+    ellipse(ctx, ox, oy, 5, 4, 4.2, 3.6, '#3a2a2e');
+    ellipse(ctx, ox, oy, 5, 4, 3.3, 2.8, '#cfe0ff');
+    ellipse(ctx, ox, oy, 5, 4, 2, 1.6, '#b9a6ff');
+    ctx.fillStyle = '#ffe58a';
+    ctx.fillRect(ox + 4, oy + 3, 2, 2);
+  });
+  place('flowerbed', 16, 8, (ox, oy) => {
+    ctx.fillStyle = '#6b4a2f';
+    ctx.fillRect(ox, oy + 5, 16, 3);
+    ctx.fillStyle = '#8d5f37';
+    ctx.fillRect(ox + 1, oy + 6, 14, 1);
+    for (const [px, c] of [[2, '#f26d9c'], [5, '#ffe58a'], [8, '#fff6dc'], [11, '#f26d9c'], [14, '#ffe58a']] as [number, string][]) {
+      ctx.fillStyle = '#4e9239';
+      ctx.fillRect(ox + px, oy + 4, 1, 2);
+      ctx.fillStyle = c;
+      ctx.fillRect(ox + px - 1, oy + 3, 3, 2);
+    }
+  });
+  place('petal', 4, 4, (ox, oy) => { ctx.fillStyle = '#f7a8c4'; ctx.fillRect(ox, oy + 1, 3, 2); ctx.fillRect(ox + 1, oy, 1, 1); ctx.fillStyle = '#fff6dc'; ctx.fillRect(ox + 1, oy + 1, 1, 1); });
+  place('leaf', 5, 4, (ox, oy) => { ctx.fillStyle = '#e8a13a'; ctx.fillRect(ox + 1, oy, 3, 3); ctx.fillStyle = '#d9822b'; ctx.fillRect(ox, oy + 1, 2, 2); });
+  place('flake', 3, 3, (ox, oy) => { ctx.fillStyle = '#ffffff'; ctx.fillRect(ox, oy + 1, 3, 1); ctx.fillRect(ox + 1, oy, 1, 3); });
+  place('firefly', 4, 4, (ox, oy) => { ctx.fillStyle = 'rgba(255,236,150,0.35)'; ctx.fillRect(ox, oy, 4, 4); ctx.fillStyle = '#fff3a8'; ctx.fillRect(ox + 1, oy + 1, 2, 2); });
+
   // AI 生成资产（覆盖/新增帧）
   const overridden: Record<string, boolean> = {};
   for (const [frameName, img] of Object.entries(overrides)) {
@@ -870,7 +933,7 @@ export function buildAtlas(overrides: Record<string, HTMLImageElement> = {}): At
 }
 
 /** 草地可平铺贴图（64×64，最近邻），支持四季主题 */
-export type GrassTheme = 'spring' | 'summer' | 'autumn' | 'winter';
+export type GrassTheme = 'spring' | 'summer' | 'autumn' | 'winter' | 'moon';
 
 const GRASS_PALETTES: Record<
   GrassTheme,
@@ -880,6 +943,7 @@ const GRASS_PALETTES: Record<
   summer: { base: '#5bb87a', dark: '#4fa96d', light: '#6fcc8e', blade: '#429a62', fleck: ['#a6e6ff', '#fff6dc'] },
   autumn: { base: '#b0b54a', dark: '#a2a63f', light: '#c6c95c', blade: '#8e9432', fleck: ['#ff9a4a', '#e4572e'] },
   winter: { base: '#a9cdbf', dark: '#9cc0b2', light: '#bfe0d3', blade: '#8bb2a3', fleck: ['#ffffff', '#dff4ff'] },
+  moon: { base: '#3d6b7a', dark: '#35606f', light: '#4a7d8c', blade: '#2c5463', fleck: ['#cfe8ff', '#f3e3ff'] },
 };
 
 export function makeGrassCanvas(theme: GrassTheme = 'spring'): HTMLCanvasElement {
