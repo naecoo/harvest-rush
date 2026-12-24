@@ -67,3 +67,4 @@ requestAnimationFrame(frame);
 
 // 方便调试
 (window as unknown as { game: Game }).game = game;
+(window as unknown as { input: Input }).input = input;

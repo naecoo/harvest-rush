@@ -15,6 +15,20 @@ export class Input {
   private mouseDown = false;
   private mouseX = 0;
   private mouseY = 0;
+  private lastMouseMoveX = 0;
+  private lastMouseMoveY = 0;
+  private lastTouchAt = 0;
+  private active: 'keyboard' | 'mouse' | 'gamepad' | 'touch' = 'keyboard';
+  private padAxisActive = false;
+
+  /** 当前生效的唯一输入设备（最后使用的那一套） */
+  get activeDevice() {
+    return this.active;
+  }
+
+  get isUsingMouse() {
+    return this.active === 'mouse';
+  }
 
   private touchId: number | null = null;
   private touchStartX = 0;
@@ -27,6 +41,7 @@ export class Input {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         e.preventDefault();
       }
+      this.active = 'keyboard';
       if (!e.repeat) {
         this.onPress?.(e.code);
       }
@@ -41,6 +56,12 @@ export class Input {
     });
     target.addEventListener('contextmenu', (e) => e.preventDefault());
 
+    target.addEventListener('mousedown', (e) => this.onMouseDown(e as MouseEvent));
+    target.addEventListener('mouseup', (e) => this.onMouseUp(e as MouseEvent));
+    target.addEventListener('mousemove', (e) => this.onMouseMove(e as MouseEvent));
+    document.addEventListener('mouseleave', () => {
+      this.mouseDown = false;
+    });
     target.addEventListener('pointerdown', (e) => this.onPointerDown(e as PointerEvent));
     target.addEventListener('pointermove', (e) => this.onPointerMove(e as PointerEvent));
     target.addEventListener('pointerup', (e) => this.onPointerUp(e as PointerEvent));
@@ -61,22 +82,42 @@ export class Input {
     return (document.getElementById('stage') ?? document.body).getBoundingClientRect();
   }
 
-  private onPointerDown(e: PointerEvent) {
-    if (e.pointerType === 'mouse') {
-      this.mouseX = e.clientX;
-      this.mouseY = e.clientY;
-      const el = e.target as HTMLElement | null;
-      if (el && el.closest('button, a, input, .overlay')) return;
-      if (e.button === 0) {
-        this.mouseDown = true;
-        e.preventDefault();
-      } else if (e.button === 2) {
-        // 右键 = 冲刺（对应当前朝向或鼠标目标方向）
-        e.preventDefault();
-        this.onPress?.('Space');
-      }
-      return;
+  private onMouseDown(e: MouseEvent) {
+    if (performance.now() - this.lastTouchAt < 800) return;
+    this.active = 'mouse';
+    this.mouseX = e.clientX;
+    this.mouseY = e.clientY;
+    const el = e.target as HTMLElement | null;
+    if (el && typeof el.closest === 'function' && el.closest('button, a, input, .overlay')) return;
+    if (e.button === 0) {
+      this.mouseDown = true;
+      e.preventDefault();
+    } else if (e.button === 2) {
+      // 右键 = 冲刺；原生 mousedown 在按住右键时仍会触发左键按下（避免指针事件和弦丢按键）
+      e.preventDefault();
+      this.onPress?.('Space');
     }
+  }
+
+  private onMouseUp(e: MouseEvent) {
+    if (e.button === 0) this.mouseDown = false;
+  }
+
+  private onMouseMove(e: MouseEvent) {
+    if (performance.now() - this.lastTouchAt < 800) return;
+    const dx = e.clientX - this.lastMouseMoveX;
+    const dy = e.clientY - this.lastMouseMoveY;
+    this.lastMouseMoveX = e.clientX;
+    this.lastMouseMoveY = e.clientY;
+    this.mouseX = e.clientX;
+    this.mouseY = e.clientY;
+    if (dx * dx + dy * dy >= 16) this.active = 'mouse';
+  }
+
+  private onPointerDown(e: PointerEvent) {
+    if (e.pointerType === 'mouse') return;
+    this.lastTouchAt = performance.now();
+    this.active = 'touch';
     document.body.classList.add('touch-mode');
     const el = e.target as HTMLElement | null;
     if (el && el.closest('#dash-btn')) {
@@ -103,12 +144,10 @@ export class Input {
   }
 
   private onPointerMove(e: PointerEvent) {
-    if (e.pointerType === 'mouse') {
-      this.mouseX = e.clientX;
-      this.mouseY = e.clientY;
-      return;
-    }
+    if (e.pointerType === 'mouse') return;
     if (this.touchId !== e.pointerId) return;
+    this.lastTouchAt = performance.now();
+    this.active = 'touch';
     const dx = e.clientX - this.touchStartX;
     const dy = e.clientY - this.touchStartY;
     const rect = this.stageRect();
@@ -124,10 +163,7 @@ export class Input {
   }
 
   private onPointerUp(e: PointerEvent) {
-    if (e.pointerType === 'mouse') {
-      if (e.button === 0) this.mouseDown = false;
-      return;
-    }
+    if (e.pointerType === 'mouse') return;
     if (this.touchId !== e.pointerId) return;
     this.touchId = null;
     this.joyX = 0;
@@ -185,6 +221,18 @@ export class Input {
     const s = readGamepad(pad);
     this.padState = s;
     const prev = this.padPrev;
+    const padActive =
+      (s.confirm && !prev.confirm) ||
+      (s.cancel && !prev.cancel) ||
+      (s.dash && !prev.dash) ||
+      (s.pause && !prev.pause) ||
+      (s.dir.up && !prev.up) ||
+      (s.dir.down && !prev.down) ||
+      (s.dir.left && !prev.left) ||
+      (s.dir.right && !prev.right) ||
+      ((s.x !== 0 || s.y !== 0) && !this.padAxisActive);
+    this.padAxisActive = s.x !== 0 || s.y !== 0;
+    if (padActive) this.active = 'gamepad';
     const overlay = document.getElementById('overlay');
     const menuOpen = !!overlay && !overlay.classList.contains('hidden') && overlay.innerHTML.trim().length > 0;
     if (menuOpen && overlay) {
@@ -266,15 +314,22 @@ export class Input {
   }
 
   axis(): { x: number; y: number } {
-    if (this.hasGamepad && (this.padState.x !== 0 || this.padState.y !== 0)) {
-      return { x: this.padState.x, y: this.padState.y };
+    if (this.active === 'gamepad') {
+      if (this.hasGamepad && (this.padState.x !== 0 || this.padState.y !== 0)) {
+        return { x: this.padState.x, y: this.padState.y };
+      }
+      return { x: 0, y: 0 };
     }
-    if (this.touchId !== null) {
-      const x = this.joyX;
-      const y = this.joyY;
-      if (Math.hypot(x, y) < 0.16) return { x: 0, y: 0 };
-      return { x, y };
+    if (this.active === 'touch') {
+      if (this.touchId !== null) {
+        const x = this.joyX;
+        const y = this.joyY;
+        if (Math.hypot(x, y) < 0.16) return { x: 0, y: 0 };
+        return { x, y };
+      }
+      return { x: 0, y: 0 };
     }
+    if (this.active === 'mouse') return { x: 0, y: 0 };
     let x = 0;
     let y = 0;
     if (this.isDown('KeyA', 'ArrowLeft')) x -= 1;

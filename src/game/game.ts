@@ -892,30 +892,32 @@ export class Game {
 
   /** 输入方向：键盘/手柄/触屏/鼠标（按住左键朝光标）统一入口 */
   private steerDir(): { x: number; y: number } {
-    const ax = this.input.axis();
-    if (ax.x !== 0 || ax.y !== 0) return ax;
-    const p = this.player;
-    const target = this.input.mouseWorldTarget(this.renderer.camX, this.renderer.camY, VIEW_W, VIEW_H);
-    if (target) return steerAxis(target.x, target.y, p.x, p.y, 6);
-    return { x: 0, y: 0 };
+    if (this.input.isUsingMouse) {
+      const p = this.player;
+      const target = this.input.mouseWorldTarget(this.renderer.camX, this.renderer.camY, VIEW_W, VIEW_H);
+      return target ? steerAxis(target.x, target.y, p.x, p.y, 6) : { x: 0, y: 0 };
+    }
+    return this.input.axis();
   }
 
   private tryDash() {
     const p = this.player;
     if (p.dashCd > 0 || p.dashTime > 0) return;
-    const ax = this.input.axis();
-    let dx = ax.x;
-    let dy = ax.y;
-    if (dx === 0 && dy === 0) {
+    let dx = 0;
+    let dy = 0;
+    if (this.input.isUsingMouse) {
       const target = this.input.mouseWorldTarget(this.renderer.camX, this.renderer.camY, VIEW_W, VIEW_H, true);
       const m = target ? steerAxis(target.x, target.y, p.x, p.y, 6) : { x: 0, y: 0 };
-      if (m.x !== 0 || m.y !== 0) {
-        dx = m.x;
-        dy = m.y;
-      } else {
-        dx = p.faceLeft ? -1 : 1;
-        dy = 0;
-      }
+      dx = m.x;
+      dy = m.y;
+    } else {
+      const ax = this.input.axis();
+      dx = ax.x;
+      dy = ax.y;
+    }
+    if (dx === 0 && dy === 0) {
+      dx = p.faceLeft ? -1 : 1;
+      dy = 0;
     }
     const len = Math.hypot(dx, dy) || 1;
     p.dashDirX = dx / len;
