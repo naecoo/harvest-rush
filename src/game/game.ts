@@ -201,6 +201,8 @@ interface PlayerState {
   faceLeft: boolean;
   moveTime: number;
   moving: boolean;
+  attackTimer: number;
+  hurtTimer: number;
   kx: number;
   ky: number;
   stepTimer: number;
@@ -618,6 +620,8 @@ export class Game {
       faceLeft: false,
       moveTime: 0,
       moving: false,
+      attackTimer: 0,
+      hurtTimer: 0,
       kx: 0,
       ky: 0,
       stepTimer: 0,
@@ -807,16 +811,30 @@ export class Game {
     else this.ui.hideOverlay();
   }
 
-  private playerFrame(phase?: number): string {
+  private playerFrame(kind: 'idle' | 'walk' | 'attack' | 'hurt' = 'idle', phase = 0): string {
     const atlas = this.renderer.atlas;
+    const prefix = this.selectedChar === 'ahe' ? 'char_ahe' : `char_${this.selectedChar}`;
     const base = this.selectedChar === 'ahe' ? 'player' : `char_${this.selectedChar}`;
-    const baseOk = !!atlas.frames[base];
-    if (phase === undefined) return baseOk ? base : 'player';
-    // 手绘 AI 帧已覆盖时不做大小不一的程序化换帧，保持同一张精灵 + 程序化起伏/倾斜
-    if (this.selectedChar === 'ahe' && !atlas.overridden['player'] && atlas.frames['player_walk']) {
-      return Math.floor(phase) % 2 === 0 ? 'player' : 'player_walk';
+    const pick = (name: string) => (atlas.frames[name] ? name : null);
+    if (kind === 'hurt') {
+      const f = pick(`${prefix}_hurt`);
+      if (f) return f;
     }
-    return baseOk ? base : 'player';
+    if (kind === 'attack') {
+      const f = pick(`${prefix}_attack`);
+      if (f) return f;
+    }
+    if (kind === 'walk') {
+      const f1 = pick(`${prefix}_walk1`);
+      const f2 = pick(`${prefix}_walk2`);
+      if (f1 && f2) return Math.floor(phase) % 2 === 0 ? f1 : f2;
+      if (f1) return f1;
+      // 无 AI 动作帧时的兜底：老的 2 帧程序化行走
+      if (!atlas.overridden[base] && this.selectedChar === 'ahe' && atlas.frames['player_walk']) {
+        return Math.floor(phase) % 2 === 0 ? 'player' : 'player_walk';
+      }
+    }
+    return atlas.frames[base] ? base : 'player';
   }
 
   private buildStatsView(): [string, string][] {
@@ -1327,6 +1345,7 @@ export class Game {
     const dmg = raw * (100 / (100 + p.stats.armor));
     p.hp -= dmg;
     p.invuln = 0.6;
+    p.hurtTimer = 0.28;
     p.hitFlash = 0.18;
     this.shake(4, 0.25);
     this.punch(0.03);
@@ -1394,6 +1413,8 @@ export class Game {
 
     // 移动 / 冲刺
     p.dashCd = Math.max(0, p.dashCd - dt);
+    p.attackTimer = Math.max(0, p.attackTimer - dt);
+    p.hurtTimer = Math.max(0, p.hurtTimer - dt);
     const ax = this.input.axis();
     const speed = 120 * p.stats.moveSpeed;
     p.moving = ax.x !== 0 || ax.y !== 0;
@@ -1404,11 +1425,11 @@ export class Game {
       p.moving = true;
       p.moveTime += dt;
       {
-        const ph = p.moveTime * 9;
+        const ph = p.moveTime * 6.5;
         this.afterimages.push({
           x: p.x,
           y: p.y,
-          frame: this.playerFrame(ph),
+          frame: this.playerFrame(p.attackTimer > 0 ? 'attack' : p.hurtTimer > 0 ? 'hurt' : 'walk', ph),
           flip: p.faceLeft,
           rot: Math.sin(ph) * 0.055,
           life: 0.22,
@@ -1514,6 +1535,7 @@ export class Game {
       const lvMult = 1 + 0.35 * (w.level - 1);
       if (w.id === 'sickle') {
         w.timer = 0.45;
+        p.attackTimer = 0.24;
         const target = this.nearestEnemy(p.x, p.y, 160);
         const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
         const range = 54 + 4 * (w.level - 1);
@@ -1535,6 +1557,7 @@ export class Game {
         this.sfx.slash();
       } else if (w.id === 'slingshot') {
         w.timer = 0.55;
+        p.attackTimer = 0.18;
         const target = this.nearestEnemy(p.x, p.y, 420);
         const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
         const sp = 300;
@@ -1557,6 +1580,7 @@ export class Game {
         w.timer = 0.5;
       } else if (w.id === 'frisbee') {
         w.timer = 1.0;
+        p.attackTimer = 0.18;
         const target = this.nearestEnemy(p.x, p.y, 420);
         const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
         this.sfx.frisbee();
@@ -1577,6 +1601,7 @@ export class Game {
         });
       } else if (w.id === 'chili') {
         w.timer = 1.8;
+        p.attackTimer = 0.2;
         const target = this.nearestEnemy(p.x, p.y, 300);
         const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
         const tx = target ? target.x + this.rand(-8, 8) : p.x + Math.cos(aim) * 140;
@@ -1602,6 +1627,7 @@ export class Game {
         });
       } else if (w.id === 'watering') {
         w.timer = 0.8;
+        p.attackTimer = 0.24;
         const target = this.nearestEnemy(p.x, p.y, 160);
         const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
         const range = 60 + 4 * (w.level - 1);
@@ -1633,6 +1659,7 @@ export class Game {
         this.sfx.splash();
       } else if (w.id === 'mallet') {
         w.timer = 1.9;
+        p.attackTimer = 0.3;
         const target = this.nearestEnemy(p.x, p.y, 200);
         const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
         const range = 72 + 5 * (w.level - 1);
@@ -1671,6 +1698,7 @@ export class Game {
           this.scarecrows.push({ x: sx, y: sy, life: 5, maxLife: 5, timer: 0.35, level: w.level });
           this.effects.push({ kind: 'ring', x: sx, y: sy, rot: 0, life: 0.3, maxLife: 0.3, radius: 22 });
           this.sfx.scarecrow();
+          p.attackTimer = 0.22;
           w.timer = 3.5;
         } else {
           w.timer = 0.6;
@@ -2447,19 +2475,35 @@ export class Game {
     // 玩家
     {
       const blink = p.invuln > 0 && Math.floor(p.invuln * 24) % 2 === 0;
-      let frame = this.playerFrame();
-      let bob = Math.sin(this.time * 2.4) * 0.6;
+      const baseFrame = this.selectedChar === 'ahe' ? 'player' : `char_${this.selectedChar}`;
+      const aiChar = !!atlas.overridden[baseFrame];
+      const kind: 'idle' | 'walk' | 'attack' | 'hurt' =
+        p.hurtTimer > 0 ? 'hurt' : p.attackTimer > 0 ? 'attack' : p.moving ? 'walk' : 'idle';
+      const ph = p.moveTime * 6.5;
+      const frame = this.playerFrame(kind, ph);
+      // AI 动作帧已包含姿态变化：不再叠加起伏/倾斜/压缩（修复“忽高忽低”）；旧程序化精灵仍保留原动效
+      let bob = 0;
       let rot = 0;
-      let sy = 1 + Math.sin(this.time * 2.4) * 0.015;
-      if (p.moving) {
-        const ph = p.moveTime * 9;
-        frame = this.playerFrame(ph);
-        bob = Math.abs(Math.sin(ph)) * 1.8;
-        rot = Math.sin(ph) * 0.055;
-        sy = 1 + Math.sin(ph) * 0.025;
+      let sy = 1;
+      if (!aiChar) {
+        bob = Math.sin(this.time * 2.4) * 0.6;
+        sy = 1 + Math.sin(this.time * 2.4) * 0.015;
+        if (p.moving) {
+          bob = Math.abs(Math.sin(ph)) * 1.8;
+          rot = Math.sin(ph) * 0.055;
+          sy = 1 + Math.sin(ph) * 0.025;
+        }
       }
       const pf = atlas.frames[frame] ?? atlas.frames.player;
-      batch.push({ frame: 'shadow', x: p.x, y: p.y - 8, w: 18, h: 9, alpha: 0.9, order: -p.y - 0.2 });
+      batch.push({
+        frame: 'shadow',
+        x: p.x,
+        y: p.y + bob - pf.h * 0.42,
+        w: pf.w + 2,
+        h: (pf.w + 2) * 0.5,
+        alpha: 0.9,
+        order: -p.y - 0.2,
+      });
       batch.push({
         frame,
         x: p.x,

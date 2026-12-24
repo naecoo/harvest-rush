@@ -10,6 +10,8 @@
  *   node scripts/gen-art.mjs --only char_ahe  # 只生成某张
  *   node scripts/gen-art.mjs --all            # 生成全部（已存在则跳过）
  *   node scripts/gen-art.mjs --all --force
+ *
+ * 动作帧：entry.init = '<raw id>' 时走 /sdapi/v1/img2img，以原图为基准生成同一角色的动作变体。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -61,8 +63,17 @@ async function generate(entry) {
     batch_size: 1,
     n_iter: 1,
   };
+  let endpoint = '/sdapi/v1/txt2img';
+  if (entry.init) {
+    const initFile = path.join(RAW_DIR, `${entry.init}.png`);
+    if (!fs.existsSync(initFile)) throw new Error(`init image missing: ${entry.init}`);
+    payload.init_images = [fs.readFileSync(initFile).toString('base64')];
+    // Draw Things 使用 `strength` 字段（denoising_strength 会被忽略）
+    payload.strength = entry.strength ?? 0.9;
+    endpoint = '/sdapi/v1/img2img';
+  }
   const t0 = Date.now();
-  const res = await fetch(`${baseUrl}/sdapi/v1/txt2img`, {
+  const res = await fetch(`${baseUrl}${endpoint}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -98,6 +109,8 @@ function saveManifest(entry, extra) {
     prompt: entry.prompt,
     raw: `assets/raw/${entry.id}.png`,
     gen: entry.gen ?? [cfg.width ?? 512, cfg.height ?? 512],
+    init: entry.init,
+    strength: entry.strength,
     target: entry.target,
     status: 'generated',
     generator: `draw-things@${baseUrl}`,

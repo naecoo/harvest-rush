@@ -15,7 +15,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.066Z",
+      "updatedAt": "2026-12-24T14:40:27.363Z",
       "file": "assets/conformed/char_ahe.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -35,7 +35,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.083Z",
+      "updatedAt": "2026-12-24T14:40:27.366Z",
       "file": "assets/conformed/char_laotian.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -55,7 +55,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.097Z",
+      "updatedAt": "2026-12-24T14:40:27.368Z",
       "file": "assets/conformed/char_xiaomi.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -75,7 +75,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.115Z",
+      "updatedAt": "2026-12-24T14:40:27.369Z",
       "file": "assets/conformed/char_daocao.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -95,7 +95,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.126Z",
+      "updatedAt": "2026-12-24T14:40:27.370Z",
       "file": "assets/conformed/enemy_snail.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -115,7 +115,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.138Z",
+      "updatedAt": "2026-12-24T14:40:27.371Z",
       "file": "assets/conformed/enemy_aphid.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -135,7 +135,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.150Z",
+      "updatedAt": "2026-12-24T14:40:27.372Z",
       "file": "assets/conformed/enemy_ladybug.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -155,7 +155,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.162Z",
+      "updatedAt": "2026-12-24T14:40:27.373Z",
       "file": "assets/conformed/enemy_sparrow.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -175,7 +175,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.171Z",
+      "updatedAt": "2026-12-24T14:40:27.374Z",
       "file": "assets/conformed/enemy_hedgehog.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -195,7 +195,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.186Z",
+      "updatedAt": "2026-12-24T14:40:27.375Z",
       "file": "assets/conformed/boss_vole.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -215,7 +215,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.200Z",
+      "updatedAt": "2026-12-24T14:40:27.377Z",
       "file": "assets/conformed/boss_crow.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -235,7 +235,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.210Z",
+      "updatedAt": "2026-12-24T14:40:27.377Z",
       "file": "assets/conformed/icon_sickle.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -255,7 +255,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.220Z",
+      "updatedAt": "2026-12-24T14:40:27.378Z",
       "file": "assets/conformed/icon_slingshot.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -275,7 +275,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.230Z",
+      "updatedAt": "2026-12-24T14:40:27.379Z",
       "file": "assets/conformed/icon_beehive.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -295,7 +295,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.240Z",
+      "updatedAt": "2026-12-24T14:40:27.380Z",
       "file": "assets/conformed/icon_frisbee.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -315,7 +315,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.250Z",
+      "updatedAt": "2026-12-24T14:40:27.381Z",
       "file": "assets/conformed/icon_chili.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -335,7 +335,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.259Z",
+      "updatedAt": "2026-12-24T14:40:27.382Z",
       "file": "assets/conformed/icon_watering.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -355,7 +355,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.269Z",
+      "updatedAt": "2026-12-24T14:40:27.383Z",
       "file": "assets/conformed/icon_mallet.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -375,7 +375,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.278Z",
+      "updatedAt": "2026-12-24T14:40:27.384Z",
       "file": "assets/conformed/icon_scarecrow.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -395,7 +395,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.288Z",
+      "updatedAt": "2026-12-24T14:40:27.385Z",
       "file": "assets/conformed/icon_hat.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -415,7 +415,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.297Z",
+      "updatedAt": "2026-12-24T14:40:27.385Z",
       "file": "assets/conformed/icon_honey.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -435,7 +435,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.307Z",
+      "updatedAt": "2026-12-24T14:40:27.386Z",
       "file": "assets/conformed/icon_scissors.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -455,7 +455,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.317Z",
+      "updatedAt": "2026-12-24T14:40:27.387Z",
       "file": "assets/conformed/icon_pumpkin.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -475,7 +475,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.326Z",
+      "updatedAt": "2026-12-24T14:40:27.388Z",
       "file": "assets/conformed/icon_brush.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -495,7 +495,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.335Z",
+      "updatedAt": "2026-12-24T14:40:27.389Z",
       "file": "assets/conformed/icon_cart.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -515,7 +515,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.346Z",
+      "updatedAt": "2026-12-24T14:40:27.389Z",
       "file": "assets/conformed/icon_bucket.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -535,7 +535,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.355Z",
+      "updatedAt": "2026-12-24T14:40:27.390Z",
       "file": "assets/conformed/icon_telescope.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -555,7 +555,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.365Z",
+      "updatedAt": "2026-12-24T14:40:27.391Z",
       "file": "assets/conformed/icon_coin.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -575,7 +575,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.374Z",
+      "updatedAt": "2026-12-24T14:40:27.392Z",
       "file": "assets/conformed/icon_fertilizer.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -595,7 +595,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.383Z",
+      "updatedAt": "2026-12-24T14:40:27.392Z",
       "file": "assets/conformed/icon_thorn.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -615,7 +615,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.393Z",
+      "updatedAt": "2026-12-24T14:40:27.393Z",
       "file": "assets/conformed/icon_dandelion.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -635,7 +635,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.403Z",
+      "updatedAt": "2026-12-24T14:40:27.394Z",
       "file": "assets/conformed/icon_queen.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -655,7 +655,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.412Z",
+      "updatedAt": "2026-12-24T14:40:27.395Z",
       "file": "assets/conformed/icon_oil.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -675,7 +675,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.422Z",
+      "updatedAt": "2026-12-24T14:40:27.396Z",
       "file": "assets/conformed/icon_sprinkler.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -695,10 +695,362 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T13:58:49.431Z",
+      "updatedAt": "2026-12-24T14:40:27.397Z",
       "file": "assets/conformed/icon_raincloud.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "char_ahe_walk1",
+      "kind": "anim",
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, dynamic running stride toward the viewer, left knee lifted high in front, right arm swinging forward, right leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_ahe_walk1.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_ahe",
+      "strength": 0.96,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.398Z",
+      "file": "assets/conformed/char_ahe_walk1.png"
+    },
+    {
+      "id": "char_ahe_walk2",
+      "kind": "anim",
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, dynamic running stride toward the viewer, right knee lifted high in front, left arm swinging forward, left leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_ahe_walk2.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_ahe",
+      "strength": 0.96,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.399Z",
+      "file": "assets/conformed/char_ahe_walk2.png"
+    },
+    {
+      "id": "char_ahe_attack",
+      "kind": "anim",
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, attack pose, swinging a sickle forward, determined expression, leaning forward slightly, dynamic stance, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_ahe_attack.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_ahe",
+      "strength": 0.95,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.400Z",
+      "file": "assets/conformed/char_ahe_attack.png"
+    },
+    {
+      "id": "char_ahe_hurt",
+      "kind": "anim",
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, hurt pose, recoiling backward, eyes closed in pain, arms raised defensively, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_ahe_hurt.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_ahe",
+      "strength": 0.92,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.401Z",
+      "file": "assets/conformed/char_ahe_hurt.png"
+    },
+    {
+      "id": "char_laotian_walk1",
+      "kind": "anim",
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, dynamic running stride toward the viewer, left knee lifted high in front, right arm swinging forward, right leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_laotian_walk1.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_laotian",
+      "strength": 0.96,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.402Z",
+      "file": "assets/conformed/char_laotian_walk1.png"
+    },
+    {
+      "id": "char_laotian_walk2",
+      "kind": "anim",
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, dynamic running stride toward the viewer, right knee lifted high in front, left arm swinging forward, left leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_laotian_walk2.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_laotian",
+      "strength": 0.96,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.403Z",
+      "file": "assets/conformed/char_laotian_walk2.png"
+    },
+    {
+      "id": "char_laotian_attack",
+      "kind": "anim",
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, attack pose, swinging a sickle forward, determined expression, leaning forward slightly, dynamic stance, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_laotian_attack.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_laotian",
+      "strength": 0.95,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.404Z",
+      "file": "assets/conformed/char_laotian_attack.png"
+    },
+    {
+      "id": "char_laotian_hurt",
+      "kind": "anim",
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, hurt pose, recoiling backward, eyes closed in pain, arms raised defensively, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_laotian_hurt.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_laotian",
+      "strength": 0.92,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.405Z",
+      "file": "assets/conformed/char_laotian_hurt.png"
+    },
+    {
+      "id": "char_xiaomi_walk1",
+      "kind": "anim",
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, dynamic running stride toward the viewer, left knee lifted high in front, right arm swinging forward, right leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_xiaomi_walk1.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_xiaomi",
+      "strength": 0.96,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.406Z",
+      "file": "assets/conformed/char_xiaomi_walk1.png"
+    },
+    {
+      "id": "char_xiaomi_walk2",
+      "kind": "anim",
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, dynamic running stride toward the viewer, right knee lifted high in front, left arm swinging forward, left leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_xiaomi_walk2.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_xiaomi",
+      "strength": 0.96,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.407Z",
+      "file": "assets/conformed/char_xiaomi_walk2.png"
+    },
+    {
+      "id": "char_xiaomi_attack",
+      "kind": "anim",
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, attack pose, swinging a sickle forward, determined expression, leaning forward slightly, dynamic stance, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_xiaomi_attack.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_xiaomi",
+      "strength": 0.95,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.408Z",
+      "file": "assets/conformed/char_xiaomi_attack.png"
+    },
+    {
+      "id": "char_xiaomi_hurt",
+      "kind": "anim",
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, hurt pose, recoiling backward, eyes closed in pain, arms raised defensively, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_xiaomi_hurt.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_xiaomi",
+      "strength": 0.92,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.409Z",
+      "file": "assets/conformed/char_xiaomi_hurt.png"
+    },
+    {
+      "id": "char_daocao_walk1",
+      "kind": "anim",
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, dynamic running stride toward the viewer, left knee lifted high in front, right arm swinging forward, right leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_daocao_walk1.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_daocao",
+      "strength": 0.96,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.410Z",
+      "file": "assets/conformed/char_daocao_walk1.png"
+    },
+    {
+      "id": "char_daocao_walk2",
+      "kind": "anim",
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, dynamic running stride toward the viewer, right knee lifted high in front, left arm swinging forward, left leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_daocao_walk2.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_daocao",
+      "strength": 0.96,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.411Z",
+      "file": "assets/conformed/char_daocao_walk2.png"
+    },
+    {
+      "id": "char_daocao_attack",
+      "kind": "anim",
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, attack pose, swinging a sickle forward, determined expression, leaning forward slightly, dynamic stance, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_daocao_attack.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_daocao",
+      "strength": 0.95,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.412Z",
+      "file": "assets/conformed/char_daocao_attack.png"
+    },
+    {
+      "id": "char_daocao_hurt",
+      "kind": "anim",
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, hurt pose, recoiling backward, eyes closed in pain, arms raised defensively, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_daocao_hurt.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_daocao",
+      "strength": 0.92,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T14:40:27.413Z",
+      "file": "assets/conformed/char_daocao_hurt.png"
     }
   ],
   "model": "flux_2_klein_4b_q8p.ckpt",

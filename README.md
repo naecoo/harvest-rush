@@ -46,7 +46,7 @@ npm run preview  # 预览构建产物
 - **触屏支持**：动态虚拟摇杆（按住任意处拖动）+ 冲刺按钮，自动识别触屏设备
 - **反馈**：伤害飘字（暴击金色）、击退、受击闪白、顿帧、屏震、受击红屏、波次横幅、攻击预警线、精英金色光环、Boss 阶段切换爆发
 - **音效 & BGM**：纯 WebAudio 程序化合成，包含战斗音效与轻快循环 BGM，支持静音
-- **像素美术**：核心 35 张精灵（4 角色 / 5 小怪 / 2 Boss / 8 武器图标 / 16 道具图标）已由本地 **Draw Things · FLUX.2 [klein] 4B** 生成 → 脚本去背/缩放/调色板量化/描边后接入（`assets/conformed/`，覆盖同名程序化帧）；场景草地/装饰/特效仍程序化生成
+- **像素美术**：核心 35 张精灵（4 角色 / 5 小怪 / 2 Boss / 8 武器图标 / 16 道具图标）+ **16 张角色动作帧**（每名角色 行走×2 / 攻击 / 受击，img2img 基于基准图生成）由本地 **Draw Things · FLUX.2 [klein] 4B** 生成 → 脚本去背/缩放/调色板量化/描边后接入（`assets/conformed/`，覆盖同名程序化帧）；场景草地/装饰/特效仍程序化生成
 - **像素字体**：Fusion Pixel 12px（SIL OFL 1.1），通过 `subset-font` 脚本按游戏用字裁剪，子集约 21KB（源 936KB）
 
 ## 技术要点
@@ -104,7 +104,9 @@ npm run art:gen -- --only char_ahe   # 只出某一张（--force 覆盖已有）
 npm run art:conform -- --all         # 去背 → 最近邻缩放 → 调色板量化 → 描边 → assets/conformed/
 ```
 
-- 当前生成记录：`assets/generated-assets.json`（35 项，状态 `implemented`；模型 `flux_2_klein_4b_q8p.ckpt`，Apache-2.0）
+- 当前生成记录：`assets/generated-assets.json`（51 项，状态 `implemented`；模型 `flux_2_klein_4b_q8p.ckpt`，Apache-2.0）
+- 动作帧：`node scripts/gen-art.mjs --force --only <id>_walk1,...` 走 `/sdapi/v1/img2img`（`init` 基准图 + `strength` 0.92–0.96 + steps 8）；`conform-art.mjs` 对同 `group` 的基准帧与动作帧使用**共享缩放比例 + 底部对齐**，避免动作切换时忽大忽小
+- 播放逻辑（`src/game/game.ts` 的 `playerFrame(kind, phase)`）：`hurt`（受击 0.28s）> `attack`（武器出手 0.18–0.3s）> `walk`（`walk1`/`walk2` 按 `moveTime*6.5` 交替）> `idle`；AI 角色不再叠加程序化的上下起伏/倾斜/压缩（仅旧程序化精灵保底），阴影按精灵高度对齐脚底
 - 游戏内覆盖：`src/render/overrides.ts` 通过 `import.meta.glob('../../assets/conformed/*.png')` 加载并把 `char_ahe→player`、`enemy_*→同名`、`boss_crow→crow`、`icon_*→同名` 注入 `atlas` 帧表；未生成/缺失时自动回退程序化精灵
 - 角色外观：阿禾使用 `player`，老田/小蜜/稻草分别使用 `char_laotian` / `char_xiaomi` / `char_daocao`
 

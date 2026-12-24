@@ -119,12 +119,14 @@ export function conformImage(rawImg, opts) {
   const pad = outline ? 1 : 0;
   const availW = tw - pad * 2;
   const availH = th - pad * 2;
-  const scale = Math.min(availW / sw, availH / sh);
+  // fitHeight（动作帧）：统一按高度缩放并底部对齐，避免抬腿等动作造成整个人忽大忽小
+  let scale = Math.min(availW / sw, availH / sh);
+  if (opts.forcedScale) scale = opts.forcedScale;
   const dw = Math.max(1, Math.min(availW, Math.round(sw * scale)));
   const dh = Math.max(1, Math.min(availH, Math.round(sh * scale)));
   const out = createImage(tw, th, [0, 0, 0, 0]);
   const ox = Math.floor((tw - dw) / 2);
-  const oy = Math.floor((th - dh) / 2);
+  const oy = opts.fitHeight ? th - pad - dh : Math.floor((th - dh) / 2);
 
   for (let y = 0; y < dh; y++) {
     for (let x = 0; x < dw; x++) {
@@ -221,6 +223,33 @@ function main() {
   }
   const sprites = {};
   const entries = recipe.entries.filter((e) => !only || only.has(e.id));
+  // group 共享缩放（同一角色的基准帧与动作帧用同一比例、底部对齐，避免忽大忽小）
+  const prepared = new Map();
+  for (const entry of entries) {
+    const rawPath = path.join(RAW_DIR, `${entry.id}.png`);
+    if (!fs.existsSync(rawPath)) continue;
+    try {
+      const img = removeBackground(decodePng(fs.readFileSync(rawPath)));
+      const b = contentBounds(img);
+      prepared.set(entry.id, { img, sw: b.x1 - b.x0 + 1, sh: b.y1 - b.y0 + 1 });
+    } catch {
+      /* 后面循环里会报错 */
+    }
+  }
+  const groupScale = {};
+  for (const entry of entries) {
+    if (!entry.group || groupScale[entry.group] !== undefined) continue;
+    let sc = Infinity;
+    for (const e2 of entries) {
+      if (e2.group !== entry.group) continue;
+      const pr = prepared.get(e2.id);
+      if (!pr) continue;
+      const [tw, th] = e2.target;
+      const pad = e2.outline ? 1 : 0;
+      sc = Math.min(sc, (tw - pad * 2) / pr.sw, (th - pad * 2) / pr.sh);
+    }
+    if (Number.isFinite(sc)) groupScale[entry.group] = sc;
+  }
   for (const entry of entries) {
     const rawPath = path.join(RAW_DIR, `${entry.id}.png`);
     if (!fs.existsSync(rawPath)) {
@@ -228,8 +257,12 @@ function main() {
       continue;
     }
     try {
-      const raw = decodePng(fs.readFileSync(rawPath));
-      const out = conformImage(raw, entry);
+      const pr = prepared.get(entry.id);
+      const raw = pr ? pr.img : decodePng(fs.readFileSync(rawPath));
+      const out = conformImage(raw, {
+        ...entry,
+        forcedScale: entry.group && groupScale[entry.group] ? groupScale[entry.group] : undefined,
+      });
       fs.writeFileSync(path.join(OUT_DIR, `${entry.id}.png`), encodePng(out.width, out.height, out.data));
       sprites[entry.id] = out;
       const at = new Date().toISOString();

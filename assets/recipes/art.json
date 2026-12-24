@@ -502,6 +502,310 @@
         12
       ],
       "outline": "#3a2a2e"
+    },
+    {
+      "id": "char_ahe_walk1",
+      "kind": "anim",
+      "group": "char_ahe",
+      "init": "char_ahe",
+      "strength": 0.96,
+      "steps": 8,
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, dynamic running stride toward the viewer, left knee lifted high in front, right arm swinging forward, right leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_ahe_walk2",
+      "kind": "anim",
+      "group": "char_ahe",
+      "init": "char_ahe",
+      "strength": 0.96,
+      "steps": 8,
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, dynamic running stride toward the viewer, right knee lifted high in front, left arm swinging forward, left leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_ahe_attack",
+      "kind": "anim",
+      "group": "char_ahe",
+      "init": "char_ahe",
+      "strength": 0.95,
+      "steps": 8,
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, attack pose, swinging a sickle forward, determined expression, leaning forward slightly, dynamic stance, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_ahe_hurt",
+      "kind": "anim",
+      "group": "char_ahe",
+      "init": "char_ahe",
+      "strength": 0.92,
+      "steps": 8,
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, hurt pose, recoiling backward, eyes closed in pain, arms raised defensively, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_laotian_walk1",
+      "kind": "anim",
+      "group": "char_laotian",
+      "init": "char_laotian",
+      "strength": 0.96,
+      "steps": 8,
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, dynamic running stride toward the viewer, left knee lifted high in front, right arm swinging forward, right leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_laotian_walk2",
+      "kind": "anim",
+      "group": "char_laotian",
+      "init": "char_laotian",
+      "strength": 0.96,
+      "steps": 8,
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, dynamic running stride toward the viewer, right knee lifted high in front, left arm swinging forward, left leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_laotian_attack",
+      "kind": "anim",
+      "group": "char_laotian",
+      "init": "char_laotian",
+      "strength": 0.95,
+      "steps": 8,
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, attack pose, swinging a sickle forward, determined expression, leaning forward slightly, dynamic stance, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_laotian_hurt",
+      "kind": "anim",
+      "group": "char_laotian",
+      "init": "char_laotian",
+      "strength": 0.92,
+      "steps": 8,
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, hurt pose, recoiling backward, eyes closed in pain, arms raised defensively, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_xiaomi_walk1",
+      "kind": "anim",
+      "group": "char_xiaomi",
+      "init": "char_xiaomi",
+      "strength": 0.96,
+      "steps": 8,
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, dynamic running stride toward the viewer, left knee lifted high in front, right arm swinging forward, right leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_xiaomi_walk2",
+      "kind": "anim",
+      "group": "char_xiaomi",
+      "init": "char_xiaomi",
+      "strength": 0.96,
+      "steps": 8,
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, dynamic running stride toward the viewer, right knee lifted high in front, left arm swinging forward, left leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_xiaomi_attack",
+      "kind": "anim",
+      "group": "char_xiaomi",
+      "init": "char_xiaomi",
+      "strength": 0.95,
+      "steps": 8,
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, attack pose, swinging a sickle forward, determined expression, leaning forward slightly, dynamic stance, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_xiaomi_hurt",
+      "kind": "anim",
+      "group": "char_xiaomi",
+      "init": "char_xiaomi",
+      "strength": 0.92,
+      "steps": 8,
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, hurt pose, recoiling backward, eyes closed in pain, arms raised defensively, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_daocao_walk1",
+      "kind": "anim",
+      "group": "char_daocao",
+      "init": "char_daocao",
+      "strength": 0.96,
+      "steps": 8,
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, dynamic running stride toward the viewer, left knee lifted high in front, right arm swinging forward, right leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_daocao_walk2",
+      "kind": "anim",
+      "group": "char_daocao",
+      "init": "char_daocao",
+      "strength": 0.96,
+      "steps": 8,
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, dynamic running stride toward the viewer, right knee lifted high in front, left arm swinging forward, left leg stretched back, energetic motion, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_daocao_attack",
+      "kind": "anim",
+      "group": "char_daocao",
+      "init": "char_daocao",
+      "strength": 0.95,
+      "steps": 8,
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, attack pose, swinging a sickle forward, determined expression, leaning forward slightly, dynamic stance, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_daocao_hurt",
+      "kind": "anim",
+      "group": "char_daocao",
+      "init": "char_daocao",
+      "strength": 0.92,
+      "steps": 8,
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, hurt pose, recoiling backward, eyes closed in pain, arms raised defensively, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
     }
   ]
 }
