@@ -121,7 +121,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   sparrow: { type: 'sparrow', name: '麻雀', hp: 14, speed: 46, damage: 6, radius: 7, drop: 3, sprite: 'sparrow', scale: 1 },
   hedgehog: { type: 'hedgehog', name: '刺猬', hp: 36, speed: 30, damage: 8, radius: 8, drop: 5, sprite: 'hedgehog', scale: 1 },
   vole: { type: 'vole', name: '田鼠大王', hp: 420, speed: 30, damage: 14, radius: 20, drop: 40, sprite: 'vole', scale: 2 },
-  crow: { type: 'crow', name: '乌鸦领主', hp: 1000, speed: 42, damage: 12, radius: 18, drop: 60, sprite: 'sparrow', scale: 2.4 },
+  crow: { type: 'crow', name: '乌鸦领主', hp: 1000, speed: 42, damage: 12, radius: 18, drop: 60, sprite: 'crow', scale: 2.4 },
 };
 
 export interface WaveDef {

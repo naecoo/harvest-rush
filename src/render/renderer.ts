@@ -66,7 +66,7 @@ export class Renderer {
   private gCam: WebGLUniformLocation | null;
   private gHalf: WebGLUniformLocation | null;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, overrides: Record<string, HTMLImageElement> = {}) {
     canvas.width = VIEW_W;
     canvas.height = VIEW_H;
     const gl = canvas.getContext('webgl2', {
@@ -78,7 +78,7 @@ export class Renderer {
     if (!gl) throw new Error('WebGL2 不可用');
     this.gl = gl;
 
-    this.atlas = buildAtlas();
+    this.atlas = buildAtlas(overrides);
     this.batch = new SpriteBatch(gl, this.atlas);
 
     // 草地贴图（可重复，四季主题）

@@ -8,6 +8,8 @@ export interface Frame {
 export interface Atlas {
   canvas: HTMLCanvasElement;
   frames: Record<string, Frame>;
+  /** 被 AI 生成资产覆盖的帧名集合 */
+  overridden: Record<string, boolean>;
   width: number;
   height: number;
 }
@@ -687,7 +689,7 @@ const canvasOf = (): [HTMLCanvasElement, CanvasRenderingContext2D] => {
   return [c, c.getContext('2d')!];
 };
 
-export function buildAtlas(): Atlas {
+export function buildAtlas(overrides: Record<string, HTMLImageElement> = {}): Atlas {
   const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -854,7 +856,17 @@ export function buildAtlas(): Atlas {
     }
   });
 
-  return { canvas, frames, width: size, height: size };
+  // AI 生成资产（覆盖/新增帧）
+  const overridden: Record<string, boolean> = {};
+  for (const [frameName, img] of Object.entries(overrides)) {
+    if (!img || !img.width || !img.height) continue;
+    place(frameName, img.width, img.height, (ox, oy) => {
+      ctx.drawImage(img as unknown as CanvasImageSource, ox, oy);
+    });
+    overridden[frameName] = true;
+  }
+
+  return { canvas, frames, overridden, width: size, height: size };
 }
 
 /** 草地可平铺贴图（64×64，最近邻），支持四季主题 */

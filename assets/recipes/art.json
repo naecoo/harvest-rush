@@ -6,9 +6,11 @@
     "baseUrl": "http://127.0.0.1:7860",
     "width": 512,
     "height": 512,
-    "steps": 24,
-    "cfgScale": 5,
-    "sampler": "Euler a"
+    "steps": 4,
+    "cfgScale": 1,
+    "sampler": "DDIM Trailing",
+    "model": "flux_2_klein_4b_q8p.ckpt",
+    "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
   },
   "entries": [
     {

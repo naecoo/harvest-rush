@@ -350,7 +350,7 @@ export class Game {
       desc: it.desc,
       found: this.discovered.items.has(it.id),
     }));
-    const enemySprite: Record<string, string> = { crow: 'sparrow' };
+    const enemySprite: Record<string, string> = { crow: this.renderer.atlas.frames['crow'] ? 'crow' : 'sparrow' };
     const enemies = Object.keys(ENEMIES).map((type) => {
       const def = ENEMIES[type];
       return {
@@ -807,6 +807,18 @@ export class Game {
     else this.ui.hideOverlay();
   }
 
+  private playerFrame(phase?: number): string {
+    const atlas = this.renderer.atlas;
+    const base = this.selectedChar === 'ahe' ? 'player' : `char_${this.selectedChar}`;
+    const baseOk = !!atlas.frames[base];
+    if (phase === undefined) return baseOk ? base : 'player';
+    // 手绘 AI 帧已覆盖时不做大小不一的程序化换帧，保持同一张精灵 + 程序化起伏/倾斜
+    if (this.selectedChar === 'ahe' && !atlas.overridden['player'] && atlas.frames['player_walk']) {
+      return Math.floor(phase) % 2 === 0 ? 'player' : 'player_walk';
+    }
+    return baseOk ? base : 'player';
+  }
+
   private buildStatsView(): [string, string][] {
     const s = this.player.stats;
     const ch = CHARACTERS.find((c) => c.id === this.selectedChar);
@@ -1119,6 +1131,7 @@ export class Game {
     }
     if (elite) hp *= 12;
     if (this.mode === 'hard') hp *= 1.3;
+    const sprite = def.sprite === 'crow' && !this.renderer.atlas.frames['crow'] ? 'sparrow' : def.sprite;
     return {
       type,
       x,
@@ -1129,7 +1142,7 @@ export class Game {
       radius: def.radius * (elite ? 1.45 : 1),
       damage: def.damage * (elite ? 1.5 : 1) * (this.mode === 'hard' ? 1.25 : 1),
       drop: def.drop * (elite ? 5 : 1) * (this.mode === 'hard' ? 1.2 : 1),
-      sprite: def.sprite,
+      sprite,
       scale: def.scale * (elite ? 1.45 : 1),
       flash: 0,
       elite,
@@ -1395,7 +1408,7 @@ export class Game {
         this.afterimages.push({
           x: p.x,
           y: p.y,
-          frame: Math.floor(ph) % 2 === 0 ? 'player' : 'player_walk',
+          frame: this.playerFrame(ph),
           flip: p.faceLeft,
           rot: Math.sin(ph) * 0.055,
           life: 0.22,
@@ -2403,7 +2416,7 @@ export class Game {
               ? 0xff9a8a
               : e.bossPhase === 2
                 ? 0xffc2b0
-                : e.type === 'crow'
+                : e.type === 'crow' && !atlas.frames['crow']
                   ? 0x9a93c2
                   : undefined
             : e.wetTime > 0
@@ -2434,18 +2447,18 @@ export class Game {
     // 玩家
     {
       const blink = p.invuln > 0 && Math.floor(p.invuln * 24) % 2 === 0;
-      let frame = 'player';
+      let frame = this.playerFrame();
       let bob = Math.sin(this.time * 2.4) * 0.6;
       let rot = 0;
       let sy = 1 + Math.sin(this.time * 2.4) * 0.015;
       if (p.moving) {
         const ph = p.moveTime * 9;
-        frame = Math.floor(ph) % 2 === 0 ? 'player' : 'player_walk';
+        frame = this.playerFrame(ph);
         bob = Math.abs(Math.sin(ph)) * 1.8;
         rot = Math.sin(ph) * 0.055;
         sy = 1 + Math.sin(ph) * 0.025;
       }
-      const pf = atlas.frames[frame];
+      const pf = atlas.frames[frame] ?? atlas.frames.player;
       batch.push({ frame: 'shadow', x: p.x, y: p.y - 8, w: 18, h: 9, alpha: 0.9, order: -p.y - 0.2 });
       batch.push({
         frame,

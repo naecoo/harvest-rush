@@ -1,0 +1,706 @@
+{
+  "assets": [
+    {
+      "id": "char_ahe",
+      "kind": "character",
+      "prompt": "a cheerful young farmer wearing a big straw hat with a red band, blue overalls, red neckerchief, front view standing idle",
+      "raw": "assets/raw/char_ahe.png",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.066Z",
+      "file": "assets/conformed/char_ahe.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "char_laotian",
+      "kind": "character",
+      "prompt": "a strong kind old farmer with a straw hat, brown vest over beige shirt, grey mustache, front view standing idle",
+      "raw": "assets/raw/char_laotian.png",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.083Z",
+      "file": "assets/conformed/char_laotian.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "char_xiaomi",
+      "kind": "character",
+      "prompt": "a cute little beekeeper girl with a straw hat and yellow dress, holding a tiny honey jar, smiling, front view standing idle",
+      "raw": "assets/raw/char_xiaomi.png",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.097Z",
+      "file": "assets/conformed/char_xiaomi.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "char_daocao",
+      "kind": "character",
+      "prompt": "a sturdy scarecrow-themed farmer wearing overalls and a red kerchief, determined friendly face, front view standing idle",
+      "raw": "assets/raw/char_daocao.png",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.115Z",
+      "file": "assets/conformed/char_daocao.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "enemy_snail",
+      "kind": "enemy",
+      "prompt": "a cute round garden snail with a golden spiral shell and shiny happy eyes, side view",
+      "raw": "assets/raw/enemy_snail.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.126Z",
+      "file": "assets/conformed/enemy_snail.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "enemy_aphid",
+      "kind": "enemy",
+      "prompt": "a tiny round purple aphid bug with big glossy eyes, cute, side view",
+      "raw": "assets/raw/enemy_aphid.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.138Z",
+      "file": "assets/conformed/enemy_aphid.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "enemy_ladybug",
+      "kind": "enemy",
+      "prompt": "a cute plump red ladybug with black spots and big shiny eyes, side view",
+      "raw": "assets/raw/enemy_ladybug.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.150Z",
+      "file": "assets/conformed/enemy_ladybug.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "enemy_sparrow",
+      "kind": "enemy",
+      "prompt": "a plump little brown sparrow with spread wings, cute, side view flying",
+      "raw": "assets/raw/enemy_sparrow.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.162Z",
+      "file": "assets/conformed/enemy_sparrow.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "enemy_hedgehog",
+      "kind": "enemy",
+      "prompt": "a small round brown hedgehog with yellow tipped spikes and cute eyes, side view",
+      "raw": "assets/raw/enemy_hedgehog.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.171Z",
+      "file": "assets/conformed/enemy_hedgehog.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "boss_vole",
+      "kind": "boss",
+      "prompt": "a huge chubby brown vole king wearing a small golden crown, stern but cute face, front view",
+      "raw": "assets/raw/boss_vole.png",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        24,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.186Z",
+      "file": "assets/conformed/boss_vole.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "boss_crow",
+      "kind": "boss",
+      "prompt": "a large majestic dark purple crow lord with spread wings, glowing pink eyes, small crown of feathers, front view",
+      "raw": "assets/raw/boss_crow.png",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        24,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.200Z",
+      "file": "assets/conformed/boss_crow.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_sickle",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a curved steel sickle with wooden handle",
+      "raw": "assets/raw/icon_sickle.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.210Z",
+      "file": "assets/conformed/icon_sickle.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_slingshot",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a wooden Y-shaped slingshot with leather band",
+      "raw": "assets/raw/icon_slingshot.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.220Z",
+      "file": "assets/conformed/icon_slingshot.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_beehive",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a golden beehive with one tiny bee",
+      "raw": "assets/raw/icon_beehive.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.230Z",
+      "file": "assets/conformed/icon_beehive.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_frisbee",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a yellow spinning flying disc",
+      "raw": "assets/raw/icon_frisbee.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.240Z",
+      "file": "assets/conformed/icon_frisbee.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_chili",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a red chili pepper bomb with a lit fuse",
+      "raw": "assets/raw/icon_chili.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.250Z",
+      "file": "assets/conformed/icon_chili.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_watering",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a blue watering can",
+      "raw": "assets/raw/icon_watering.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.259Z",
+      "file": "assets/conformed/icon_watering.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_mallet",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a pumpkin-headed wooden mallet",
+      "raw": "assets/raw/icon_mallet.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.269Z",
+      "file": "assets/conformed/icon_mallet.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_scarecrow",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a tiny scarecrow with straw hat",
+      "raw": "assets/raw/icon_scarecrow.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.278Z",
+      "file": "assets/conformed/icon_scarecrow.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_hat",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a straw farmer hat with red band",
+      "raw": "assets/raw/icon_hat.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.288Z",
+      "file": "assets/conformed/icon_hat.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_honey",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a honey jar with golden honey and wooden dipper",
+      "raw": "assets/raw/icon_honey.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.297Z",
+      "file": "assets/conformed/icon_honey.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_scissors",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a pair of silver scissors",
+      "raw": "assets/raw/icon_scissors.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.307Z",
+      "file": "assets/conformed/icon_scissors.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_pumpkin",
+      "kind": "icon",
+      "prompt": "a small pixel icon of an orange jack-o-lantern pumpkin lamp",
+      "raw": "assets/raw/icon_pumpkin.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.317Z",
+      "file": "assets/conformed/icon_pumpkin.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_brush",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a honey brush with yellow bristles",
+      "raw": "assets/raw/icon_brush.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.326Z",
+      "file": "assets/conformed/icon_brush.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_cart",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a little wooden garden cart with two wheels",
+      "raw": "assets/raw/icon_cart.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.335Z",
+      "file": "assets/conformed/icon_cart.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_bucket",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a metal bucket",
+      "raw": "assets/raw/icon_bucket.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.346Z",
+      "file": "assets/conformed/icon_bucket.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_telescope",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a brass telescope on a small stand",
+      "raw": "assets/raw/icon_telescope.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.355Z",
+      "file": "assets/conformed/icon_telescope.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_coin",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a golden lucky coin with a clover mark",
+      "raw": "assets/raw/icon_coin.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.365Z",
+      "file": "assets/conformed/icon_coin.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_fertilizer",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a brown fertilizer sack",
+      "raw": "assets/raw/icon_fertilizer.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.374Z",
+      "file": "assets/conformed/icon_fertilizer.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_thorn",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a green thorny vine",
+      "raw": "assets/raw/icon_thorn.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.383Z",
+      "file": "assets/conformed/icon_thorn.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_dandelion",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a white fluffy dandelion with seeds",
+      "raw": "assets/raw/icon_dandelion.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.393Z",
+      "file": "assets/conformed/icon_dandelion.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_queen",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a cute queen bee with a tiny golden crown",
+      "raw": "assets/raw/icon_queen.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.403Z",
+      "file": "assets/conformed/icon_queen.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_oil",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a bottle of fiery oil with a flame mark",
+      "raw": "assets/raw/icon_oil.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.412Z",
+      "file": "assets/conformed/icon_oil.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_sprinkler",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a blue water sprinkler with water drops",
+      "raw": "assets/raw/icon_sprinkler.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.422Z",
+      "file": "assets/conformed/icon_sprinkler.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    },
+    {
+      "id": "icon_raincloud",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a small white rain cloud with falling drops",
+      "raw": "assets/raw/icon_raincloud.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "updatedAt": "2026-12-24T13:58:49.431Z",
+      "file": "assets/conformed/icon_raincloud.png",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+    }
+  ],
+  "model": "flux_2_klein_4b_q8p.ckpt",
+  "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
+}

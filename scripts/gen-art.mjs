@@ -101,6 +101,8 @@ function saveManifest(entry, extra) {
     target: entry.target,
     status: 'generated',
     generator: `draw-things@${baseUrl}`,
+    model: cfg.model ?? 'unknown',
+    license: cfg.license ?? 'unknown (verify before release)',
     updatedAt: new Date().toISOString(),
     ...extra,
   };

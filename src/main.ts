@@ -1,5 +1,6 @@
 import './style.css';
 import { Renderer } from './render/renderer';
+import { loadOverrides } from './render/overrides';
 import { Input } from './core/input';
 import { Sfx } from './core/audio';
 import { Ui } from './game/ui';
@@ -9,7 +10,8 @@ const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
 const stage = document.querySelector<HTMLElement>('#stage')!;
 const uiRoot = document.querySelector<HTMLElement>('#ui')!;
 
-const renderer = new Renderer(canvas);
+const overrides = await loadOverrides();
+const renderer = new Renderer(canvas, overrides);
 const input = new Input(window);
 const sfx = new Sfx();
 let game!: Game;

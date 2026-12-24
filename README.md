@@ -46,7 +46,7 @@ npm run preview  # 预览构建产物
 - **触屏支持**：动态虚拟摇杆（按住任意处拖动）+ 冲刺按钮，自动识别触屏设备
 - **反馈**：伤害飘字（暴击金色）、击退、受击闪白、顿帧、屏震、受击红屏、波次横幅、攻击预警线、精英金色光环、Boss 阶段切换爆发
 - **音效 & BGM**：纯 WebAudio 程序化合成，包含战斗音效与轻快循环 BGM，支持静音
-- **像素美术全部程序化生成**（图集 + 草地贴图 + 树木 + 小麦/干草堆 + 环境花粉粒子），无外部素材依赖
+- **像素美术**：核心 35 张精灵（4 角色 / 5 小怪 / 2 Boss / 8 武器图标 / 16 道具图标）已由本地 **Draw Things · FLUX.2 [klein] 4B** 生成 → 脚本去背/缩放/调色板量化/描边后接入（`assets/conformed/`，覆盖同名程序化帧）；场景草地/装饰/特效仍程序化生成
 - **像素字体**：Fusion Pixel 12px（SIL OFL 1.1），通过 `subset-font` 脚本按游戏用字裁剪，子集约 21KB（源 936KB）
 
 ## 技术要点
@@ -99,10 +99,14 @@ src/
 **命令**
 ```bash
 npm run art:gen -- --probe           # 检查 Draw Things API 与当前模型
-npm run art:gen -- --all             # 按 assets/recipes/art.json 批量出图 → assets/raw/
+npm run art:gen -- --all             # 按 assets/recipes/art.json 批量出图 → assets/raw/（35 张 × 约 15 秒）
 npm run art:gen -- --only char_ahe   # 只出某一张（--force 覆盖已有）
 npm run art:conform -- --all         # 去背 → 最近邻缩放 → 调色板量化 → 描边 → assets/conformed/
 ```
+
+- 当前生成记录：`assets/generated-assets.json`（35 项，状态 `implemented`；模型 `flux_2_klein_4b_q8p.ckpt`，Apache-2.0）
+- 游戏内覆盖：`src/render/overrides.ts` 通过 `import.meta.glob('../../assets/conformed/*.png')` 加载并把 `char_ahe→player`、`enemy_*→同名`、`boss_crow→crow`、`icon_*→同名` 注入 `atlas` 帧表；未生成/缺失时自动回退程序化精灵
+- 角色外观：阿禾使用 `player`，老田/小蜜/稻草分别使用 `char_laotian` / `char_xiaomi` / `char_daocao`
 
 - 配方：`assets/recipes/art.json`（35 项：4 角色 / 5 小怪 / 2 Boss / 8 武器图标 / 16 道具图标；统一风格 prompt + 负面词 + 目标像素尺寸）
 - 规范化：`scripts/conform-art.mjs`（纯 Node 零依赖：`scripts/png.mjs` + `scripts/palette.mjs`），输出 `assets/conformed/<id>.png`、联系表 `_contact.png`、清单 `assets/generated-assets.json`
