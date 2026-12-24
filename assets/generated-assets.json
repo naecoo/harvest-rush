@@ -15,7 +15,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.363Z",
+      "updatedAt": "2026-12-24T16:34:40.710Z",
       "file": "assets/conformed/char_ahe.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -35,7 +35,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.366Z",
+      "updatedAt": "2026-12-24T16:34:40.714Z",
       "file": "assets/conformed/char_laotian.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -55,7 +55,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.368Z",
+      "updatedAt": "2026-12-24T16:34:40.715Z",
       "file": "assets/conformed/char_xiaomi.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -75,7 +75,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.369Z",
+      "updatedAt": "2026-12-24T16:34:40.717Z",
       "file": "assets/conformed/char_daocao.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -95,7 +95,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.370Z",
+      "updatedAt": "2026-12-24T16:34:40.718Z",
       "file": "assets/conformed/enemy_snail.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -115,7 +115,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.371Z",
+      "updatedAt": "2026-12-24T16:34:40.718Z",
       "file": "assets/conformed/enemy_aphid.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -135,7 +135,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.372Z",
+      "updatedAt": "2026-12-24T16:34:40.719Z",
       "file": "assets/conformed/enemy_ladybug.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -155,7 +155,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.373Z",
+      "updatedAt": "2026-12-24T16:34:40.720Z",
       "file": "assets/conformed/enemy_sparrow.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -175,7 +175,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.374Z",
+      "updatedAt": "2026-12-24T16:34:40.721Z",
       "file": "assets/conformed/enemy_hedgehog.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -195,7 +195,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.375Z",
+      "updatedAt": "2026-12-24T16:34:40.722Z",
       "file": "assets/conformed/boss_vole.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -215,7 +215,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.377Z",
+      "updatedAt": "2026-12-24T16:34:40.724Z",
       "file": "assets/conformed/boss_crow.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -235,7 +235,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.377Z",
+      "updatedAt": "2026-12-24T16:34:40.724Z",
       "file": "assets/conformed/icon_sickle.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -255,7 +255,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.378Z",
+      "updatedAt": "2026-12-24T16:34:40.725Z",
       "file": "assets/conformed/icon_slingshot.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -275,7 +275,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.379Z",
+      "updatedAt": "2026-12-24T16:34:40.726Z",
       "file": "assets/conformed/icon_beehive.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -295,7 +295,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.380Z",
+      "updatedAt": "2026-12-24T16:34:40.727Z",
       "file": "assets/conformed/icon_frisbee.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -315,7 +315,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.381Z",
+      "updatedAt": "2026-12-24T16:34:40.728Z",
       "file": "assets/conformed/icon_chili.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -335,7 +335,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.382Z",
+      "updatedAt": "2026-12-24T16:34:40.728Z",
       "file": "assets/conformed/icon_watering.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -355,7 +355,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.383Z",
+      "updatedAt": "2026-12-24T16:34:40.729Z",
       "file": "assets/conformed/icon_mallet.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -375,7 +375,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.384Z",
+      "updatedAt": "2026-12-24T16:34:40.730Z",
       "file": "assets/conformed/icon_scarecrow.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -395,7 +395,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.385Z",
+      "updatedAt": "2026-12-24T16:34:40.731Z",
       "file": "assets/conformed/icon_hat.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -415,7 +415,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.385Z",
+      "updatedAt": "2026-12-24T16:34:40.731Z",
       "file": "assets/conformed/icon_honey.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -435,7 +435,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.386Z",
+      "updatedAt": "2026-12-24T16:34:40.732Z",
       "file": "assets/conformed/icon_scissors.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -455,7 +455,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.387Z",
+      "updatedAt": "2026-12-24T16:34:40.733Z",
       "file": "assets/conformed/icon_pumpkin.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -475,7 +475,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.388Z",
+      "updatedAt": "2026-12-24T16:34:40.733Z",
       "file": "assets/conformed/icon_brush.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -495,7 +495,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.389Z",
+      "updatedAt": "2026-12-24T16:34:40.734Z",
       "file": "assets/conformed/icon_cart.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -515,7 +515,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.389Z",
+      "updatedAt": "2026-12-24T16:34:40.735Z",
       "file": "assets/conformed/icon_bucket.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -535,7 +535,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.390Z",
+      "updatedAt": "2026-12-24T16:34:40.736Z",
       "file": "assets/conformed/icon_telescope.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -555,7 +555,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.391Z",
+      "updatedAt": "2026-12-24T16:34:40.736Z",
       "file": "assets/conformed/icon_coin.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -575,7 +575,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.392Z",
+      "updatedAt": "2026-12-24T16:34:40.737Z",
       "file": "assets/conformed/icon_fertilizer.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -595,7 +595,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.392Z",
+      "updatedAt": "2026-12-24T16:34:40.738Z",
       "file": "assets/conformed/icon_thorn.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -615,7 +615,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.393Z",
+      "updatedAt": "2026-12-24T16:34:40.738Z",
       "file": "assets/conformed/icon_dandelion.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -635,7 +635,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.394Z",
+      "updatedAt": "2026-12-24T16:34:40.739Z",
       "file": "assets/conformed/icon_queen.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -655,7 +655,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.395Z",
+      "updatedAt": "2026-12-24T16:34:40.740Z",
       "file": "assets/conformed/icon_oil.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -675,7 +675,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.396Z",
+      "updatedAt": "2026-12-24T16:34:40.741Z",
       "file": "assets/conformed/icon_sprinkler.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -695,7 +695,7 @@
       ],
       "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
-      "updatedAt": "2026-12-24T14:40:27.397Z",
+      "updatedAt": "2026-12-24T16:34:40.742Z",
       "file": "assets/conformed/icon_raincloud.png",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)"
@@ -719,7 +719,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.398Z",
+      "updatedAt": "2026-12-24T16:34:40.743Z",
       "file": "assets/conformed/char_ahe_walk1.png"
     },
     {
@@ -741,7 +741,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.399Z",
+      "updatedAt": "2026-12-24T16:34:40.744Z",
       "file": "assets/conformed/char_ahe_walk2.png"
     },
     {
@@ -763,7 +763,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.400Z",
+      "updatedAt": "2026-12-24T16:34:40.745Z",
       "file": "assets/conformed/char_ahe_attack.png"
     },
     {
@@ -785,7 +785,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.401Z",
+      "updatedAt": "2026-12-24T16:34:40.746Z",
       "file": "assets/conformed/char_ahe_hurt.png"
     },
     {
@@ -807,7 +807,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.402Z",
+      "updatedAt": "2026-12-24T16:34:40.747Z",
       "file": "assets/conformed/char_laotian_walk1.png"
     },
     {
@@ -829,7 +829,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.403Z",
+      "updatedAt": "2026-12-24T16:34:40.748Z",
       "file": "assets/conformed/char_laotian_walk2.png"
     },
     {
@@ -851,7 +851,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.404Z",
+      "updatedAt": "2026-12-24T16:34:40.749Z",
       "file": "assets/conformed/char_laotian_attack.png"
     },
     {
@@ -873,7 +873,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.405Z",
+      "updatedAt": "2026-12-24T16:34:40.750Z",
       "file": "assets/conformed/char_laotian_hurt.png"
     },
     {
@@ -895,7 +895,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.406Z",
+      "updatedAt": "2026-12-24T16:34:40.751Z",
       "file": "assets/conformed/char_xiaomi_walk1.png"
     },
     {
@@ -917,7 +917,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.407Z",
+      "updatedAt": "2026-12-24T16:34:40.752Z",
       "file": "assets/conformed/char_xiaomi_walk2.png"
     },
     {
@@ -939,7 +939,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.408Z",
+      "updatedAt": "2026-12-24T16:34:40.753Z",
       "file": "assets/conformed/char_xiaomi_attack.png"
     },
     {
@@ -961,7 +961,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.409Z",
+      "updatedAt": "2026-12-24T16:34:40.754Z",
       "file": "assets/conformed/char_xiaomi_hurt.png"
     },
     {
@@ -983,7 +983,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.410Z",
+      "updatedAt": "2026-12-24T16:34:40.756Z",
       "file": "assets/conformed/char_daocao_walk1.png"
     },
     {
@@ -1005,7 +1005,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.411Z",
+      "updatedAt": "2026-12-24T16:34:40.756Z",
       "file": "assets/conformed/char_daocao_walk2.png"
     },
     {
@@ -1027,7 +1027,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.412Z",
+      "updatedAt": "2026-12-24T16:34:40.757Z",
       "file": "assets/conformed/char_daocao_attack.png"
     },
     {
@@ -1049,7 +1049,7 @@
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T14:40:27.413Z",
+      "updatedAt": "2026-12-24T16:34:40.758Z",
       "file": "assets/conformed/char_daocao_hurt.png"
     },
     {
@@ -1067,11 +1067,12 @@
         12,
         12
       ],
-      "status": "generated",
+      "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T16:10:12.555Z"
+      "updatedAt": "2026-12-24T16:34:40.759Z",
+      "file": "assets/conformed/enemy_aphid_walk1.png"
     },
     {
       "id": "enemy_aphid_walk2",
@@ -1088,11 +1089,12 @@
         12,
         12
       ],
-      "status": "generated",
+      "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T16:10:45.084Z"
+      "updatedAt": "2026-12-24T16:34:40.760Z",
+      "file": "assets/conformed/enemy_aphid_walk2.png"
     },
     {
       "id": "enemy_aphid_attack",
@@ -1109,11 +1111,12 @@
         12,
         12
       ],
-      "status": "generated",
+      "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T16:11:18.069Z"
+      "updatedAt": "2026-12-24T16:34:40.761Z",
+      "file": "assets/conformed/enemy_aphid_attack.png"
     },
     {
       "id": "enemy_aphid_hurt",
@@ -1130,11 +1133,12 @@
         12,
         12
       ],
-      "status": "generated",
+      "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T16:11:51.540Z"
+      "updatedAt": "2026-12-24T16:34:40.761Z",
+      "file": "assets/conformed/enemy_aphid_hurt.png"
     },
     {
       "id": "enemy_snail_walk1",
@@ -1151,11 +1155,12 @@
         16,
         14
       ],
-      "status": "generated",
+      "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T16:12:24.507Z"
+      "updatedAt": "2026-12-24T16:34:40.762Z",
+      "file": "assets/conformed/enemy_snail_walk1.png"
     },
     {
       "id": "enemy_snail_walk2",
@@ -1172,11 +1177,12 @@
         16,
         14
       ],
-      "status": "generated",
+      "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T16:12:57.676Z"
+      "updatedAt": "2026-12-24T16:34:40.763Z",
+      "file": "assets/conformed/enemy_snail_walk2.png"
     },
     {
       "id": "enemy_snail_attack",
@@ -1193,11 +1199,12 @@
         16,
         14
       ],
-      "status": "generated",
+      "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T16:13:31.601Z"
+      "updatedAt": "2026-12-24T16:34:40.764Z",
+      "file": "assets/conformed/enemy_snail_attack.png"
     },
     {
       "id": "enemy_snail_hurt",
@@ -1214,11 +1221,920 @@
         16,
         14
       ],
-      "status": "generated",
+      "status": "implemented",
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T16:14:07.547Z"
+      "updatedAt": "2026-12-24T16:34:40.764Z",
+      "file": "assets/conformed/enemy_snail_hurt.png"
+    },
+    {
+      "id": "enemy_ladybug_walk1",
+      "kind": "anim",
+      "prompt": "the same cute plump red ladybug with black spots and big shiny eyes, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_ladybug_walk1.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_ladybug",
+      "strength": 0.94,
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.765Z",
+      "file": "assets/conformed/enemy_ladybug_walk1.png"
+    },
+    {
+      "id": "enemy_ladybug_walk2",
+      "kind": "anim",
+      "prompt": "the same cute plump red ladybug with black spots and big shiny eyes, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_ladybug_walk2.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_ladybug",
+      "strength": 0.94,
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.766Z",
+      "file": "assets/conformed/enemy_ladybug_walk2.png"
+    },
+    {
+      "id": "enemy_ladybug_attack",
+      "kind": "anim",
+      "prompt": "the same cute plump red ladybug with black spots and big shiny eyes, attack pose, lunging forward aggressively, mouth open, raising limbs or wings menacingly, dynamic action, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_ladybug_attack.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_ladybug",
+      "strength": 0.95,
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.766Z",
+      "file": "assets/conformed/enemy_ladybug_attack.png"
+    },
+    {
+      "id": "enemy_ladybug_hurt",
+      "kind": "anim",
+      "prompt": "the same cute plump red ladybug with black spots and big shiny eyes, hurt recoil pose, flinching backward, eyes squeezed shut, surprised pained expression, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_ladybug_hurt.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_ladybug",
+      "strength": 0.93,
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.767Z",
+      "file": "assets/conformed/enemy_ladybug_hurt.png"
+    },
+    {
+      "id": "enemy_sparrow_walk1",
+      "kind": "anim",
+      "prompt": "the same plump little brown sparrow with spread wings, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_sparrow_walk1.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_sparrow",
+      "strength": 0.94,
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.768Z",
+      "file": "assets/conformed/enemy_sparrow_walk1.png"
+    },
+    {
+      "id": "enemy_sparrow_walk2",
+      "kind": "anim",
+      "prompt": "the same plump little brown sparrow with spread wings, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_sparrow_walk2.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_sparrow",
+      "strength": 0.94,
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.769Z",
+      "file": "assets/conformed/enemy_sparrow_walk2.png"
+    },
+    {
+      "id": "enemy_sparrow_attack",
+      "kind": "anim",
+      "prompt": "the same plump little brown sparrow with spread wings, attack pose, lunging forward aggressively, mouth open, raising limbs or wings menacingly, dynamic action, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_sparrow_attack.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_sparrow",
+      "strength": 0.95,
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.769Z",
+      "file": "assets/conformed/enemy_sparrow_attack.png"
+    },
+    {
+      "id": "enemy_sparrow_hurt",
+      "kind": "anim",
+      "prompt": "the same plump little brown sparrow with spread wings, hurt recoil pose, flinching backward, eyes squeezed shut, surprised pained expression, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_sparrow_hurt.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_sparrow",
+      "strength": 0.93,
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.770Z",
+      "file": "assets/conformed/enemy_sparrow_hurt.png"
+    },
+    {
+      "id": "enemy_hedgehog_walk1",
+      "kind": "anim",
+      "prompt": "the same small round brown hedgehog with yellow tipped spikes, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_hedgehog_walk1.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_hedgehog",
+      "strength": 0.94,
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.771Z",
+      "file": "assets/conformed/enemy_hedgehog_walk1.png"
+    },
+    {
+      "id": "enemy_hedgehog_walk2",
+      "kind": "anim",
+      "prompt": "the same small round brown hedgehog with yellow tipped spikes, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_hedgehog_walk2.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_hedgehog",
+      "strength": 0.94,
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.772Z",
+      "file": "assets/conformed/enemy_hedgehog_walk2.png"
+    },
+    {
+      "id": "enemy_hedgehog_attack",
+      "kind": "anim",
+      "prompt": "the same small round brown hedgehog with yellow tipped spikes, attack pose, lunging forward aggressively, mouth open, raising limbs or wings menacingly, dynamic action, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_hedgehog_attack.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_hedgehog",
+      "strength": 0.95,
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.772Z",
+      "file": "assets/conformed/enemy_hedgehog_attack.png"
+    },
+    {
+      "id": "enemy_hedgehog_hurt",
+      "kind": "anim",
+      "prompt": "the same small round brown hedgehog with yellow tipped spikes, hurt recoil pose, flinching backward, eyes squeezed shut, surprised pained expression, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/enemy_hedgehog_hurt.png",
+      "gen": [
+        512,
+        512
+      ],
+      "init": "enemy_hedgehog",
+      "strength": 0.93,
+      "target": [
+        16,
+        14
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.773Z",
+      "file": "assets/conformed/enemy_hedgehog_hurt.png"
+    },
+    {
+      "id": "boss_vole_walk1",
+      "kind": "anim",
+      "prompt": "the same huge chubby brown vole king wearing a small golden crown, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/boss_vole_walk1.png",
+      "gen": [
+        640,
+        640
+      ],
+      "init": "boss_vole",
+      "strength": 0.94,
+      "target": [
+        24,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.774Z",
+      "file": "assets/conformed/boss_vole_walk1.png"
+    },
+    {
+      "id": "boss_vole_walk2",
+      "kind": "anim",
+      "prompt": "the same huge chubby brown vole king wearing a small golden crown, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/boss_vole_walk2.png",
+      "gen": [
+        640,
+        640
+      ],
+      "init": "boss_vole",
+      "strength": 0.94,
+      "target": [
+        24,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.775Z",
+      "file": "assets/conformed/boss_vole_walk2.png"
+    },
+    {
+      "id": "boss_vole_attack",
+      "kind": "anim",
+      "prompt": "the same huge chubby brown vole king wearing a small golden crown, attack pose, lunging forward aggressively, mouth open, raising limbs or wings menacingly, dynamic action, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/boss_vole_attack.png",
+      "gen": [
+        640,
+        640
+      ],
+      "init": "boss_vole",
+      "strength": 0.95,
+      "target": [
+        24,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.776Z",
+      "file": "assets/conformed/boss_vole_attack.png"
+    },
+    {
+      "id": "boss_vole_hurt",
+      "kind": "anim",
+      "prompt": "the same huge chubby brown vole king wearing a small golden crown, hurt recoil pose, flinching backward, eyes squeezed shut, surprised pained expression, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/boss_vole_hurt.png",
+      "gen": [
+        640,
+        640
+      ],
+      "init": "boss_vole",
+      "strength": 0.93,
+      "target": [
+        24,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.778Z",
+      "file": "assets/conformed/boss_vole_hurt.png"
+    },
+    {
+      "id": "boss_crow_walk1",
+      "kind": "anim",
+      "prompt": "the same large majestic dark purple crow lord with spread wings and glowing pink eyes, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/boss_crow_walk1.png",
+      "gen": [
+        640,
+        640
+      ],
+      "init": "boss_crow",
+      "strength": 0.94,
+      "target": [
+        24,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.779Z",
+      "file": "assets/conformed/boss_crow_walk1.png"
+    },
+    {
+      "id": "boss_crow_walk2",
+      "kind": "anim",
+      "prompt": "the same large majestic dark purple crow lord with spread wings and glowing pink eyes, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/boss_crow_walk2.png",
+      "gen": [
+        640,
+        640
+      ],
+      "init": "boss_crow",
+      "strength": 0.94,
+      "target": [
+        24,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.780Z",
+      "file": "assets/conformed/boss_crow_walk2.png"
+    },
+    {
+      "id": "boss_crow_attack",
+      "kind": "anim",
+      "prompt": "the same large majestic dark purple crow lord with spread wings and glowing pink eyes, attack pose, lunging forward aggressively, mouth open, raising limbs or wings menacingly, dynamic action, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/boss_crow_attack.png",
+      "gen": [
+        640,
+        640
+      ],
+      "init": "boss_crow",
+      "strength": 0.95,
+      "target": [
+        24,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.781Z",
+      "file": "assets/conformed/boss_crow_attack.png"
+    },
+    {
+      "id": "boss_crow_hurt",
+      "kind": "anim",
+      "prompt": "the same large majestic dark purple crow lord with spread wings and glowing pink eyes, hurt recoil pose, flinching backward, eyes squeezed shut, surprised pained expression, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/boss_crow_hurt.png",
+      "gen": [
+        640,
+        640
+      ],
+      "init": "boss_crow",
+      "strength": 0.93,
+      "target": [
+        24,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.782Z",
+      "file": "assets/conformed/boss_crow_hurt.png"
+    },
+    {
+      "id": "char_ahe_dash",
+      "kind": "anim",
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_ahe_dash.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_ahe",
+      "strength": 0.94,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.783Z",
+      "file": "assets/conformed/char_ahe_dash.png"
+    },
+    {
+      "id": "char_laotian_dash",
+      "kind": "anim",
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_laotian_dash.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_laotian",
+      "strength": 0.94,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.784Z",
+      "file": "assets/conformed/char_laotian_dash.png"
+    },
+    {
+      "id": "char_xiaomi_dash",
+      "kind": "anim",
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_xiaomi_dash.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_xiaomi",
+      "strength": 0.94,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.785Z",
+      "file": "assets/conformed/char_xiaomi_dash.png"
+    },
+    {
+      "id": "char_daocao_dash",
+      "kind": "anim",
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_daocao_dash.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_daocao",
+      "strength": 0.94,
+      "target": [
+        20,
+        24
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.786Z",
+      "file": "assets/conformed/char_daocao_dash.png"
+    },
+    {
+      "id": "boss_kingsui",
+      "kind": "boss",
+      "prompt": "a divine cute harvest goddess of golden wheat, chubby friendly face, long flowing golden hair made of wheat ears, a crown of wheat and sunflowers, flowing white and gold robe, holding a glowing golden wheat staff, radiant warm aura, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/boss_kingsui.png",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        28,
+        28
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.787Z",
+      "file": "assets/conformed/boss_kingsui.png"
+    },
+    {
+      "id": "icon_pitchfork",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a wooden pitchfork with three steel prongs",
+      "raw": "assets/raw/icon_pitchfork.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.788Z",
+      "file": "assets/conformed/icon_pitchfork.png"
+    },
+    {
+      "id": "icon_peashooter",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a green pea pod launcher shooting green peas",
+      "raw": "assets/raw/icon_peashooter.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.789Z",
+      "file": "assets/conformed/icon_peashooter.png"
+    },
+    {
+      "id": "icon_bugnet",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a round bug-catching net on a wooden handle",
+      "raw": "assets/raw/icon_bugnet.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.789Z",
+      "file": "assets/conformed/icon_bugnet.png"
+    },
+    {
+      "id": "icon_sunflower",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a bright yellow sunflower with green leaves",
+      "raw": "assets/raw/icon_sunflower.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.790Z",
+      "file": "assets/conformed/icon_sunflower.png"
+    },
+    {
+      "id": "icon_compost",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a dark brown compost heap with a green sprout",
+      "raw": "assets/raw/icon_compost.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.791Z",
+      "file": "assets/conformed/icon_compost.png"
+    },
+    {
+      "id": "icon_boots",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a pair of red rubber rain boots",
+      "raw": "assets/raw/icon_boots.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.792Z",
+      "file": "assets/conformed/icon_boots.png"
+    },
+    {
+      "id": "icon_strawhat",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a conical straw farmer hat with chin strap",
+      "raw": "assets/raw/icon_strawhat.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.792Z",
+      "file": "assets/conformed/icon_strawhat.png"
+    },
+    {
+      "id": "icon_copper",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a round copper talisman with a clover engraving",
+      "raw": "assets/raw/icon_copper.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.793Z",
+      "file": "assets/conformed/icon_copper.png"
+    },
+    {
+      "id": "icon_beeswax",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a golden honeycomb chunk of beeswax",
+      "raw": "assets/raw/icon_beeswax.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.794Z",
+      "file": "assets/conformed/icon_beeswax.png"
+    },
+    {
+      "id": "icon_mead",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a mug of golden honey wine with white foam",
+      "raw": "assets/raw/icon_mead.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.794Z",
+      "file": "assets/conformed/icon_mead.png"
+    },
+    {
+      "id": "icon_torch",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a burning torch with orange flame",
+      "raw": "assets/raw/icon_torch.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.795Z",
+      "file": "assets/conformed/icon_torch.png"
+    },
+    {
+      "id": "icon_raindrop",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a glass bottle holding a blue raindrop",
+      "raw": "assets/raw/icon_raindrop.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.796Z",
+      "file": "assets/conformed/icon_raindrop.png"
+    },
+    {
+      "id": "icon_nozzle",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a brass water sprinkler nozzle with blue drops",
+      "raw": "assets/raw/icon_nozzle.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.797Z",
+      "file": "assets/conformed/icon_nozzle.png"
+    },
+    {
+      "id": "icon_clover",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a bright green four-leaf clover",
+      "raw": "assets/raw/icon_clover.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.798Z",
+      "file": "assets/conformed/icon_clover.png"
+    },
+    {
+      "id": "icon_luckystar",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a shining golden five-pointed lucky star",
+      "raw": "assets/raw/icon_luckystar.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.798Z",
+      "file": "assets/conformed/icon_luckystar.png"
+    },
+    {
+      "id": "icon_wristband",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a woven straw wristband with red string",
+      "raw": "assets/raw/icon_wristband.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.799Z",
+      "file": "assets/conformed/icon_wristband.png"
+    },
+    {
+      "id": "icon_dew",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a clear dew drop on a tiny green leaf",
+      "raw": "assets/raw/icon_dew.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.800Z",
+      "file": "assets/conformed/icon_dew.png"
+    },
+    {
+      "id": "icon_horn",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a curved golden harvest horn with wheat",
+      "raw": "assets/raw/icon_horn.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-24T16:34:40.800Z",
+      "file": "assets/conformed/icon_horn.png"
     }
   ],
   "model": "flux_2_klein_4b_q8p.ckpt",
