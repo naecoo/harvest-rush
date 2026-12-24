@@ -47,7 +47,8 @@ npm run preview  # 预览构建产物
 - **反馈**：伤害飘字（暴击金色）、击退、受击闪白、顿帧、屏震、受击红屏、波次横幅、攻击预警线、精英金色光环、Boss 阶段切换爆发
 - **音效 & BGM**：纯 WebAudio 程序化合成，包含战斗音效与轻快循环 BGM，支持静音
 - **像素美术**：核心 35 张精灵（4 角色 / 5 小怪 / 2 Boss / 8 武器图标 / 16 道具图标）+ **16 张角色动作帧**（每名角色 行走×2 / 攻击 / 受击，img2img 基于基准图生成）由本地 **Draw Things · FLUX.2 [klein] 4B** 生成 → 脚本去背/缩放/调色板量化/描边后接入（`assets/conformed/`，覆盖同名程序化帧）；场景草地/装饰/特效仍程序化生成
-- **像素字体**：Fusion Pixel 12px（SIL OFL 1.1），通过 `subset-font` 脚本按游戏用字裁剪，子集约 21KB（源 936KB）
+- **UI 重设计**：浅色纸感面板 + 统一圆角/柔和投影 + 绿色/琥珀双主色；DOM 文本改用系统无衬线字体（修复像素字体缩放导致的中文发糊/眼花）；主菜单角色立绘卡、模式胶囊、焦点可见样式、安全区 insets、HUD 脏检查按需更新、事件驱动弹窗聚焦
+- **像素字体**：Fusion Pixel 12px（SIL OFL 1.1）子集脚本保留在 `scripts/build-font.mjs`（DOM UI 不再使用像素字体，避免小字号发糊；游戏内伤害飘字仍用自绘位图数字）
 
 ## 技术要点
 
@@ -69,6 +70,7 @@ npm run build    # 自动执行 prebuild（重新生成字体子集）后构建
 - 源字体：`assets/fonts/fusion-pixel-12px-proportional-zh_hans.woff2`（Fusion Pixel，OFL 1.1，见 `assets/fonts/OFL.txt`）
 - 脚本：`scripts/build-font.mjs`，自动收集界面与代码中出现的中文/ASCII/标点，输出仅 21KB 的 WOFF2 子集
 - 修改游戏文案后重新执行 `npm run fonts` 即可（`npm run build` 已自动包含）
+- 注意：当前 DOM UI 用系统无衬线字体保证中文清晰，不再引用 `pixel.woff2`；如需重新启用像素字体，在 `style.css` 加回 `@font-face` 并调整 `--font` 即可
 
 ### 目录结构
 

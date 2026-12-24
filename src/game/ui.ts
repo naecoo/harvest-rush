@@ -225,8 +225,8 @@ export class Ui {
         <div class="stats stats-compact">${rows}</div>
         <div class="pause-actions">
           <button class="btn primary" id="btn-resume">继续</button>
-          <button class="btn" id="btn-settings-pause">设置</button>
-          <button class="btn" id="btn-restart">重新开始</button>
+          <button class="btn ghost" id="btn-settings-pause">设置</button>
+          <button class="btn ghost" id="btn-restart">重新开始</button>
         </div>
       </div>
     `;
@@ -259,6 +259,11 @@ export class Ui {
     if (this.overlay.classList.contains('hidden')) {
       this.overlay.classList.add('animate');
       this.overlay.classList.remove('hidden');
+      // 打开界面时聚焦首个可用按钮（键盘/手柄可导航）
+      setTimeout(() => {
+        if (this.overlay.classList.contains('hidden')) return;
+        this.overlay.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus({ preventScroll: true });
+      }, 0);
     } else {
       this.overlay.classList.remove('animate');
     }
@@ -290,13 +295,15 @@ export class Ui {
     this.hud.classList.add('hidden');
     this.showOverlay();
     const chars = view.chars
-      .map(
-        (c) => `
+      .map((c) => {
+        const portrait = c.id === 'ahe' ? 'player' : `char_${c.id}`;
+        return `
       <button class="char ${c.selected ? 'selected' : ''} ${c.unlocked ? '' : 'locked'}" data-id="${c.id}">
+        <span class="char-portrait">${this.iconFrame(portrait, 1.35)}</span>
         <span class="char-name">${c.name}</span>
-        ${c.unlocked ? '' : `<span class="char-cost">${c.cost}</span>`}
-      </button>`,
-      )
+        ${c.unlocked ? '' : `<span class="char-cost">${c.cost} 徽章</span>`}
+      </button>`;
+      })
       .join('');
     const modes = view.modes
       .map(
@@ -398,6 +405,7 @@ export class Ui {
   }
 
   hideOverlay() {
+    (document.activeElement as HTMLElement | null)?.blur?.();
     this.overlay.classList.remove('animate');
     this.overlay.classList.add('hidden');
     this.overlay.innerHTML = '';
@@ -496,21 +504,40 @@ export class Ui {
     this.overlay.querySelector('#btn-menu')?.addEventListener('click', () => this.cb.onMenu());
   }
 
+  private hudCache: Record<string, string> = {};
+
+  private hudText(key: string, el: HTMLElement, text: string) {
+    if (this.hudCache[key] === text) return;
+    this.hudCache[key] = text;
+    el.textContent = text;
+  }
+
+  private hudWidth(key: string, el: HTMLElement, pct: number) {
+    const v = `${pct}%`;
+    if (this.hudCache[key] === v) return;
+    this.hudCache[key] = v;
+    el.style.width = v;
+  }
+
   updateHud(s: HudState) {
     const hpPct = Math.max(0, Math.min(100, (s.hp / s.maxHp) * 100));
-    this.hpFill.style.width = `${hpPct}%`;
+    this.hudWidth('hpW', this.hpFill, hpPct);
     if (hpPct > this.hpLag) this.hpLag = hpPct;
     else this.hpLag = Math.max(hpPct, this.hpLag - 0.012);
-    this.hpLagEl.style.width = `${this.hpLag}%`;
-    this.hpText.textContent = `${Math.ceil(Math.max(0, s.hp))} / ${Math.round(s.maxHp)}`;
+    this.hudWidth('hpLagW', this.hpLagEl, this.hpLag);
+    this.hudText('hpT', this.hpText, `${Math.ceil(Math.max(0, s.hp))} / ${Math.round(s.maxHp)}`);
     const xpPct = Math.max(0, Math.min(100, (s.xp / s.xpNeed) * 100));
-    this.xpFill.style.width = `${xpPct}%`;
-    this.xpText.textContent = `Lv.${s.level}`;
-    this.waveText.textContent = s.waveTotal > 0 ? `第 ${s.wave} / ${s.waveTotal} 波` : `第 ${s.wave} 波`;
-    this.waveTimer.textContent = s.isBoss ? '击败 BOSS' : `${Math.max(0, Math.ceil(s.timeLeft))}s`;
-    this.matText.textContent = `${Math.floor(s.materials)}`;
-    this.dashFill.style.width = `${Math.round(s.dashPct * 100)}%`;
-    this.dashFill.parentElement?.classList.toggle('ready', s.dashPct >= 0.999);
+    this.hudWidth('xpW', this.xpFill, xpPct);
+    this.hudText('xpT', this.xpText, `Lv.${s.level}`);
+    this.hudText('waveT', this.waveText, s.waveTotal > 0 ? `第 ${s.wave} / ${s.waveTotal} 波` : `第 ${s.wave} 波`);
+    this.hudText('waveTimer', this.waveTimer, s.isBoss ? '击败 BOSS' : `${Math.max(0, Math.ceil(s.timeLeft))}s`);
+    this.hudText('mat', this.matText, `${Math.floor(s.materials)}`);
+    this.hudWidth('dashW', this.dashFill, Math.round(s.dashPct * 100));
+    const readyNow = s.dashPct >= 0.999;
+    if (this.hudCache.dashReady !== String(readyNow)) {
+      this.hudCache.dashReady = String(readyNow);
+      this.dashFill.parentElement?.classList.toggle('ready', readyNow);
+    }
     const sig = s.weapons.map((w) => `${w.name}${w.level}`).join('|');
     if (sig !== this.weaponSig) {
       this.weaponSig = sig;
@@ -519,10 +546,14 @@ export class Ui {
         .join('');
     }
     if (s.boss) {
-      this.bossWrap.classList.remove('hidden');
-      this.bossName.textContent = s.boss.name;
-      this.bossFill.style.width = `${Math.max(0, Math.min(100, (s.boss.hp / s.boss.maxHp) * 100))}%`;
-    } else {
+      if (this.hudCache.bossOn !== '1') {
+        this.hudCache.bossOn = '1';
+        this.bossWrap.classList.remove('hidden');
+      }
+      this.hudText('bossName', this.bossName, s.boss.name);
+      this.hudWidth('bossW', this.bossFill, Math.max(0, Math.min(100, (s.boss.hp / s.boss.maxHp) * 100)));
+    } else if (this.hudCache.bossOn !== '0') {
+      this.hudCache.bossOn = '0';
       this.bossWrap.classList.add('hidden');
     }
   }
