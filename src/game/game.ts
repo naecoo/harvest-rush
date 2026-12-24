@@ -1,4 +1,4 @@
-import { ARENA_W, ARENA_H, type Renderer } from '../render/renderer';
+import { ARENA_W, ARENA_H, VIEW_W, VIEW_H, type Renderer } from '../render/renderer';
 import type { Input } from '../core/input';
 import type { Sfx } from '../core/audio';
 import {
@@ -29,7 +29,7 @@ import {
 import { Ui, type ShopView, type EndView, type MenuView, type CompendiumView } from './ui';
 import { storage } from '../platform/storage';
 import { mulberry32 } from './rng';
-import { armorDamage, resolveHit, bossPhaseFor, wetSlowFactor } from './rules';
+import { armorDamage, resolveHit, bossPhaseFor, wetSlowFactor, steerAxis } from './rules';
 import { resolvePlayerFrame, type PlayerAnimKind } from './playerAnim';
 import { resolveEnemyFrame, type EnemyAnimKind } from './enemyAnim';
 
@@ -890,6 +890,16 @@ export class Game {
     if (this.settings.shake) this.renderer.zoomPunch(amount);
   }
 
+  /** 输入方向：键盘/手柄/触屏/鼠标（按住左键朝光标）统一入口 */
+  private steerDir(): { x: number; y: number } {
+    const ax = this.input.axis();
+    if (ax.x !== 0 || ax.y !== 0) return ax;
+    const p = this.player;
+    const target = this.input.mouseWorldTarget(this.renderer.camX, this.renderer.camY, VIEW_W, VIEW_H);
+    if (target) return steerAxis(target.x, target.y, p.x, p.y, 6);
+    return { x: 0, y: 0 };
+  }
+
   private tryDash() {
     const p = this.player;
     if (p.dashCd > 0 || p.dashTime > 0) return;
@@ -897,8 +907,15 @@ export class Game {
     let dx = ax.x;
     let dy = ax.y;
     if (dx === 0 && dy === 0) {
-      dx = p.faceLeft ? -1 : 1;
-      dy = 0;
+      const target = this.input.mouseWorldTarget(this.renderer.camX, this.renderer.camY, VIEW_W, VIEW_H, true);
+      const m = target ? steerAxis(target.x, target.y, p.x, p.y, 6) : { x: 0, y: 0 };
+      if (m.x !== 0 || m.y !== 0) {
+        dx = m.x;
+        dy = m.y;
+      } else {
+        dx = p.faceLeft ? -1 : 1;
+        dy = 0;
+      }
     }
     const len = Math.hypot(dx, dy) || 1;
     p.dashDirX = dx / len;
@@ -1427,7 +1444,7 @@ export class Game {
     p.dashCd = Math.max(0, p.dashCd - dt);
     p.attackTimer = Math.max(0, p.attackTimer - dt);
     p.hurtTimer = Math.max(0, p.hurtTimer - dt);
-    const ax = this.input.axis();
+    const ax = this.steerDir();
     const speed = 120 * p.stats.moveSpeed;
     p.moving = ax.x !== 0 || ax.y !== 0;
     if (p.dashTime > 0) {
@@ -1463,7 +1480,7 @@ export class Game {
     } else if (p.moving) {
       p.x += ax.x * speed * dt;
       p.y += ax.y * speed * dt;
-      if (ax.x !== 0) p.faceLeft = ax.x < 0;
+      if (Math.abs(ax.x) > 0.25) p.faceLeft = ax.x < 0;
       p.moveTime += dt;
       p.stepTimer -= dt;
       if (p.stepTimer <= 0) {

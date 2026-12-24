@@ -51,3 +51,12 @@ export function hpPercent(hp: number, maxHp: number): number {
   if (maxHp <= 0) return 0;
   return clamp((hp / maxHp) * 100, 0, 100);
 }
+
+/** 朝目标点移动的归一化方向（鼠标按住时的单手操作）；距离小于死区返回 0 */
+export function steerAxis(tx: number, ty: number, px: number, py: number, deadzone = 6): { x: number; y: number } {
+  const dx = tx - px;
+  const dy = ty - py;
+  const d = Math.hypot(dx, dy);
+  if (d <= deadzone) return { x: 0, y: 0 };
+  return { x: dx / d, y: dy / d };
+}

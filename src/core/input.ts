@@ -12,6 +12,10 @@ export class Input {
   onPress: ((code: string) => void) | null = null;
   onTouchDash: (() => void) | null = null;
 
+  private mouseDown = false;
+  private mouseX = 0;
+  private mouseY = 0;
+
   private touchId: number | null = null;
   private touchStartX = 0;
   private touchStartY = 0;
@@ -31,7 +35,11 @@ export class Input {
     target.addEventListener('keyup', (e) => {
       this.down.delete(e.code);
     });
-    target.addEventListener('blur', () => this.down.clear());
+    target.addEventListener('blur', () => {
+      this.down.clear();
+      this.mouseDown = false;
+    });
+    target.addEventListener('contextmenu', (e) => e.preventDefault());
 
     target.addEventListener('pointerdown', (e) => this.onPointerDown(e as PointerEvent));
     target.addEventListener('pointermove', (e) => this.onPointerMove(e as PointerEvent));
@@ -54,7 +62,21 @@ export class Input {
   }
 
   private onPointerDown(e: PointerEvent) {
-    if (e.pointerType === 'mouse') return;
+    if (e.pointerType === 'mouse') {
+      this.mouseX = e.clientX;
+      this.mouseY = e.clientY;
+      const el = e.target as HTMLElement | null;
+      if (el && el.closest('button, a, input, .overlay')) return;
+      if (e.button === 0) {
+        this.mouseDown = true;
+        e.preventDefault();
+      } else if (e.button === 2) {
+        // 右键 = 冲刺（对应当前朝向或鼠标目标方向）
+        e.preventDefault();
+        this.onPress?.('Space');
+      }
+      return;
+    }
     document.body.classList.add('touch-mode');
     const el = e.target as HTMLElement | null;
     if (el && el.closest('#dash-btn')) {
@@ -81,6 +103,11 @@ export class Input {
   }
 
   private onPointerMove(e: PointerEvent) {
+    if (e.pointerType === 'mouse') {
+      this.mouseX = e.clientX;
+      this.mouseY = e.clientY;
+      return;
+    }
     if (this.touchId !== e.pointerId) return;
     const dx = e.clientX - this.touchStartX;
     const dy = e.clientY - this.touchStartY;
@@ -97,12 +124,33 @@ export class Input {
   }
 
   private onPointerUp(e: PointerEvent) {
+    if (e.pointerType === 'mouse') {
+      if (e.button === 0) this.mouseDown = false;
+      return;
+    }
     if (this.touchId !== e.pointerId) return;
     this.touchId = null;
     this.joyX = 0;
     this.joyY = 0;
     const base = document.getElementById('joy-base');
     if (base) base.style.display = 'none';
+  }
+
+  get isMouseDown() {
+    return this.mouseDown;
+  }
+
+  /** 鼠标左键按住时，把光标位置换算成世界坐标目标点；未按住返回 null */
+  mouseWorldTarget(camX: number, camY: number, viewW: number, viewH: number, force = false): { x: number; y: number } | null {
+    if (!force && !this.mouseDown) return null;
+    const rect = this.stageRect();
+    if (!rect.width || !rect.height) return null;
+    const nx = (this.mouseX - rect.left) / rect.width;
+    const ny = (this.mouseY - rect.top) / rect.height;
+    return {
+      x: camX + (nx - 0.5) * viewW,
+      y: camY - (ny - 0.5) * viewH,
+    };
   }
 
   isDown(...codes: string[]) {
