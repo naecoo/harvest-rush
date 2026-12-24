@@ -224,6 +224,9 @@ interface ScarecrowUnit {
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
+/** 临时开发开关：为 true 时开放全部角色与模式（不做徽章/通关前置校验），正式发布前可改回 false */
+const UNLOCK_ALL = true;
+
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -382,14 +385,14 @@ export class Game {
       id: c.id,
       name: c.name,
       cost: c.cost,
-      unlocked: this.unlocked.has(c.id),
+      unlocked: UNLOCK_ALL || this.unlocked.has(c.id),
       selected: this.selectedChar === c.id,
     }));
     const sel = CHARACTERS.find((c) => c.id === this.selectedChar) ?? CHARACTERS[0];
     const modes = MODES.map((m) => ({
       id: m.id,
       name: m.name,
-      unlocked: this.wins >= m.winReq,
+      unlocked: UNLOCK_ALL || this.wins >= m.winReq,
       selected: this.mode === m.id,
     }));
     const selMode = MODES.find((m) => m.id === this.mode) ?? MODES[0];
@@ -414,7 +417,7 @@ export class Game {
   selectMode(id: string) {
     if (this.state !== 'menu') return;
     const m = MODES.find((x) => x.id === id);
-    if (!m || this.wins < m.winReq) return;
+    if (!m || (!UNLOCK_ALL && this.wins < m.winReq)) return;
     this.mode = m.id;
     this.saveMeta();
     this.showMenuView();
@@ -490,11 +493,13 @@ export class Game {
     const ch = CHARACTERS.find((c) => c.id === id);
     if (!ch) return;
     if (!this.unlocked.has(id)) {
-      if (this.badges < ch.cost) return;
-      this.badges -= ch.cost;
+      if (!UNLOCK_ALL) {
+        if (this.badges < ch.cost) return;
+        this.badges -= ch.cost;
+        this.sfx.unlock();
+        this.sfx.buy();
+      }
       this.unlocked.add(id);
-      this.sfx.unlock();
-      this.sfx.buy();
     }
     this.selectedChar = id;
     this.saveMeta();
@@ -539,11 +544,11 @@ export class Game {
       /* ignore */
     }
     for (const c of CHARACTERS) {
-      if (c.cost === 0) this.unlocked.add(c.id);
+      if (c.cost === 0 || UNLOCK_ALL) this.unlocked.add(c.id);
     }
     if (!this.unlocked.has(this.selectedChar)) this.selectedChar = 'ahe';
     const mdef = MODES.find((m) => m.id === this.mode);
-    if (!mdef || this.wins < mdef.winReq) this.mode = 'normal';
+    if (!mdef || (!UNLOCK_ALL && this.wins < mdef.winReq)) this.mode = 'normal';
   }
 
   private saveMeta() {
