@@ -78,6 +78,7 @@ body {
 #hud {
   position: absolute;
   inset: 0;
+  z-index: 1;
 }
 
 .hud-tl {
@@ -310,6 +311,7 @@ body {
 .overlay {
   position: absolute;
   inset: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -429,17 +431,17 @@ body {
 /* ───────── Menu ───────── */
 
 .menu-panel {
-  width: min(35em, 94%);
+  width: min(38em, 95%);
   text-align: center;
-  padding: 1.6em 1.9em 1.75em;
+  padding: 1.7em 2em 1.85em;
 }
 
 .title {
   margin: 0 0 0.25em;
-  font-size: 2.65em;
+  font-size: 2.8em;
   font-weight: 900;
   letter-spacing: 0.06em;
-  line-height: 1.1;
+  line-height: 1.08;
   color: #e4572e;
   background: linear-gradient(180deg, #ff7a45 0%, #e4562c 55%, #c7431f 100%);
   -webkit-background-clip: text;
@@ -451,8 +453,8 @@ body {
 .char-row {
   display: flex;
   justify-content: center;
-  gap: 0.55em;
-  margin-top: 0.25em;
+  gap: 0.7em;
+  margin-top: 0.35em;
 }
 
 .char {
@@ -460,14 +462,15 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.12em;
-  min-width: 6.4em;
-  padding: 0.55em 0.5em 0.5em;
+  gap: 0.16em;
+  min-width: 7.1em;
+  padding: 0.6em 0.5em 0.55em;
   font-family: inherit;
+  font-size: 1em;
   color: var(--ink);
   background: #fffdf8;
   border: 0.14em solid #e9d9ba;
-  border-radius: 0.95em;
+  border-radius: 1.05em;
   box-shadow: 0 0.2em 0.35em rgba(70, 50, 20, 0.12);
   cursor: pointer;
   pointer-events: auto;
@@ -504,7 +507,7 @@ body {
 }
 
 .char-portrait {
-  height: 3.2em;
+  height: 3.5em;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -523,8 +526,8 @@ body {
 }
 
 .char-desc {
-  margin-top: 0.5em;
-  font-size: 0.74em;
+  margin-top: 0.7em;
+  font-size: 0.78em;
   font-weight: 500;
   color: var(--ink-soft);
   letter-spacing: 0.01em;
@@ -536,8 +539,10 @@ body {
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.35em 0.4em;
-  margin-top: 0.6em;
+  gap: 0.4em 0.45em;
+  margin-top: 0.9em;
+  padding-top: 1em;
+  border-top: 0.1em solid var(--line-soft);
 }
 
 .row-label {
@@ -578,15 +583,15 @@ body {
 }
 
 .mode-desc {
-  margin-top: 0.45em;
-  font-size: 0.7em;
+  margin-top: 0.55em;
+  font-size: 0.72em;
   color: #8c8067;
   min-height: 1.1em;
 }
 
 .menu-meta {
-  margin-top: 0.25em;
-  font-size: 0.68em;
+  margin-top: 0.3em;
+  font-size: 0.7em;
   font-weight: 600;
   color: var(--muted);
 }
@@ -595,8 +600,8 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.6em;
-  margin-top: 1.05em;
+  gap: 0.65em;
+  margin-top: 1.15em;
 }
 
 /* ───────── Cards (shop & level up) ───────── */
@@ -699,6 +704,7 @@ body {
 .card.boon {
   cursor: pointer;
   pointer-events: auto;
+  font-size: 1em;
   align-items: center;
   text-align: center;
   gap: 0.32em;
@@ -953,6 +959,7 @@ body {
 
 .wave-banner {
   position: absolute;
+  z-index: 5;
   left: 50%;
   top: 22%;
   transform: translate(-50%, -50%);
@@ -1007,6 +1014,7 @@ body {
 /* 受击红屏闪烁 */
 #hurt-flash {
   position: absolute;
+  z-index: 20;
   inset: 0;
   pointer-events: none;
   opacity: 0;
@@ -1029,6 +1037,9 @@ body {
 /* ───────── Touch controls ───────── */
 
 #touch-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
   display: none;
 }
 

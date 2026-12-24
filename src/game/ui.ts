@@ -299,7 +299,7 @@ export class Ui {
         const portrait = c.id === 'ahe' ? 'player' : `char_${c.id}`;
         return `
       <button class="char ${c.selected ? 'selected' : ''} ${c.unlocked ? '' : 'locked'}" data-id="${c.id}">
-        <span class="char-portrait">${this.iconFrame(portrait, 1.35)}</span>
+        <span class="char-portrait">${this.iconFrame(portrait, 1.45)}</span>
         <span class="char-name">${c.name}</span>
         ${c.unlocked ? '' : `<span class="char-cost">${c.cost} 徽章</span>`}
       </button>`;
