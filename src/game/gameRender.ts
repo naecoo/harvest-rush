@@ -59,8 +59,43 @@ export function renderGame(renderer: Renderer, ui: Ui, view: RenderWorld, dt: nu
     for (const d of view.decor) {
       batch.push({ frame: d.frame, x: d.x, y: d.y, w: d.w, h: d.h, order: -1000 - d.y * 0.01 });
     }
-    for (const d of view.regionDecor[view.currentRegion || 'spring'] ?? []) {
+    const curRegion = view.currentRegion || 'spring';
+    for (const d of view.regionDecor[curRegion] ?? []) {
       batch.push({ frame: d.frame, x: d.x, y: d.y, w: d.w, h: d.h, order: -999 - d.y * 0.01 });
+    }
+    // 夏 / 月 池塘动态水波与水面闪光
+    if (curRegion === 'summer' || curRegion === 'moon') {
+      const ponds = (view.regionDecor[curRegion] ?? []).filter((d) => d.frame === 'pond');
+      for (let pi = 0; pi < ponds.length; pi++) {
+        const p = ponds[pi];
+        for (let k = 0; k < 3; k++) {
+          const period = 2.6 + k * 0.75;
+          const phase = (view.time / period + pi * 0.37 + k * 0.29) % 1;
+          const alpha = Math.sin(phase * Math.PI) * (curRegion === 'moon' ? 0.2 : 0.26);
+          const size = p.w * (0.2 + phase * 0.7);
+          batch.push({
+            frame: 'ring',
+            x: p.x + Math.sin(pi * 1.7 + k) * p.w * 0.04,
+            y: p.y + p.h * 0.06,
+            w: size,
+            h: size * 0.44,
+            alpha,
+            tint: curRegion === 'moon' ? 0xd9c9ff : 0xd9f6ff,
+            order: -995 - p.y * 0.01 + k * 0.01,
+          });
+        }
+        const tw = 0.5 + 0.5 * Math.sin(view.time * 1.8 + pi * 2.1);
+        batch.push({
+          frame: 'spark',
+          x: p.x + Math.cos(view.time * 0.7 + pi) * p.w * 0.24,
+          y: p.y + p.h * 0.04 + Math.sin(view.time * 1.1 + pi * 1.3) * p.h * 0.12,
+          w: 2.4,
+          h: 2.4,
+          alpha: 0.12 + 0.34 * tw,
+          tint: curRegion === 'moon' ? 0xf2e8ff : 0xffffff,
+          order: -994 - p.y * 0.01,
+        });
+      }
     }
 
     // 火焰区域
@@ -224,6 +259,49 @@ export function renderGame(renderer: Renderer, ui: Ui, view: RenderWorld, dt: nu
           tint: 0xffd75e,
           order: -e.y - 0.3,
         });
+      }
+      // Boss 阶段光环：二阶段橙焰，三阶段金穗双环 + 环绕光点
+      if (e.boss && e.bossPhase >= 2) {
+        const ph = e.bossPhase;
+        const pulse = 0.5 + 0.5 * Math.sin(view.time * (ph >= 3 ? 7 : 5) + e.phase);
+        const ar = e.radius * (4.9 + pulse * 0.6);
+        batch.push({
+          frame: 'ring',
+          x: e.x,
+          y: e.y - e.radius * 0.35,
+          w: ar,
+          h: ar * 0.58,
+          alpha: (ph >= 3 ? 0.42 : 0.3) + pulse * 0.16,
+          tint: ph >= 3 ? 0xff7a3c : 0xffb04a,
+          order: -e.y - 0.35,
+        });
+        if (ph >= 3) {
+          const ar2 = e.radius * (6.2 + pulse * 0.5);
+          batch.push({
+            frame: 'ring',
+            x: e.x,
+            y: e.y - e.radius * 0.35,
+            w: ar2,
+            h: ar2 * 0.5,
+            alpha: 0.22 + pulse * 0.12,
+            tint: 0xffe58a,
+            rot: view.time * 0.8,
+            order: -e.y - 0.36,
+          });
+          for (let k = 0; k < 3; k++) {
+            const ang = view.time * 1.6 + k * ((Math.PI * 2) / 3);
+            batch.push({
+              frame: 'spark',
+              x: e.x + Math.cos(ang) * e.radius * 2.4,
+              y: e.y - e.radius * 0.2 + Math.sin(ang) * e.radius * 1.2,
+              w: 4,
+              h: 4,
+              alpha: 0.55 + 0.3 * Math.sin(view.time * 9 + k),
+              tint: k === 0 ? 0xfff3a8 : 0xffc75f,
+              order: -e.y + 0.4,
+            });
+          }
+        }
       }
       batch.push({
         frame: 'shadow',
@@ -480,7 +558,8 @@ export function renderGame(renderer: Renderer, ui: Ui, view: RenderWorld, dt: nu
       const reg = view.currentRegion || 'spring';
       const sfFrame = reg === 'spring' ? 'petal' : reg === 'summer' ? 'leaf' : reg === 'autumn' ? 'leaf' : reg === 'winter' ? 'flake' : 'firefly';
       const sfTint = reg === 'summer' ? 0x9bd86b : reg === 'autumn' ? 0xffb347 : reg === 'moon' ? 0xfff3a8 : undefined;
-      for (let i = 0; i < 9; i++) {
+      const driftCount = reg === 'spring' ? 10 : reg === 'summer' ? 8 : reg === 'autumn' ? 13 : reg === 'winter' ? 14 : 13;
+      for (let i = 0; i < driftCount; i++) {
         const speed = reg === 'moon' ? -9 : 22 + (i % 3) * 7;
         const px = cx + Math.sin(view.time * 0.5 + i * 1.9) * 55 + (((i * 97) % 460) - 230);
         const span = 300;

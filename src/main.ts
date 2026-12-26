@@ -39,6 +39,7 @@ const ui = new Ui(uiRoot, {
   onCloseCompendium: () => game.closeCompendium(),
   onOpenHelp: () => game.openHelp(),
   onCloseHelp: () => game.closeHelp(),
+  onUiSound: (kind) => (kind === 'move' ? sfx.uiMove() : sfx.uiClick()),
 });
 
 ui.setIconAtlas(renderer.atlas.frames, renderer.atlas.canvas);

@@ -45,5 +45,18 @@ test('美术资源完整性：武器/道具图标与敌人基准帧都有配方/
     const rel = a.file ?? `assets/conformed/${a.id}.png`;
     assert.ok(fs.existsSync(path.join(root, rel)), 'missing conformed file ' + rel);
   }
-  assert.ok(manifest.assets.length >= 100);
+  assert.ok(manifest.assets.length >= 106);
+});
+
+test('终 Boss 金穗动作帧与角色冲刺帧配方/成品齐全', () => {
+  for (const kind of ['walk1', 'walk2', 'attack', 'hurt']) {
+    const id = 'boss_kingsui_' + kind;
+    assert.ok(recipeIds.has(id), 'recipe ' + id);
+    assert.ok(manifestIds.has(id), 'manifest ' + id);
+  }
+  for (const cid of ['ahe', 'laotian', 'xiaomi', 'daocao']) {
+    const id = `char_${cid}_dash`;
+    assert.ok(recipeIds.has(id), 'recipe ' + id);
+    assert.ok(manifestIds.has(id), 'manifest ' + id);
+  }
 });

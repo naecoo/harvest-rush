@@ -876,6 +876,7 @@ export class Game {
       this.hitStop = Math.max(this.hitStop, 0.05);
       this.sfx.explode();
       e.flash = 0.3;
+      this.sfx.setBossPhase(e.bossPhase);
     }
     return e.bossPhase;
   }

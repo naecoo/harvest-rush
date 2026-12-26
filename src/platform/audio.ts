@@ -37,6 +37,8 @@ const SFX_THROTTLE: Record<SfxName, number> = {
   buy: 0,
   gameOver: 0,
   win: 0,
+  uiMove: 45,
+  uiClick: 40,
 };
 
 const MAX_VOICES = 24;
@@ -61,6 +63,19 @@ export class WebAudioBackend implements GameAudio {
   private lastAt: Partial<Record<SfxName, number>> = {};
   private activeVoices = 0;
   private preloaded = false;
+
+  // Boss 阶段分层（程序化打击 + 高频弦乐，与 Boss BGM 同步节拍并汇入 musicBus）
+  private bossPhase = 0;
+  private bgmEpoch = 0;
+  private bossLayers: {
+    out: GainNode;
+    drums: GainNode;
+    strings: GainNode;
+    timer: number;
+    nextTime: number;
+    step: number;
+    stepDur: number;
+  } | null = null;
 
   private wantedMood: Mood | null = null;
   private currentMood: Mood | null = null;
@@ -202,6 +217,7 @@ export class WebAudioBackend implements GameAudio {
     this.currentAmbience = null;
     this.loadingMood = null;
     this.loadingAmbience = null;
+    this.bossPhase = 0;
     this.bgmToken++;
     this.ambToken++;
     const ctx = this.ctx;
@@ -209,8 +225,165 @@ export class WebAudioBackend implements GameAudio {
       if (this.bgm) this.fadeOutAndStop(ctx, this.bgm, 0.45);
       if (this.amb) this.fadeOutAndStop(ctx, this.amb, 0.45);
     }
+    this.stopBossLayers(ctx);
     this.bgm = null;
     this.amb = null;
+  }
+
+  // ───────── Boss 阶段叠加层 ─────────
+
+  setBossPhase(phase: number): void {
+    const p = Math.max(0, Math.min(3, Math.round(Number.isFinite(phase) ? phase : 0)));
+    if (p === this.bossPhase) return;
+    this.bossPhase = p;
+    const ctx = this.ctx;
+    if (!ctx) return;
+    if (!this.bossLayers) {
+      if (p >= 2 && this.currentMood === 'boss' && this.unlocked) {
+        this.startBossLayers(ctx, Math.max(ctx.currentTime, this.bgmEpoch || ctx.currentTime));
+      }
+      return;
+    }
+    const now = ctx.currentTime;
+    this.bossLayers.drums.gain.setTargetAtTime(p >= 2 ? 0.55 : 0, now, 0.18);
+    this.bossLayers.strings.gain.setTargetAtTime(p >= 3 ? 0.5 : 0, now, 0.18);
+  }
+
+  private startBossLayers(ctx: AudioContext, epoch: number): void {
+    if (this.bossLayers || !this.musicBus) return;
+    const out = ctx.createGain();
+    out.gain.value = 0.75;
+    out.connect(this.musicBus);
+    const drums = ctx.createGain();
+    drums.gain.value = this.bossPhase >= 2 ? 0.55 : 0;
+    drums.connect(out);
+    const strings = ctx.createGain();
+    strings.gain.value = this.bossPhase >= 3 ? 0.5 : 0;
+    strings.connect(out);
+    const stepDur = 60 / 144 / 4; // Boss BGM 144 BPM 十六分音符
+    const layers = { out, drums, strings, timer: 0, nextTime: epoch, step: 0, stepDur };
+    this.bossLayers = layers;
+    layers.timer = window.setInterval(() => this.scheduleBoss(ctx, layers), 40);
+    this.scheduleBoss(ctx, layers);
+  }
+
+  private scheduleBoss(
+    ctx: AudioContext,
+    layers: NonNullable<WebAudioBackend['bossLayers']>,
+  ): void {
+    if (this.bossLayers !== layers) return;
+    const now = ctx.currentTime;
+    // 若暂停/挂起后偏差过大则重新对齐到当前时刻
+    if (layers.nextTime < now - 0.25) {
+      layers.nextTime = now + 0.05;
+      layers.step = 0;
+    }
+    const horizon = now + 0.18;
+    while (layers.nextTime < horizon) {
+      const t = layers.nextTime;
+      const s = layers.step;
+      if (t >= now - 0.04) {
+        if (s % 4 === 0) this.layerKick(ctx, layers.drums, t, s % 16 === 0 ? 0.34 : 0.26);
+        if (s % 8 === 4) this.layerNoise(ctx, layers.drums, t, 0.1, 1900, 1.2, 0.09);
+        if (s % 2 === 0) this.layerNoise(ctx, layers.drums, t, s % 4 === 2 ? 0.035 : 0.022, 6200, 3.0, 0.022);
+        if (this.bossPhase >= 3 && s % 4 === 2) this.layerKick(ctx, layers.drums, t, 0.14);
+        if (this.bossPhase >= 3) {
+          const notes = [74, 77, 81, 84, 86, 84, 81, 77];
+          const m = notes[s % 8];
+          this.layerString(ctx, layers.strings, t, 440 * Math.pow(2, (m - 69) / 12), s % 8 === 0 ? 0.05 : 0.036);
+        }
+      }
+      layers.nextTime += layers.stepDur;
+      layers.step++;
+    }
+  }
+
+  private layerKick(ctx: AudioContext, dest: AudioNode, t: number, vol: number): void {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(128, t);
+    osc.frequency.exponentialRampToValueAtTime(44, t + 0.13);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    osc.connect(g).connect(dest);
+    osc.start(t);
+    osc.stop(t + 0.19);
+  }
+
+  private layerNoise(
+    ctx: AudioContext,
+    dest: AudioNode,
+    t: number,
+    vol: number,
+    freq: number,
+    q: number,
+    dur: number,
+  ): void {
+    const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = freq;
+    filter.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(filter).connect(g).connect(dest);
+    src.start(t);
+    src.stop(t + dur + 0.02);
+  }
+
+  private layerString(ctx: AudioContext, dest: AudioNode, t: number, freq: number, vol: number): void {
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 3600;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+    for (const detune of [-5, 5]) {
+      const osc = ctx.createOscillator();
+      osc.type = detune < 0 ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      osc.detune.value = detune;
+      osc.connect(filter);
+      osc.start(t);
+      osc.stop(t + 0.16);
+    }
+    filter.connect(g).connect(dest);
+  }
+
+  private stopBossLayers(ctx: AudioContext | null): void {
+    const layers = this.bossLayers;
+    if (!layers) return;
+    this.bossLayers = null;
+    window.clearInterval(layers.timer);
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      layers.drums.gain.cancelScheduledValues(now);
+      layers.strings.gain.cancelScheduledValues(now);
+      layers.drums.gain.setTargetAtTime(0, now, 0.05);
+      layers.strings.gain.setTargetAtTime(0, now, 0.05);
+      layers.out.gain.setTargetAtTime(0, now, 0.05);
+      setTimeout(() => {
+        try {
+          layers.out.disconnect();
+          layers.drums.disconnect();
+          layers.strings.disconnect();
+        } catch {
+          /* ignore */
+        }
+      }, 600);
+    } catch {
+      /* ignore */
+    }
   }
 
   private fadeOutAndStop(ctx: AudioContext, loop: ManagedLoop, dur: number): void {
@@ -232,6 +405,7 @@ export class WebAudioBackend implements GameAudio {
     const token = ++this.bgmToken;
     this.loadingMood = mood;
     this.currentMood = null;
+    this.stopBossLayers(ctx);
     if (this.bgm) {
       this.fadeOutAndStop(ctx, this.bgm, 0.5);
       this.bgm = null;
@@ -254,6 +428,8 @@ export class WebAudioBackend implements GameAudio {
     source.start(now);
     this.bgm = { source, gain };
     this.currentMood = mood;
+    this.bgmEpoch = now;
+    if (mood === 'boss') this.startBossLayers(ctx, now);
   }
 
   // ───────── 环境音 ─────────
@@ -367,6 +543,8 @@ export class WebAudioBackend implements GameAudio {
   buy(): void { this.play('buy'); }
   gameOver(): void { this.play('gameOver'); }
   win(): void { this.play('win'); }
+  uiMove(): void { this.play('uiMove'); }
+  uiClick(): void { this.play('uiClick'); }
 }
 
 let backend: GameAudio | null = null;

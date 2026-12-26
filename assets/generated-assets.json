@@ -1143,45 +1143,45 @@
     {
       "id": "enemy_snail_walk1",
       "kind": "anim",
-      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, big stretched-out stride, long soft body extended far forward out of its shell, head and eye stalks reaching ahead, foot rippling in a wave, leaning and lunging forward in clear motion, side view, plain solid light cream background, no text, no frame",
       "raw": "assets/raw/enemy_snail_walk1.png",
       "gen": [
         512,
         512
       ],
       "init": "enemy_snail",
-      "strength": 0.94,
+      "strength": 0.97,
       "target": [
         16,
         14
       ],
-      "status": "implemented",
+      "status": "conformed",
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T16:34:40.762Z",
+      "updatedAt": "2026-12-26T10:14:20.134Z",
       "file": "assets/conformed/enemy_snail_walk1.png"
     },
     {
       "id": "enemy_snail_walk2",
       "kind": "anim",
-      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, bouncy compressed stride, body pulled up tall and tucked, shell tilted back, head dipped low, eye stalks bent, foot curled under, opposite bouncing motion in mid-step, side view, plain solid light cream background, no text, no frame",
       "raw": "assets/raw/enemy_snail_walk2.png",
       "gen": [
         512,
         512
       ],
       "init": "enemy_snail",
-      "strength": 0.94,
+      "strength": 0.97,
       "target": [
         16,
         14
       ],
-      "status": "implemented",
+      "status": "conformed",
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T16:34:40.763Z",
+      "updatedAt": "2026-12-26T10:14:20.137Z",
       "file": "assets/conformed/enemy_snail_walk2.png"
     },
     {
@@ -1671,89 +1671,89 @@
     {
       "id": "char_ahe_dash",
       "kind": "anim",
-      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, high-speed dash pose sprinting toward the viewer, torso leaned far forward, one knee lifted high, other leg stretched far back, both arms swept straight behind the body, hat and neckerchief flying backward, strong running silhouette clearly different from a standing pose, energetic dynamic action, front view, full body, plain solid light cream background, no text, no frame",
       "raw": "assets/raw/char_ahe_dash.png",
       "gen": [
         512,
         640
       ],
       "init": "char_ahe",
-      "strength": 0.94,
+      "strength": 0.97,
       "target": [
         20,
         24
       ],
-      "status": "implemented",
+      "status": "conformed",
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T16:34:40.783Z",
+      "updatedAt": "2026-12-26T10:14:20.139Z",
       "file": "assets/conformed/char_ahe_dash.png"
     },
     {
       "id": "char_laotian_dash",
       "kind": "anim",
-      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, high-speed dash pose sprinting toward the viewer, torso leaned far forward, one knee lifted high, other leg stretched far back, both arms swept straight behind the body, hat and neckerchief flying backward, strong running silhouette clearly different from a standing pose, energetic dynamic action, front view, full body, plain solid light cream background, no text, no frame",
       "raw": "assets/raw/char_laotian_dash.png",
       "gen": [
         512,
         640
       ],
       "init": "char_laotian",
-      "strength": 0.94,
+      "strength": 0.97,
       "target": [
         20,
         24
       ],
-      "status": "implemented",
+      "status": "conformed",
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T16:34:40.784Z",
+      "updatedAt": "2026-12-26T10:14:20.140Z",
       "file": "assets/conformed/char_laotian_dash.png"
     },
     {
       "id": "char_xiaomi_dash",
       "kind": "anim",
-      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, high-speed dash pose sprinting toward the viewer, torso leaned far forward, one knee lifted high, other leg stretched far back, both arms swept straight behind the body, hat and neckerchief flying backward, strong running silhouette clearly different from a standing pose, energetic dynamic action, front view, full body, plain solid light cream background, no text, no frame",
       "raw": "assets/raw/char_xiaomi_dash.png",
       "gen": [
         512,
         640
       ],
       "init": "char_xiaomi",
-      "strength": 0.94,
+      "strength": 0.97,
       "target": [
         20,
         24
       ],
-      "status": "implemented",
+      "status": "conformed",
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T16:34:40.785Z",
+      "updatedAt": "2026-12-26T10:14:20.141Z",
       "file": "assets/conformed/char_xiaomi_dash.png"
     },
     {
       "id": "char_daocao_dash",
       "kind": "anim",
-      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, high-speed dash pose sprinting toward the viewer, torso leaned far forward, one knee lifted high, other leg stretched far back, both arms swept straight behind the body, hat and neckerchief flying backward, strong running silhouette clearly different from a standing pose, energetic dynamic action, front view, full body, plain solid light cream background, no text, no frame",
       "raw": "assets/raw/char_daocao_dash.png",
       "gen": [
         512,
         640
       ],
       "init": "char_daocao",
-      "strength": 0.94,
+      "strength": 0.97,
       "target": [
         20,
         24
       ],
-      "status": "implemented",
+      "status": "conformed",
       "generator": "draw-things@http://127.0.0.1:7860",
       "model": "flux_2_klein_4b_q8p.ckpt",
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
-      "updatedAt": "2026-12-24T16:34:40.786Z",
+      "updatedAt": "2026-12-26T10:14:20.143Z",
       "file": "assets/conformed/char_daocao_dash.png"
     },
     {
@@ -2135,6 +2135,94 @@
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
       "updatedAt": "2026-12-24T16:34:40.800Z",
       "file": "assets/conformed/icon_horn.png"
+    },
+    {
+      "id": "boss_kingsui_walk1",
+      "kind": "anim",
+      "prompt": "the same divine cute harvest goddess of golden wheat with chubby friendly face, long flowing golden hair made of wheat ears, a crown of wheat and sunflowers, flowing white and gold robe, holding a glowing golden wheat staff, radiant warm aura, walking forward, body leaning gracefully forward, one foot stepping ahead, robe and wheat-ear hair trailing behind, staff held forward like a walking stick, warm golden glow, side view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/boss_kingsui_walk1.png",
+      "gen": [
+        640,
+        640
+      ],
+      "init": "boss_kingsui",
+      "strength": 0.95,
+      "target": [
+        28,
+        28
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-26T10:14:20.144Z",
+      "file": "assets/conformed/boss_kingsui_walk1.png"
+    },
+    {
+      "id": "boss_kingsui_walk2",
+      "kind": "anim",
+      "prompt": "the same divine cute harvest goddess of golden wheat with chubby friendly face, long flowing golden hair made of wheat ears, a crown of wheat and sunflowers, flowing white and gold robe, holding a glowing golden wheat staff, radiant warm aura, lively walking stride with one foot stepping out and robe hem swinging wide to the side, sunflower crown tilted, wheat-ear hair streaming outward, staff raised at an angle, body swaying cheerfully, side view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/boss_kingsui_walk2.png",
+      "gen": [
+        640,
+        640
+      ],
+      "init": "boss_kingsui",
+      "strength": 0.99,
+      "target": [
+        28,
+        28
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-26T10:15:59.738Z",
+      "file": "assets/conformed/boss_kingsui_walk2.png"
+    },
+    {
+      "id": "boss_kingsui_attack",
+      "kind": "anim",
+      "prompt": "the same divine cute harvest goddess of golden wheat with chubby friendly face, long flowing golden hair made of wheat ears, a crown of wheat and sunflowers, flowing white and gold robe, holding a glowing golden wheat staff, radiant warm aura, attack pose, raising the glowing golden wheat staff high overhead, swirling golden wheat ears and seeds gathering around, bright radiant burst aura, robe billowing outward, stern determined expression, dynamic action, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/boss_kingsui_attack.png",
+      "gen": [
+        640,
+        640
+      ],
+      "init": "boss_kingsui",
+      "strength": 0.96,
+      "target": [
+        28,
+        28
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-26T10:14:20.147Z",
+      "file": "assets/conformed/boss_kingsui_attack.png"
+    },
+    {
+      "id": "boss_kingsui_hurt",
+      "kind": "anim",
+      "prompt": "the same divine cute harvest goddess of golden wheat with chubby friendly face, long flowing golden hair made of wheat ears, a crown of wheat and sunflowers, flowing white and gold robe, holding a glowing golden wheat staff, radiant warm aura, hurt recoil pose, flinching backward, eyes squeezed shut, staff tilted to one side, golden petals and wheat ears scattering, robe crumpled, surprised pained expression, plain solid light cream background, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/boss_kingsui_hurt.png",
+      "gen": [
+        640,
+        640
+      ],
+      "init": "boss_kingsui",
+      "strength": 0.95,
+      "target": [
+        28,
+        28
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-26T10:14:20.148Z",
+      "file": "assets/conformed/boss_kingsui_hurt.png"
     }
   ],
   "model": "flux_2_klein_4b_q8p.ckpt",

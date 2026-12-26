@@ -45,7 +45,7 @@ test('音频清单：7 首 BGM + 5 区域环境音 + 20 类音效文件齐全且
 
 test('音效清单与后端变体表保持一致，所有文件存在且非空', () => {
   const names = Object.keys(SFX_VARIANTS);
-  assert.equal(names.length, 20);
+  assert.equal(names.length, 22);
   assert.deepEqual(Object.keys(manifest.sfx).sort(), [...names].sort());
   let files = 0;
   for (const name of names) {
@@ -58,5 +58,5 @@ test('音效清单与后端变体表保持一致，所有文件存在且非空',
       files++;
     }
   }
-  assert.ok(files >= 38);
+  assert.equal(files, 44);
 });

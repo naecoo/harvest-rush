@@ -288,6 +288,8 @@ const SFX = {
   buy: [1],
   gameOver: [1],
   win: [1],
+  uiMove: [1, 2],
+  uiClick: [1, 2],
 };
 
 function buildSfx(name, v) {
@@ -458,6 +460,22 @@ function buildSfx(name, v) {
       tone(b, { start: 0.6, f: midi(88), dur: 0.9, type: 'sine', vol: 0.22, decay: 3 });
       tone(b, { start: 0.6, f: midi(79), dur: 0.9, type: 'tri', vol: 0.16, decay: 3 });
       reverb(b, 0.28, 95, 0.42);
+      return b;
+    }
+    case 'uiMove': {
+      const b = buf(0.09);
+      const f = 920 * jit(0.04);
+      tone(b, { f, to: f * 1.16, dur: 0.045, type: 'triangle', vol: 0.2, decay: 34 });
+      tone(b, { f: f * 2, dur: 0.025, type: 'sine', vol: 0.07, decay: 45 });
+      noise(b, { dur: 0.018, vol: 0.05, decay: 60, mode: 'hp', f: 3600, seed: s + 3 });
+      return b;
+    }
+    case 'uiClick': {
+      const b = buf(0.14);
+      const f = 640 * jit(0.03);
+      tone(b, { f, to: f * 1.28, dur: 0.06, type: 'triangle', vol: 0.26, decay: 25 });
+      tone(b, { start: 0.01, f: f * 2.1, to: f * 2.5, dur: 0.04, type: 'sine', vol: 0.11, decay: 38 });
+      noise(b, { dur: 0.022, vol: 0.08, decay: 52, mode: 'bp', f: 1900, q: 1.4, seed: s + 4 });
       return b;
     }
     default:

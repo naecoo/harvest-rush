@@ -222,10 +222,12 @@ function main() {
     }
   }
   const sprites = {};
-  const entries = recipe.entries.filter((e) => !only || only.has(e.id));
+  const allEntries = recipe.entries;
+  const entries = allEntries.filter((e) => !only || only.has(e.id));
   // group 共享缩放（同一角色的基准帧与动作帧用同一比例、底部对齐，避免忽大忽小）
+  // 注意：即使只 --only 部分帧，也要用整个 group 计算比例
   const prepared = new Map();
-  for (const entry of entries) {
+  for (const entry of allEntries) {
     const rawPath = path.join(RAW_DIR, `${entry.id}.png`);
     if (!fs.existsSync(rawPath)) continue;
     try {
@@ -237,10 +239,10 @@ function main() {
     }
   }
   const groupScale = {};
-  for (const entry of entries) {
+  for (const entry of allEntries) {
     if (!entry.group || groupScale[entry.group] !== undefined) continue;
     let sc = Infinity;
-    for (const e2 of entries) {
+    for (const e2 of allEntries) {
       if (e2.group !== entry.group) continue;
       const pr = prepared.get(e2.id);
       if (!pr) continue;

@@ -228,6 +228,7 @@ export function startWaveFlow(host: FlowHost, n: number): void {
     const region = regionForWave(n);
     host.sfx.startMusic(def?.boss ? 'boss' : region === 'spring' ? 'field' : region);
     host.sfx.setAmbience(region);
+    host.sfx.setBossPhase(def?.boss ? 1 : 0);
     const regionChanged = region !== host.currentRegion;
     host.currentRegion = region;
     host.renderer.setRegion(region);

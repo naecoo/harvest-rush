@@ -118,6 +118,7 @@ export interface UiCallbacks {
   onCloseCompendium: () => void;
   onOpenHelp: () => void;
   onCloseHelp: () => void;
+  onUiSound: (kind: 'move' | 'click') => void;
 }
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -198,10 +199,29 @@ export class Ui {
     this.focusCursor = $('#focus-cursor');
     $('#btn-pause').addEventListener('click', () => this.cb.onPause());
     this.muteBtn.addEventListener('click', () => this.cb.onToggleMute());
-    document.addEventListener('focusin', (e) => this.updateFocusMarker(e.target as HTMLElement | null));
+    document.addEventListener('focusin', (e) => {
+      const t = e.target as HTMLElement | null;
+      this.updateFocusMarker(t);
+      if (
+        t instanceof HTMLButtonElement &&
+        !t.disabled &&
+        this.root.contains(t) &&
+        (document.body.classList.contains('gamepad-on') || t.matches(':focus-visible'))
+      ) {
+        this.cb.onUiSound('move');
+      }
+    });
     document.addEventListener('focusout', () => {
       setTimeout(() => this.updateFocusMarker(document.activeElement as HTMLElement | null), 0);
     });
+    this.root.addEventListener(
+      'click',
+      (e) => {
+        const btn = (e.target as HTMLElement | null)?.closest?.('button');
+        if (btn instanceof HTMLButtonElement && !btn.disabled && this.root.contains(btn)) this.cb.onUiSound('click');
+      },
+      true,
+    );
     window.addEventListener('resize', () => this.updateFocusMarker(document.activeElement as HTMLElement | null));
     this.overlay.addEventListener('scroll', () => this.updateFocusMarker(document.activeElement as HTMLElement | null), true);
   }
@@ -484,9 +504,9 @@ export class Ui {
   showSettings(view: SettingsView) {
     this.showOverlay();
     const row = (label: string, key: string, on: boolean) => `
-      <div class="setting-row"><span>${label}</span><button class="toggle ${on ? 'on' : ''}" data-k="${key}">${on ? '开' : '关'}</button></div>`;
+      <div class="setting-row"><span>${label}</span><button type="button" class="toggle ${on ? 'on' : ''}" data-k="${key}" aria-label="${label}">${on ? '开' : '关'}</button></div>`;
     const volRow = (label: string, key: string, v: number) => `
-      <div class="setting-row"><span>${label}</span><button class="toggle ${v > 0 ? 'on' : ''}" data-k="${key}">${VOLUME_LABELS[v] ?? '中'}</button></div>`;
+      <div class="setting-row"><span>${label}</span><button type="button" class="toggle ${v > 0 ? 'on' : ''}" data-k="${key}" aria-label="${label}">${VOLUME_LABELS[v] ?? '中'}</button></div>`;
     this.overlay.innerHTML = `
       <div class="panel settings-panel">
         <div class="panel-title">设置</div>

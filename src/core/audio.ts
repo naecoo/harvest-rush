@@ -26,7 +26,9 @@ export type SfxName =
   | 'waveStart'
   | 'buy'
   | 'gameOver'
-  | 'win';
+  | 'win'
+  | 'uiMove'
+  | 'uiClick';
 
 /** 音量档位：0 关 / 1 低 / 2 中 / 3 高 */
 export const VOLUME_MAX = 3;
@@ -64,6 +66,8 @@ export const SFX_VARIANTS: Record<SfxName, number> = {
   buy: 1,
   gameOver: 1,
   win: 1,
+  uiMove: 2,
+  uiClick: 2,
 };
 
 export interface GameAudio {
@@ -78,6 +82,8 @@ export interface GameAudio {
   setAmbience(region: AmbienceId | null): void;
   /** 暂停时压低音乐（BGM/环境音） */
   setPaused(paused: boolean): void;
+  /** Boss 血条阶段（0 非 Boss / 1 / 2 / 3）：阶段 2 叠加鼓组，阶段 3 再叠加高频弦乐 */
+  setBossPhase(phase: number): void;
 
   mallet(): void;
   frisbee(): void;
@@ -99,4 +105,6 @@ export interface GameAudio {
   buy(): void;
   gameOver(): void;
   win(): void;
+  uiMove(): void;
+  uiClick(): void;
 }

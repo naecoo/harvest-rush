@@ -28,6 +28,79 @@ void main() {
 }
 `;
 
+const POST_VERT = /* glsl */ `#version 300 es
+out vec2 vUv;
+void main() {
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  vUv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}
+`;
+
+const POST_FRAG = /* glsl */ `#version 300 es
+precision mediump float;
+uniform sampler2D uScene;
+uniform vec2 uTexel;
+uniform vec3 uGrade;
+uniform float uVignette;
+uniform float uBloom;
+uniform float uTheme;
+uniform float uTime;
+in vec2 vUv;
+out vec4 outColor;
+
+vec3 bright(vec2 uv) {
+  vec3 c = texture(uScene, uv).rgb;
+  float lum = max(c.r, max(c.g, c.b));
+  return c * smoothstep(0.62, 0.96, lum);
+}
+
+void main() {
+  vec3 c = texture(uScene, vUv).rgb;
+  vec2 t = uTexel * 2.0;
+  vec3 bloom = bright(vUv + vec2(t.x, 0.0)) + bright(vUv - vec2(t.x, 0.0))
+    + bright(vUv + vec2(0.0, t.y)) + bright(vUv - vec2(0.0, t.y))
+    + bright(vUv + t) + bright(vUv - t)
+    + bright(vUv + vec2(t.x, -t.y)) + bright(vUv + vec2(-t.x, t.y));
+  bloom /= 8.0;
+  c += bloom * uBloom;
+  c *= uGrade;
+  c = clamp(c, 0.0, 1.0);
+  // 柔和对比曲线，避免平涂过灰
+  c = mix(c, c * c * (3.0 - 2.0 * c), 0.16);
+  // 月·花房：斜向月光光柱 + 轻微闪烁
+  if (uTheme > 3.5) {
+    float sway = 0.03 * sin(uTime * 0.35);
+    float coord = vUv.x * 0.85 + (1.0 - vUv.y) * 0.55;
+    float b1 = smoothstep(0.045, 0.0, abs(coord - 0.52 - sway));
+    float b2 = smoothstep(0.028, 0.0, abs(coord - 0.8 + sway * 0.7));
+    float beam = (b1 * 0.7 + b2 * 0.45) * smoothstep(0.0, 0.35, vUv.y) * (0.75 + 0.25 * sin(uTime * 0.8));
+    c += vec3(0.72, 0.68, 1.0) * beam * 0.085;
+  }
+  // 暗角
+  vec2 q = vUv - vec2(0.5);
+  q.x *= 1.12;
+  float vig = 1.0 - uVignette * smoothstep(0.34, 0.78, length(q));
+  c *= vig;
+  outColor = vec4(c, 1.0);
+}
+`;
+
+interface PostTheme {
+  grade: [number, number, number];
+  vignette: number;
+  bloom: number;
+  theme: number;
+}
+
+const POST_THEMES: Record<GrassTheme, PostTheme> = {
+  spring: { grade: [1.03, 1.01, 0.96], vignette: 0.16, bloom: 0.3, theme: 0 },
+  summer: { grade: [1.0, 1.03, 1.02], vignette: 0.14, bloom: 0.34, theme: 1 },
+  autumn: { grade: [1.05, 1.0, 0.93], vignette: 0.2, bloom: 0.36, theme: 2 },
+  winter: { grade: [0.97, 1.0, 1.05], vignette: 0.17, bloom: 0.3, theme: 3 },
+  moon: { grade: [0.96, 0.98, 1.08], vignette: 0.3, bloom: 0.5, theme: 4 },
+};
+
 function compileGround(gl: WebGL2RenderingContext, type: number, src: string): WebGLShader {
   const sh = gl.createShader(type)!;
   gl.shaderSource(sh, src);
@@ -65,6 +138,15 @@ export class Renderer {
   private region: GrassTheme = 'spring';
   private gCam: WebGLUniformLocation | null;
   private gHalf: WebGLUniformLocation | null;
+
+  // 轻量全屏后处理：Bloom + 色调 + 暗角 + 月夜光柱
+  private postOk = false;
+  private sceneFbo: WebGLFramebuffer | null = null;
+  private sceneTex: WebGLTexture | null = null;
+  private postProgram: WebGLProgram | null = null;
+  private postVao: WebGLVertexArrayObject | null = null;
+  private postUniforms: Record<string, WebGLUniformLocation | null> = {};
+  private postTheme: PostTheme = POST_THEMES.spring;
 
   constructor(canvas: HTMLCanvasElement, overrides: Record<string, HTMLImageElement> = {}) {
     canvas.width = VIEW_W;
@@ -130,6 +212,57 @@ export class Renderer {
     gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    this.initPost();
+  }
+
+  private initPost(): void {
+    const gl = this.gl;
+    try {
+      const tex = gl.createTexture();
+      const fbo = gl.createFramebuffer();
+      if (!tex || !fbo) return;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, VIEW_W, VIEW_H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      if (status !== gl.FRAMEBUFFER_COMPLETE) {
+        gl.deleteFramebuffer(fbo);
+        gl.deleteTexture(tex);
+        return;
+      }
+      const vs = compileGround(gl, gl.VERTEX_SHADER, POST_VERT);
+      const fs = compileGround(gl, gl.FRAGMENT_SHADER, POST_FRAG);
+      const prog = gl.createProgram()!;
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        gl.deleteProgram(prog);
+        gl.deleteFramebuffer(fbo);
+        gl.deleteTexture(tex);
+        return;
+      }
+      const vao = gl.createVertexArray()!;
+      this.sceneFbo = fbo;
+      this.sceneTex = tex;
+      this.postProgram = prog;
+      this.postVao = vao;
+      for (const name of ['uScene', 'uTexel', 'uGrade', 'uVignette', 'uBloom', 'uTheme', 'uTime']) {
+        this.postUniforms[name] = gl.getUniformLocation(prog, name);
+      }
+      this.postOk = true;
+    } catch {
+      this.postOk = false;
+    }
   }
 
   private createTexture(src: HTMLCanvasElement, repeat: boolean): WebGLTexture {
@@ -150,6 +283,7 @@ export class Renderer {
   setRegion(theme: GrassTheme) {
     this.region = theme;
     this.grassTex = this.grassThemes[theme] ?? this.grassThemes.spring;
+    this.postTheme = POST_THEMES[theme] ?? POST_THEMES.spring;
   }
 
   /** 镜头轻微推近（暴击 / 重击 / Boss 阶段切换） */
@@ -193,6 +327,8 @@ export class Renderer {
 
   render() {
     const gl = this.gl;
+    const usePost = this.postOk && !!this.sceneFbo && !!this.sceneTex && !!this.postProgram && !!this.postVao;
+    if (usePost) gl.bindFramebuffer(gl.FRAMEBUFFER, this.sceneFbo);
     gl.viewport(0, 0, VIEW_W, VIEW_H);
     gl.clearColor(0x74 / 255, 0xbf / 255, 0x4d / 255, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -214,5 +350,29 @@ export class Renderer {
 
     // 精灵
     this.batch.draw(camX, camY, halfW, halfH);
+
+    if (usePost && this.postProgram && this.sceneTex && this.postVao) {
+      const cfg = this.postTheme;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, VIEW_W, VIEW_H);
+      gl.disable(gl.BLEND);
+      gl.useProgram(this.postProgram);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.sceneTex);
+      gl.uniform1i(this.postUniforms.uScene, 0);
+      gl.uniform2f(this.postUniforms.uTexel, 1 / VIEW_W, 1 / VIEW_H);
+      gl.uniform3f(this.postUniforms.uGrade, cfg.grade[0], cfg.grade[1], cfg.grade[2]);
+      gl.uniform1f(this.postUniforms.uVignette, cfg.vignette);
+      gl.uniform1f(this.postUniforms.uBloom, cfg.bloom);
+      gl.uniform1f(this.postUniforms.uTheme, cfg.theme);
+      gl.uniform1f(this.postUniforms.uTime, performance.now() / 1000);
+      gl.bindVertexArray(this.postVao);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindVertexArray(null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(null);
+    }
   }
 }

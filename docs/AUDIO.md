@@ -23,14 +23,15 @@ public/audio/
 │  ├─ winter.mp3 moon.mp3    boss.mp3
 ├─ ambience/                # 5 区域环境音（24s 无缝循环，80kbps MP3）
 │  ├─ spring.mp3 summer.mp3 autumn.mp3 winter.mp3 moon.mp3
-└─ sfx/                     # 20 类音效共 40 个文件（多随机变体）
+└─ sfx/                     # 22 类音效共 44 个文件（多随机变体）
    ├─ mallet_1..3  frisbee_1..2  scarecrow_1..2  heartbeat_1  splash_1..3
    ├─ dash_1..2  explode_1..2  pickup_1..3  slash_1..3  shoot_1..3
    ├─ hit_1..3  crit_1..2  enemyDie_1..3  hurt_1..2  bossDie_1
-   └─ levelUp_1  waveStart_1  buy_1  gameOver_1  win_1
+   ├─ levelUp_1  waveStart_1  buy_1  gameOver_1  win_1
+   └─ uiMove_1..2  uiClick_1..2   # UI 焦点移动 / 按钮点击
 ```
 
-- 对应游戏事件：12 武器（木槌/回旋镖/飞刀/辣椒/豌豆枪/水枪/稻草人/网/太阳花/草叉等）与召唤物使用 `mallet/frisbee/scarecrow/slash/shoot/splash/explode`；战斗 `hit/crit/enemyDie/hurt/bossDie`；流程 `pickup/levelUp/waveStart/buy/gameOver/win`；低血量 `heartbeat`；冲刺 `dash`。
+- 对应游戏事件：12 武器（木槌/回旋镖/飞刀/辣椒/豌豆枪/水枪/稻草人/网/太阳花/草叉等）与召唤物使用 `mallet/frisbee/scarecrow/slash/shoot/splash/explode`；战斗 `hit/crit/enemyDie/hurt/bossDie`；流程 `pickup/levelUp/waveStart/buy/gameOver/win`；低血量 `heartbeat`；冲刺 `dash`；UI `uiMove`（焦点移动，45ms 节流）/ `uiClick`（按钮点击，40ms 节流，捕获阶段触发避免重绘吞事件）。
 - BGM 情绪映射（`Mood`）：`menu`（主菜单）、`field`（春）、`summer`、`autumn`、`winter`、`moon`（月·花房）、`boss`（Boss 波）。
 - 环境音映射（`AmbienceId` = `RegionId`）：春鸟鸣微风、夏虫鸣溪流、秋落叶风、冬寒风风铃、月温室夜虫微光。
 - 2 首关键情绪：菜单有独立 BGM；Boss 波切换 `boss` 并在下一普通波切回区域 BGM。
@@ -41,7 +42,7 @@ public/audio/
 ```bash
 npm run audio:gen          # node scripts/gen-audio.mjs（可加 --only sfx|ambience）
 ```
-- 生成 `public/audio/sfx/*.mp3`（40 个）与 `public/audio/ambience/*.mp3`（5 个，24s，首尾折叠无缝循环）
+- 生成 `public/audio/sfx/*.mp3`（44 个）与 `public/audio/ambience/*.mp3`（5 个，24s，首尾折叠无缝循环）
 - 更新 `public/audio/manifest.json`（变体表与 `src/platform/audio.ts` 的 `SFX_VARIANTS`、`tests/audio.test.ts` 对齐）
 
 ### 3.2 BGM（ACE-Step 1.5，本机）
@@ -77,6 +78,8 @@ src/platform/audio.ts    WebAudioBackend（createAudioBackend 单例工厂）
 - **音效**：解锁后预加载全部 SFX 到 `decodeCache/AudioBuffer`；播放时随机变体 + `playbackRate 0.96~1.04`；每事件节流（`SFX_THROTTLE`）；并发上限 `MAX_VOICES = 24`；切换至程序化 `synthSfx` 兜底。
 - **解锁**：首次 `pointerdown/keydown` 调用 `unlock()`；菜单在构造期记录 `wantedMood='menu'`，解锁后自动播放菜单 BGM；`startRun` 会再次 `unlock()`。
 - **暂停**：`setPaused(true/false)` 压低音乐/环境音（`musicDuck` 0.4 / 1.0），不影响 UI 音效；`finish()` 调 `stopMusic()`。
+- **Boss 阶段叠加层**：`setBossPhase(0..3)`；Boss BGM（144 BPM，52 小节=86.67s）播放时以 `bgmEpoch` 对齐 16 分音符调度器（40ms 定时，提前 0.18s 排程，卡顿 >0.25s 自动重对齐），经 `out(0.75) → musicBus` 汇入音乐总线（受音乐音量/暂停压低控制）：阶段 2 起鼓组（每拍底鼓、2/4 拍军鼓、八分踩镲，增益渐入 0.55），阶段 3 再叠加高频弦乐（D 小调十六分分解和弦 `D5 F5 A5 C6 D6 C6 A5 F5`，双振荡器微失谐 + 3.6kHz 低通，增益渐入 0.5）；`stopMusic()`/切歌淡出并清理定时器与节点。
+- **UI 音效**：`Ui` 在捕获阶段监听按钮点击 → `uiClick`；`focusin` 到按钮且（手柄连接 `body.gamepad-on` 或 `:focus-visible`）→ `uiMove`；避免重绘吞掉点击事件。
 - **小游戏扩展**：实现同一 `GameAudio` 接口（如 `InnerAudioContext` / `wx.createWebAudioContext`）替换 `createAudioBackend()` 即可；文件命名与 `SFX_VARIANTS` 可复用。
 
 ## 5. 设置与兼容
@@ -88,5 +91,5 @@ src/platform/audio.ts    WebAudioBackend（createAudioBackend 单例工厂）
 
 ## 6. 体积与授权
 
-- 音频体积：SFX 40 个约 0.5MB；环境音 5 个约 1.2MB；BGM 7 首约 8MB；`public/audio/` 合计约 9.4MB（BGM 懒加载，首次进入对应情绪时 fetch + decode；`public/audio/` 不进 JS bundle）。在 GDD 首包 ≤15MB 预算内。
+- 音频体积：SFX 44 个约 0.3MB；环境音 5 个约 1.2MB；BGM 7 首约 8MB；`public/audio/` 合计约 9.5MB（BGM 懒加载，首次进入对应情绪时 fetch + decode；`public/audio/` 不进 JS bundle）。在 GDD 首包 ≤15MB 预算内。
 - 授权：BGM 由 ACE-Step 1.5 生成（模型/代码 MIT，输出可商用）；环境音与 SFX 为本仓库脚本自生成，CC0；无第三方录音/音乐采样。`tests/audio.test.ts` 校验清单、文件存在与非空。

@@ -123,5 +123,11 @@ export function synthSfx(name: SfxName, ctx: Ctx, dest: AudioNode): void {
         t({ freq: f, dur: 0.18, type: 'triangle', vol: 0.16, delay: i * 0.12 }),
       );
       break;
+    case 'uiMove':
+      t({ freq: 940, to: 1080, dur: 0.04, type: 'triangle', vol: 0.09 });
+      break;
+    case 'uiClick':
+      t({ freq: 660, to: 840, dur: 0.055, type: 'triangle', vol: 0.13 });
+      break;
   }
 }

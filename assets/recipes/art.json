@@ -888,9 +888,9 @@
       "kind": "anim",
       "group": "enemy_snail",
       "init": "enemy_snail",
-      "strength": 0.94,
+      "strength": 0.97,
       "steps": 8,
-      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, moving forward in a walking pose, body shifted forward, stepping with feet in motion, mid-stride, side view, plain solid light cream background, no text, no frame",
+      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, big stretched-out stride, long soft body extended far forward out of its shell, head and eye stalks reaching ahead, foot rippling in a wave, leaning and lunging forward in clear motion, side view, plain solid light cream background, no text, no frame",
       "gen": [
         512,
         512
@@ -907,9 +907,9 @@
       "kind": "anim",
       "group": "enemy_snail",
       "init": "enemy_snail",
-      "strength": 0.94,
+      "strength": 0.97,
       "steps": 8,
-      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, moving forward in a walking pose, the opposite foot stepping forward, bouncing mid-stride, side view, plain solid light cream background, no text, no frame",
+      "prompt": "the same cute round garden snail with golden spiral shell and happy eyes, bouncy compressed stride, body pulled up tall and tucked, shell tilted back, head dipped low, eye stalks bent, foot curled under, opposite bouncing motion in mid-step, side view, plain solid light cream background, no text, no frame",
       "gen": [
         512,
         512
@@ -1344,9 +1344,9 @@
       "kind": "anim",
       "group": "char_ahe",
       "init": "char_ahe",
-      "strength": 0.94,
+      "strength": 0.97,
       "steps": 8,
-      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, high-speed dash pose sprinting toward the viewer, torso leaned far forward, one knee lifted high, other leg stretched far back, both arms swept straight behind the body, hat and neckerchief flying backward, strong running silhouette clearly different from a standing pose, energetic dynamic action, front view, full body, plain solid light cream background, no text, no frame",
       "gen": [
         512,
         640
@@ -1363,9 +1363,9 @@
       "kind": "anim",
       "group": "char_laotian",
       "init": "char_laotian",
-      "strength": 0.94,
+      "strength": 0.97,
       "steps": 8,
-      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, high-speed dash pose sprinting toward the viewer, torso leaned far forward, one knee lifted high, other leg stretched far back, both arms swept straight behind the body, hat and neckerchief flying backward, strong running silhouette clearly different from a standing pose, energetic dynamic action, front view, full body, plain solid light cream background, no text, no frame",
       "gen": [
         512,
         640
@@ -1382,9 +1382,9 @@
       "kind": "anim",
       "group": "char_xiaomi",
       "init": "char_xiaomi",
-      "strength": 0.94,
+      "strength": 0.97,
       "steps": 8,
-      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, high-speed dash pose sprinting toward the viewer, torso leaned far forward, one knee lifted high, other leg stretched far back, both arms swept straight behind the body, hat and neckerchief flying backward, strong running silhouette clearly different from a standing pose, energetic dynamic action, front view, full body, plain solid light cream background, no text, no frame",
       "gen": [
         512,
         640
@@ -1401,9 +1401,9 @@
       "kind": "anim",
       "group": "char_daocao",
       "init": "char_daocao",
-      "strength": 0.94,
+      "strength": 0.97,
       "steps": 8,
-      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, dash pose, sprinting fast, body leaning forward, arms swept back, legs pumping in a fast run, dynamic energy, front view, full body, plain solid light cream background, no text, no frame",
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, high-speed dash pose sprinting toward the viewer, torso leaned far forward, one knee lifted high, other leg stretched far back, both arms swept straight behind the body, hat and neckerchief flying backward, strong running silhouette clearly different from a standing pose, energetic dynamic action, front view, full body, plain solid light cream background, no text, no frame",
       "gen": [
         512,
         640
@@ -1428,6 +1428,82 @@
         28
       ],
       "outline": "#fff8e0"
+    },
+    {
+      "id": "boss_kingsui_walk1",
+      "kind": "anim",
+      "group": "boss_kingsui",
+      "init": "boss_kingsui",
+      "strength": 0.95,
+      "steps": 8,
+      "prompt": "the same divine cute harvest goddess of golden wheat with chubby friendly face, long flowing golden hair made of wheat ears, a crown of wheat and sunflowers, flowing white and gold robe, holding a glowing golden wheat staff, radiant warm aura, walking forward, body leaning gracefully forward, one foot stepping ahead, robe and wheat-ear hair trailing behind, staff held forward like a walking stick, warm golden glow, side view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        28,
+        28
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "boss_kingsui_walk2",
+      "kind": "anim",
+      "group": "boss_kingsui",
+      "init": "boss_kingsui",
+      "strength": 0.99,
+      "steps": 8,
+      "prompt": "the same divine cute harvest goddess of golden wheat with chubby friendly face, long flowing golden hair made of wheat ears, a crown of wheat and sunflowers, flowing white and gold robe, holding a glowing golden wheat staff, radiant warm aura, lively walking stride with one foot stepping out and robe hem swinging wide to the side, sunflower crown tilted, wheat-ear hair streaming outward, staff raised at an angle, body swaying cheerfully, side view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        28,
+        28
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "boss_kingsui_attack",
+      "kind": "anim",
+      "group": "boss_kingsui",
+      "init": "boss_kingsui",
+      "strength": 0.96,
+      "steps": 8,
+      "prompt": "the same divine cute harvest goddess of golden wheat with chubby friendly face, long flowing golden hair made of wheat ears, a crown of wheat and sunflowers, flowing white and gold robe, holding a glowing golden wheat staff, radiant warm aura, attack pose, raising the glowing golden wheat staff high overhead, swirling golden wheat ears and seeds gathering around, bright radiant burst aura, robe billowing outward, stern determined expression, dynamic action, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        28,
+        28
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "boss_kingsui_hurt",
+      "kind": "anim",
+      "group": "boss_kingsui",
+      "init": "boss_kingsui",
+      "strength": 0.95,
+      "steps": 8,
+      "prompt": "the same divine cute harvest goddess of golden wheat with chubby friendly face, long flowing golden hair made of wheat ears, a crown of wheat and sunflowers, flowing white and gold robe, holding a glowing golden wheat staff, radiant warm aura, hurt recoil pose, flinching backward, eyes squeezed shut, staff tilted to one side, golden petals and wheat ears scattering, robe crumpled, surprised pained expression, plain solid light cream background, plain solid light cream background, no text, no frame",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        28,
+        28
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
     },
     {
       "id": "icon_pitchfork",
