@@ -2,7 +2,7 @@ import './style.css';
 import { Renderer } from './render/renderer';
 import { loadOverrides } from './render/overrides';
 import { Input } from './core/input';
-import { Sfx } from './core/audio';
+import { createAudioBackend } from './platform/audio';
 import { Ui } from './game/ui';
 import { Game } from './game/game';
 import { installDiagnostics } from './core/diagnostics';
@@ -16,7 +16,7 @@ const uiRoot = document.querySelector<HTMLElement>('#ui')!;
 const overrides = await loadOverrides();
 const renderer = new Renderer(canvas, overrides);
 const input = new Input(window);
-const sfx = new Sfx();
+const sfx = createAudioBackend();
 let game!: Game;
 
 const ui = new Ui(uiRoot, {

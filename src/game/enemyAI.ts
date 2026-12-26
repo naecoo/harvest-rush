@@ -1,4 +1,4 @@
-import type { Sfx } from '../core/audio';
+import type { GameAudio } from '../core/audio';
 import { ARENA_W, ARENA_H } from '../render/renderer';
 import { clamp, wetSlowFactor } from './rules';
 import type { Effect, Enemy, PlayerState, Projectile } from './types';
@@ -9,7 +9,7 @@ export interface EnemyAIContext {
   enemies: Enemy[];
   projectiles: Projectile[];
   effects: Effect[];
-  sfx: Sfx;
+  sfx: GameAudio;
   time: number;
   rng(): number;
   rand(a: number, b: number): number;

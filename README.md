@@ -125,7 +125,7 @@ npm run art:conform -- --all         # 去背 → 最近邻缩放 → 调色板�
 - `npm test`：Node 内置测试运行器（`node --test tests/*.test.ts`，无需额外依赖），**32 项断言**：护甲/暴击/蒸发结算、Boss 阶段阈值、经验/波数/模式/区域/每日种子、加权随机可复现、玩家/敌人动作帧解析、手柄映射、PNG 编解码/调色板、存储回退、存档/设置解析与旧版兼容、商店池/三选一/徽章奖励、设备分级、错误环形缓冲、几何焦点导航、性能采样、内容与美术资源完整性校验
 - CI（GitHub Actions）：`npm test` → `npm run build` → 部署 Pages
 - 解耦：`src/platform/storage.ts` 存储抽象（localStorage → 内存回退）、`src/platform/device.ts` 设备分级（低端机/`prefers-reduced-motion` 默认关闭粒子）、`src/game/rng.ts` / `rules.ts` / `playerAnim.ts` / `enemyAnim.ts` / `meta.ts`（存档+设置解析、旧版 `selected` 兼容、损坏回退）/ `economy.ts`（商店池、刷新价、三选一、徽章公式）/ `types.ts`（类型集中）、`src/core/diagnostics.ts`（未捕获错误环形缓冲 + 致命提示条）、`src/core/focusNav.ts`（弹窗几何焦点导航）、`src/core/metrics.ts`（每 5 秒写 `hr-perf-last` 平均 FPS/最差帧）
-- 系统分层：`gameRender.ts`（`RenderWorld` 只读视图 + `renderGame` 渲染/HUD）、`decor.ts`（公共与 5 区域装饰生成）、`weapons.ts`（`WeaponContext`：12 武器 / 蜜蜂 / 稻草人）、`enemyAI.ts`（`EnemyAIContext`：全部小怪与 3 个 Boss AI）；`game.ts` 从 2710 行降到约 1470 行，只做状态机编排；新增武器改 `weapons.ts`，新增敌人改 `enemyAI.ts` + `content.ts`
+- 系统分层：`gameRender.ts`（`RenderWorld` + `renderGame` 渲染/HUD）、`decor.ts`（公共与 5 区域装饰生成）、`weapons.ts`（`WeaponContext`：12 武器 / 蜜蜂 / 稻草人）、`enemyAI.ts`（`EnemyAIContext`：全部小怪与 3 个 Boss AI）、`combatSystems.ts`（`CombatContext`：弹道/辣椒爆炸/拾取/粒子与火焰区）、`gameFlow.ts`（`FlowHost`：step 编排、波次开始/结束、商店购买/刷新/三选一、升级流程）；`game.ts` 从 2710 行降到约 1070 行，只保留状态容器与薄包装；`platform/audio.ts` 提供 `GameAudio` 音频后端工厂（当前 WebAudio，小游戏可替换实现）
 - 内容：**5 区域（春/夏/秋/冬/月夜花房）**、**12 武器 / 30 道具**、**8 敌人（含 3 个 Boss：田鼠大王 / 乌鸦领主 / 丰收之神·金穗）**；区域专属装饰（花圃/池塘与睡莲/南瓜地/雪堆/月见花）与季节漂落物（花瓣/绿叶/落叶/雪花/萤火）
 
 ## 后续规划

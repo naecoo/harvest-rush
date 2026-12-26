@@ -1,4 +1,4 @@
-import type { Sfx } from '../core/audio';
+import type { GameAudio } from '../core/audio';
 import { ARENA_W, ARENA_H } from '../render/renderer';
 import { clamp } from './rules';
 import type { Effect, Enemy, PlayerState, Projectile, ScarecrowUnit } from './types';
@@ -10,7 +10,7 @@ export interface WeaponContext {
   projectiles: Projectile[];
   effects: Effect[];
   scarecrows: ScarecrowUnit[];
-  sfx: Sfx;
+  sfx: GameAudio;
   time: number;
   rand(a: number, b: number): number;
   rng(): number;

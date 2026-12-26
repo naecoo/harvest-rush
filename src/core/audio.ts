@@ -35,7 +35,37 @@ const BOSS_LEAD = [
   659.25, 783.99, 880.0, 659.25, 587.33, 659.25, 987.77, 880.0, 659.25, 783.99, 880.0, 987.77, 880.0, 659.25, 587.33, 523.25,
 ];
 
-export class Sfx {
+/** 游戏音频后端接口（Web 端由 Sfx/WebAudio 实现；小游戏端可实现同一接口接入平台音频） */
+export interface GameAudio {
+  unlock(): void;
+  setVolume(level: number): void;
+  setSfxEnabled(on: boolean): void;
+  setMusicEnabled(on: boolean): void;
+  startMusic(mood?: Mood): void;
+  stopMusic(): void;
+  mallet(): void;
+  frisbee(): void;
+  scarecrow(): void;
+  heartbeat(): void;
+  splash(): void;
+  dash(): void;
+  explode(): void;
+  pickup(): void;
+  slash(): void;
+  shoot(): void;
+  hit(): void;
+  crit(): void;
+  enemyDie(): void;
+  hurt(): void;
+  bossDie(): void;
+  levelUp(): void;
+  waveStart(): void;
+  buy(): void;
+  gameOver(): void;
+  win(): void;
+}
+
+export class Sfx implements GameAudio {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private sfxBus: GainNode | null = null;
