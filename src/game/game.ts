@@ -96,6 +96,7 @@ export class Game {
     enemies: new Set<string>(),
   };
   private compendiumOpen = false;
+  private helpOpen = false;
 
   private bestWave = 0;
   private wins = 0;
@@ -143,6 +144,17 @@ export class Game {
 
   closeCompendium() {
     this.compendiumOpen = false;
+    this.showMenuView();
+  }
+
+  openHelp() {
+    if (this.state !== 'menu' || this.compendiumOpen || this.inSettings) return;
+    this.helpOpen = true;
+    this.ui.showHelp();
+  }
+
+  closeHelp() {
+    this.helpOpen = false;
     this.showMenuView();
   }
 
@@ -285,6 +297,8 @@ export class Game {
 
   returnToMenu() {
     this.state = 'menu';
+    this.helpOpen = false;
+    this.compendiumOpen = false;
     this.paused = false;
     this.inSettings = false;
     this.enemies = [];
@@ -709,6 +723,14 @@ export class Game {
   private handleKey(code: string) {
     if (code === 'KeyM') {
       this.toggleSound();
+      return;
+    }
+    if (code === 'KeyH' && this.state === 'menu' && !this.compendiumOpen && !this.inSettings && !this.helpOpen) {
+      this.openHelp();
+      return;
+    }
+    if (this.helpOpen) {
+      if (code === 'Escape') this.closeHelp();
       return;
     }
     if (this.compendiumOpen) {

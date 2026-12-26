@@ -601,7 +601,8 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.65em;
+  flex-wrap: wrap;
+  gap: 0.55em 0.65em;
   margin-top: 1.15em;
 }
 
@@ -1085,14 +1086,199 @@ body.touch-mode #touch-ui {
 }
 
 
-/* 键盘/手柄焦点可见 */
-.btn:focus-visible,
-.char:focus-visible,
-.mode:focus-visible,
-.card.boon:focus-visible,
-.toggle:focus-visible {
-  outline: 0.18em solid #2f6d2c;
-  outline-offset: 0.12em;
+/* ───────── 键盘 / 手柄焦点与当前选中指示 ───────── */
+
+/* 当前聚焦箭头（由 Ui 按焦点元素定位，指向卡片/设置行/按钮上方） */
+#focus-cursor {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.5em;
+  font-size: 0.82em;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffd166;
+  background: #2f4a26;
+  border: 0.14em solid #fff8e7;
+  border-radius: 999px;
+  box-shadow:
+    0 0.14em 0.3em rgba(20, 20, 10, 0.35),
+    0 0 0 0.1em #ff9f1c;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  animation: focusBob 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes focusBob {
+  from {
+    transform: translate(-50%, calc(-100% - 0.1em));
+  }
+  to {
+    transform: translate(-50%, calc(-100% - 0.3em));
+  }
+}
+
+/* 聚焦按钮：高对比双层描边 + 琥珀光晕 + 轻微抬起放大 */
+.overlay button:focus-visible,
+body.gamepad-on .overlay button:focus,
+#hud button:focus-visible {
+  outline: 0.14em solid #fff8e7;
+  outline-offset: 0.1em;
+  box-shadow:
+    0 0 0 0.3em #2c5e2a,
+    0 0 0 0.46em #ff9f1c,
+    0 0 0.8em 0.16em rgba(255, 159, 28, 0.55),
+    0 0.4em 0.7em rgba(20, 25, 10, 0.3);
+  transform: translateY(-0.12em) scale(1.035);
+  position: relative;
+  z-index: 5;
+  filter: brightness(1.05) saturate(1.06);
+  animation: focusPulse 0.85s ease-in-out infinite alternate;
+}
+
+@keyframes focusPulse {
+  from {
+    box-shadow:
+      0 0 0 0.3em #2c5e2a,
+      0 0 0 0.46em #ff9f1c,
+      0 0 0.7em 0.1em rgba(255, 159, 28, 0.45),
+      0 0.4em 0.7em rgba(20, 25, 10, 0.3);
+  }
+  to {
+    box-shadow:
+      0 0 0 0.3em #2c5e2a,
+      0 0 0 0.56em #ffc75f,
+      0 0 1.1em 0.34em rgba(255, 159, 28, 0.85),
+      0 0.4em 0.7em rgba(20, 25, 10, 0.3);
+  }
+}
+
+/* 聚焦到卡片内按钮/设置行时，整张卡片/整行也同步高亮 */
+.overlay .card.focus-anchor,
+.overlay .setting-row.focus-anchor {
+  position: relative;
+  z-index: 3;
+  background: #fffdf2;
+  border-color: #ff9f1c;
+  box-shadow:
+    0 0 0 0.12em #fff8e7,
+    0 0 0 0.28em #2c5e2a,
+    0 0 0 0.44em #ffb020,
+    0 0.55em 0.9em rgba(100, 60, 15, 0.25);
+  transform: translateY(-0.08em);
+  transition: transform 0.1s, box-shadow 0.12s, border-color 0.12s, background 0.12s;
+}
+
+.overlay .card.focus-anchor .card-name {
+  color: #7a4a00;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #focus-cursor,
+  .overlay button:focus-visible,
+  body.gamepad-on .overlay button:focus {
+    animation: none;
+  }
+}
+
+/* ───────── 操作说明页 ───────── */
+
+.help-panel {
+  width: min(52em, 96%);
+  max-height: 94%;
+  overflow-y: auto;
+  text-align: left;
+}
+
+.help-panel .panel-title {
+  text-align: center;
+}
+
+.help-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 0.5em 0.65em;
+  margin-top: 0.7em;
+}
+
+.help-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+}
+
+.help-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.26em;
+  padding: 0.55em 0.72em 0.5em;
+  background: var(--cream-2);
+  border-radius: 0.85em;
+  box-shadow: inset 0 0 0 0.06em var(--line-soft);
+}
+
+.help-card h3 {
+  margin: 0 0 0.1em;
+  font-size: 0.76em;
+  font-weight: 800;
+  color: #3f6b32;
+  letter-spacing: 0.04em;
+}
+
+.help-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6em;
+  font-size: 0.66em;
+  line-height: 1.35;
+}
+
+.help-keys {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.22em;
+  color: #655943;
+  font-weight: 600;
+}
+
+.help-label {
+  color: #3d362a;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.help-row kbd {
+  display: inline-block;
+  font-family: inherit;
+  font-size: 0.92em;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #4a3d27;
+  background: #f2e6ce;
+  border-radius: 0.38em;
+  padding: 0.04em 0.42em;
+  box-shadow: 0 0.12em 0 #d9c6a2;
+}
+
+.help-tip {
+  margin-top: 0.6em;
+  padding: 0.42em 0.7em;
+  border-radius: 0.7em;
+  background: #f3f8e8;
+  color: #4c5c3a;
+  font-size: 0.66em;
+  line-height: 1.45;
+  box-shadow: inset 0 0 0 0.06em #dbe6c4;
+}
+
+.help-panel .pause-actions {
+  margin-top: 1.5em;
 }
 
 /* 移动端安全区：HUD 四角内缩（桌面 env() 为 0） */

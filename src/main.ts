@@ -37,6 +37,8 @@ const ui = new Ui(uiRoot, {
   onMenu: () => game.returnToMenu(),
   onOpenCompendium: () => game.openCompendium(),
   onCloseCompendium: () => game.closeCompendium(),
+  onOpenHelp: () => game.openHelp(),
+  onCloseHelp: () => game.closeHelp(),
 });
 
 ui.setIconAtlas(renderer.atlas.frames, renderer.atlas.canvas);

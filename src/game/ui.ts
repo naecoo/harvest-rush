@@ -116,6 +116,8 @@ export interface UiCallbacks {
   onMenu: () => void;
   onOpenCompendium: () => void;
   onCloseCompendium: () => void;
+  onOpenHelp: () => void;
+  onCloseHelp: () => void;
 }
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -136,6 +138,8 @@ export class Ui {
   private muteBtn: HTMLElement;
   private dashFill: HTMLElement;
   private banner: HTMLElement;
+  private focusCursor: HTMLElement;
+  private focusAnchor: HTMLElement | null = null;
   private bossWrap: HTMLElement;
   private bossName: HTMLElement;
   private bossFill: HTMLElement;
@@ -167,6 +171,7 @@ export class Ui {
       </div>
       <div id="wave-banner" class="wave-banner"></div>
       <div id="overlay" class="overlay hidden"></div>
+      <div id="focus-cursor" class="hidden" aria-hidden="true">▼</div>
       <div id="hurt-flash"></div>
       <div id="touch-ui">
         <div id="joy-base"><div id="joy-knob"></div></div>
@@ -190,8 +195,49 @@ export class Ui {
     this.bossName = $('#boss-name');
     this.bossFill = $('#boss-fill');
     this.muteBtn = $('#btn-mute');
+    this.focusCursor = $('#focus-cursor');
     $('#btn-pause').addEventListener('click', () => this.cb.onPause());
     this.muteBtn.addEventListener('click', () => this.cb.onToggleMute());
+    document.addEventListener('focusin', (e) => this.updateFocusMarker(e.target as HTMLElement | null));
+    document.addEventListener('focusout', () => {
+      setTimeout(() => this.updateFocusMarker(document.activeElement as HTMLElement | null), 0);
+    });
+    window.addEventListener('resize', () => this.updateFocusMarker(document.activeElement as HTMLElement | null));
+    this.overlay.addEventListener('scroll', () => this.updateFocusMarker(document.activeElement as HTMLElement | null), true);
+  }
+
+  /** 当前聚焦控件的醒目指示：定位箭头到卡片/行/按钮上方，并高亮容器 */
+  private updateFocusMarker(el: HTMLElement | null): void {
+    const valid =
+      !!el &&
+      el instanceof HTMLButtonElement &&
+      !el.disabled &&
+      this.overlay.contains(el) &&
+      !this.overlay.classList.contains('hidden') &&
+      el.getClientRects().length > 0;
+    if (!valid) {
+      this.clearFocusMarker();
+      return;
+    }
+    const anchor = (el.closest('.card, .setting-row') as HTMLElement | null) ?? el;
+    if (this.focusAnchor && this.focusAnchor !== anchor) this.focusAnchor.classList.remove('focus-anchor');
+    this.focusAnchor = anchor;
+    anchor.classList.add('focus-anchor');
+    const rect = anchor.getBoundingClientRect();
+    const rootRect = this.root.getBoundingClientRect();
+    const x = rect.left - rootRect.left + rect.width / 2;
+    const y = Math.max(0, rect.top - rootRect.top);
+    this.focusCursor.style.left = `${x}px`;
+    this.focusCursor.style.top = `${y}px`;
+    this.focusCursor.classList.remove('hidden');
+  }
+
+  private clearFocusMarker(): void {
+    if (this.focusAnchor) {
+      this.focusAnchor.classList.remove('focus-anchor');
+      this.focusAnchor = null;
+    }
+    this.focusCursor.classList.add('hidden');
   }
 
   updateMute(muted: boolean) {
@@ -261,14 +307,20 @@ export class Ui {
     if (this.overlay.classList.contains('hidden')) {
       this.overlay.classList.add('animate');
       this.overlay.classList.remove('hidden');
-      // 打开界面时聚焦首个可用按钮（键盘/手柄可导航）
-      setTimeout(() => {
-        if (this.overlay.classList.contains('hidden')) return;
-        this.overlay.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus({ preventScroll: true });
-      }, 0);
     } else {
       this.overlay.classList.remove('animate');
     }
+    // 打开/切换面板后聚焦首个可用按钮（键盘/手柄可立即操作；界面重绘后也恢复焦点）
+    setTimeout(() => {
+      if (this.overlay.classList.contains('hidden')) return;
+      const active = document.activeElement;
+      if (!(active instanceof HTMLButtonElement) || !this.overlay.contains(active) || active.disabled) {
+        this.overlay.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus({ preventScroll: true });
+      }
+      this.updateFocusMarker(document.activeElement as HTMLElement | null);
+      // 面板入场动画结束后再校准一次位置
+      setTimeout(() => this.updateFocusMarker(document.activeElement as HTMLElement | null), 220);
+    }, 0);
   }
 
   refreshSettings(view: SettingsView) {
@@ -292,6 +344,9 @@ export class Ui {
 
   showMenu(view: MenuView) {
     if (!view) return;
+    const prev = document.activeElement as HTMLElement | null;
+    const keepClass = prev?.classList.contains('char') ? 'char' : prev?.classList.contains('mode') ? 'mode' : '';
+    const keepId = prev?.dataset.id ?? '';
     this.hideBanner();
     this.hud.classList.add('hidden');
     this.showOverlay();
@@ -325,6 +380,7 @@ export class Ui {
         <div class="menu-actions">
           <button class="btn primary big" id="btn-start">开始游戏</button>
           <button class="btn ghost" id="btn-compendium">图鉴</button>
+          <button class="btn ghost" id="btn-help">操作说明</button>
           <button class="btn ghost" id="btn-settings">设置</button>
         </div>
       </div>
@@ -338,6 +394,55 @@ export class Ui {
     $('#btn-start').addEventListener('click', () => this.cb.onStart());
     $('#btn-settings').addEventListener('click', () => this.cb.onOpenSettings());
     $('#btn-compendium').addEventListener('click', () => this.cb.onOpenCompendium());
+    $('#btn-help').addEventListener('click', () => this.cb.onOpenHelp());
+    if (keepClass && keepId) {
+      this.overlay
+        .querySelector<HTMLButtonElement>(`.${keepClass}[data-id="${keepId}"]`)
+        ?.focus({ preventScroll: true });
+    }
+  }
+
+  showHelp() {
+    this.showOverlay();
+    const row = (keys: string, label: string) => `
+      <div class="help-row"><span class="help-keys">${keys}</span><span class="help-label">${label}</span></div>`;
+    const k = (text: string) => `<kbd>${text}</kbd>`;
+    this.overlay.innerHTML = `
+      <div class="panel help-panel">
+        <div class="panel-title">操作说明</div>
+        <div class="help-grid">
+          <section class="help-card">
+            <h3>键盘 / 鼠标</h3>
+            ${row(`${k('W')}${k('A')}${k('S')}${k('D')} / ${k('方向键')}`, '移动')}
+            ${row(`${k('空格')} / ${k('Shift')} / 鼠标右键`, '冲刺')}
+            ${row(`按住${k('左键')} 朝光标移动`, '鼠标单手')}
+            ${row(`${k('Esc')} / ${k('P')}`, '暂停 / 返回')}
+            ${row(`${k('M')}`, '音效静音')}
+            ${row(`${k('1')} ${k('2')} ${k('3')}`, '升级快速选择')}
+          </section>
+          <div class="help-col">
+            <section class="help-card">
+              <h3>手柄</h3>
+              ${row(`左摇杆 / ${k('十字键')}`, '移动')}
+              ${row(`${k('X')} / ${k('RT')}`, '冲刺')}
+              ${row(`${k('A')}`, '确认')}
+              ${row(`${k('B')} / ${k('Start')}`, '返回 / 暂停')}
+              ${row(`${k('十字键')}`, '界面移动焦点')}
+            </section>
+            <section class="help-card">
+              <h3>触屏</h3>
+              ${row('按住屏幕拖动', '虚拟摇杆移动')}
+              ${row('右下角「冲刺」按钮', '冲刺')}
+            </section>
+          </div>
+        </div>
+        <div class="help-tip">目标：存活到第 20 波并击败 Boss。每波结束可升级三选一，双数波后进入商店；拾取收成、收集徽章解锁角色与模式。</div>
+        <div class="pause-actions">
+          <button class="btn primary" id="btn-help-back">返回</button>
+        </div>
+      </div>
+    `;
+    this.overlay.querySelector('#btn-help-back')?.addEventListener('click', () => this.cb.onCloseHelp());
   }
 
   showCompendium(view: CompendiumView) {
@@ -409,6 +514,7 @@ export class Ui {
 
   hideOverlay() {
     (document.activeElement as HTMLElement | null)?.blur?.();
+    this.clearFocusMarker();
     this.overlay.classList.remove('animate');
     this.overlay.classList.add('hidden');
     this.overlay.innerHTML = '';
