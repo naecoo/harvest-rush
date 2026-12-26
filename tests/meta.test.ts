@@ -9,11 +9,12 @@ test('设置解析：三路音量默认值、低端机粒子关闭、非法值�
   assert.equal(low.sfx, 2);
   const bad = parseSettings('not-json');
   assert.deepEqual(bad, DEFAULT_SETTINGS);
-  const parsed = parseSettings(JSON.stringify({ master: 99, music: -2, sfx: 3, shake: false, particles: false }));
+  const parsed = parseSettings(JSON.stringify({ master: 99, music: -2, sfx: 3, shake: false, flash: false, particles: false }));
   assert.equal(parsed.master, 3);
   assert.equal(parsed.music, 0);
   assert.equal(parsed.sfx, 3);
   assert.equal(parsed.shake, false);
+  assert.equal(parsed.flash, false);
   assert.equal(parsed.particles, false);
   const rt = parseSettings(serializeSettings({ master: 0, music: 1, sfx: 3, shake: true, particles: true }));
   assert.equal(rt.master, 0);

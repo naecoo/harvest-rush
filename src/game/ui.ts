@@ -50,6 +50,8 @@ export interface EndView {
   totalMaterials: number;
   badgesEarned: number;
   badgesTotal: number;
+  seed: string;
+  modeName: string;
 }
 
 export interface MenuCharView {
@@ -82,6 +84,7 @@ export interface SettingsView {
   music: number;
   sfx: number;
   shake: boolean;
+  flash: boolean;
   particles: boolean;
 }
 
@@ -174,7 +177,7 @@ export class Ui {
         </div>
       </div>
       <div id="wave-banner" class="wave-banner"></div>
-      <div id="overlay" class="overlay hidden"></div>
+      <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="游戏菜单"></div>
       <div id="focus-cursor" class="hidden" aria-hidden="true">▼</div>
       <div id="hurt-flash"></div>
       <div id="touch-ui">
@@ -361,6 +364,7 @@ export class Ui {
       }
       const map: Record<string, boolean> = {
         shake: view.shake,
+        flash: view.flash,
         particles: view.particles,
       };
       const on = !!map[key];
@@ -524,6 +528,7 @@ export class Ui {
           ${volRow('音乐', 'music', view.music)}
           ${volRow('音效', 'sfx', view.sfx)}
           ${row('震屏', 'shake', view.shake)}
+          ${row('受击闪屏', 'flash', view.flash)}
           ${row('粒子', 'particles', view.particles)}
         </div>
         <div class="pause-actions">
@@ -626,6 +631,7 @@ export class Ui {
       <div class="panel end-panel">
         <h1 class="title">${view.win ? '丰收成功' : '挑战失败'}</h1>
         <div class="end-badges">获得徽章 +${view.badgesEarned} · 共 ${view.badgesTotal}</div>
+        <div class="end-meta">模式 ${view.modeName} · 种子 ${view.seed}</div>
         <div class="stats">
           <div><span>到达波次</span><b data-count="${view.wave}" data-suffix="${view.waveTotal > 0 ? ` / ${view.waveTotal}` : ''}">0</b></div>
           <div><span>等级</span><b data-count="${view.level}" data-prefix="Lv.">Lv.0</b></div>

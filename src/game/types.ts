@@ -213,6 +213,8 @@ export interface SettingsState {
   /** 音效音量 0~3 */
   sfx: number;
   shake: boolean;
+  /** 受击全屏红闪（无障碍：可关闭以减少闪光刺激） */
+  flash: boolean;
   particles: boolean;
 }
 

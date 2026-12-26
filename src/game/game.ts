@@ -105,7 +105,7 @@ export class Game {
   private unlocked = new Set<string>();
   private selectedChar = 'ahe';
   private mode: ModeId = 'normal';
-  private settings: SettingsState = { master: 2, music: 2, sfx: 2, shake: true, particles: true };
+  private settings: SettingsState = { master: 2, music: 2, sfx: 2, shake: true, flash: true, particles: true };
   private sfxRemember = 2;
   private currentRegion: RegionId | '' = '';
   private settingsReturn: 'menu' | 'pause' = 'menu';
@@ -282,6 +282,9 @@ export class Game {
       this.saveSettings();
     } else if (key === 'shake') {
       this.settings.shake = !this.settings.shake;
+      this.saveSettings();
+    } else if (key === 'flash') {
+      this.settings.flash = !this.settings.flash;
       this.saveSettings();
     } else if (key === 'particles') {
       this.settings.particles = !this.settings.particles;
@@ -787,6 +790,8 @@ export class Game {
       totalMaterials: this.player.totalMaterials,
       badgesEarned: earned,
       badgesTotal: this.badges,
+      seed: this.runSeed.toString(16).toUpperCase().padStart(8, '0'),
+      modeName: MODES.find((m) => m.id === this.mode)?.name ?? this.mode,
     };
     this.ui.showEnd(view);
   }
@@ -1028,10 +1033,10 @@ export class Game {
     p.hp -= dmg;
     p.invuln = 0.6;
     p.hurtTimer = 0.28;
-    p.hitFlash = 0.18;
+    p.hitFlash = this.settings.flash ? 0.18 : 0.06;
     this.shake(4, 0.25);
     this.punch(0.03);
-    this.ui.flashHurt();
+    if (this.settings.flash) this.ui.flashHurt();
     this.sfx.hurt();
     if (srcX !== undefined && srcY !== undefined) {
       const a = Math.atan2(p.y - srcY, p.x - srcX);

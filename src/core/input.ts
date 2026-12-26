@@ -361,6 +361,18 @@ export class Input {
   private handleOverlayKey(e: KeyboardEvent): boolean {
     const overlay = this.overlayEl();
     if (!overlay) return false;
+    if (e.code === 'Tab') {
+      // 焦点陷阱：模态弹窗内 Tab / Shift+Tab 只在可用按钮间循环，不逃到 HUD
+      e.preventDefault();
+      const list = this.focusables(overlay);
+      if (list.length === 0) return true;
+      const cur = this.ensureFocus(overlay) ?? list[0];
+      const idx = list.indexOf(cur);
+      const step = e.shiftKey ? -1 : 1;
+      const next = list[(idx + step + list.length) % list.length] ?? list[0];
+      next.focus({ preventScroll: true });
+      return true;
+    }
     const dir = keyNavDir(e.code);
     if (dir) {
       e.preventDefault();

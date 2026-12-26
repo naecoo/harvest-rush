@@ -5,7 +5,7 @@ import type { MetaData, SettingsState } from './types.ts';
 export const META_KEY = 'harvest_rush_meta_v1';
 export const SETTINGS_KEY = '{{SECRET_kw8j06fe}}';
 
-export const DEFAULT_SETTINGS: SettingsState = { master: 2, music: 2, sfx: 2, shake: true, particles: true };
+export const DEFAULT_SETTINGS: SettingsState = { master: 2, music: 2, sfx: 2, shake: true, flash: true, particles: true };
 
 export function parseSettings(raw: string | null, lowEndDefault = false): SettingsState {
   const def: SettingsState = { ...DEFAULT_SETTINGS, particles: !lowEndDefault };
@@ -37,6 +37,7 @@ export function parseSettings(raw: string | null, lowEndDefault = false): Settin
       music,
       sfx,
       shake: typeof d.shake === 'boolean' ? d.shake : def.shake,
+      flash: typeof d.flash === 'boolean' ? d.flash : def.flash,
       particles: typeof d.particles === 'boolean' ? d.particles : def.particles,
     };
   } catch {

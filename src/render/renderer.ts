@@ -1,5 +1,6 @@
 import { buildAtlas, makeGrassCanvas, type Atlas, type GrassTheme } from './atlas';
 import { SpriteBatch } from './spriteBatch';
+import { TraumaShake } from '../core/shake';
 import { ARENA_W, ARENA_H } from '../core/arena';
 export { ARENA_W, ARENA_H } from '../core/arena';
 
@@ -125,11 +126,7 @@ export class Renderer {
   camX = 0;
   camY = 0;
   private zoom = 1;
-  private shakeTime = 0;
-  private shakeDuration = 0;
-  private shakeMag = 0;
-  private shakeX = 0;
-  private shakeY = 0;
+  private shake = new TraumaShake();
 
   private groundProgram: WebGLProgram;
   private groundVao: WebGLVertexArrayObject;
@@ -292,9 +289,12 @@ export class Renderer {
   }
 
   addShake(mag: number, duration = 0.25) {
-    this.shakeMag = Math.max(this.shakeMag, mag);
-    this.shakeDuration = Math.max(this.shakeDuration, duration);
-    this.shakeTime = Math.max(this.shakeTime, duration);
+    this.shake.addHit(mag, duration);
+  }
+
+  /** 当前屏幕震动强度 0..1（调试/验证用） */
+  get shakeStrength(): number {
+    return this.shake.strength;
   }
 
   updateCamera(targetX: number, targetY: number, dt: number, snap = false) {
@@ -306,22 +306,13 @@ export class Renderer {
       this.camX = tx;
       this.camY = ty;
       this.zoom = 1;
+      this.shake.reset();
     } else {
       const k = 1 - Math.exp(-7 * dt);
       this.camX += (tx - this.camX) * k;
       this.camY += (ty - this.camY) * k;
       this.zoom += (1 - this.zoom) * (1 - Math.exp(-9 * dt));
-    }
-    if (this.shakeTime > 0) {
-      this.shakeTime = Math.max(0, this.shakeTime - dt);
-      const f = this.shakeDuration > 0 ? this.shakeTime / this.shakeDuration : 0;
-      this.shakeX = (Math.random() * 2 - 1) * this.shakeMag * f;
-      this.shakeY = (Math.random() * 2 - 1) * this.shakeMag * f;
-      if (this.shakeTime <= 0) {
-        this.shakeMag = 0;
-        this.shakeX = 0;
-        this.shakeY = 0;
-      }
+      this.shake.update(dt);
     }
   }
 
@@ -333,8 +324,8 @@ export class Renderer {
     gl.clearColor(0x74 / 255, 0xbf / 255, 0x4d / 255, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
-    const camX = Math.round(this.camX + this.shakeX);
-    const camY = Math.round(this.camY + this.shakeY);
+    const camX = Math.round(this.camX + this.shake.x);
+    const camY = Math.round(this.camY + this.shake.y);
     const halfW = VIEW_W / 2 / this.zoom;
     const halfH = VIEW_H / 2 / this.zoom;
 
