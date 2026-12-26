@@ -1,5 +1,5 @@
 import { readGamepad, type PadState } from './pad';
-import { nextFocusIndex } from './focusNav';
+import { isConfirmKey, keyNavDir, keyboardFocusTarget } from './focusNav';
 
 export class Input {
   private down = new Set<string>();
@@ -8,7 +8,8 @@ export class Input {
 
   private padIndex: number | null = null;
   private padState: PadState = readGamepad(null);
-  private padPrev = { dash: false, confirm: false, cancel: false, pause: false, up: false, down: false, left: false, right: false };
+  private padPrev = { dash: false, confirm: false, cancel: false, pause: false };
+  private dpadPrev = { up: false, down: false, left: false, right: false };
 
   onPress: ((code: string) => void) | null = null;
   onTouchDash: (() => void) | null = null;
@@ -21,6 +22,9 @@ export class Input {
   private lastTouchAt = 0;
   private active: 'keyboard' | 'mouse' | 'gamepad' | 'touch' = 'keyboard';
   private padAxisActive = false;
+  private lastKeyNavAt = 0;
+  private stickNav = { x: 0, y: 0 };
+  private stickNextAt = 0;
 
   /** 当前生效的唯一输入设备（最后使用的那一套） */
   get activeDevice() {
@@ -39,10 +43,13 @@ export class Input {
 
   constructor(target: Window) {
     target.addEventListener('keydown', (e) => {
+      this.active = 'keyboard';
+      document.body.classList.add('kb-nav');
+      // 弹窗/菜单打开时：WASD/方向键移动焦点，Enter/空格确认
+      if (this.handleOverlayKey(e)) return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         e.preventDefault();
       }
-      this.active = 'keyboard';
       if (!e.repeat) {
         this.onPress?.(e.code);
       }
@@ -86,6 +93,7 @@ export class Input {
   private onMouseDown(e: MouseEvent) {
     if (performance.now() - this.lastTouchAt < 800) return;
     this.active = 'mouse';
+    document.body.classList.remove('kb-nav');
     this.mouseX = e.clientX;
     this.mouseY = e.clientY;
     const el = e.target as HTMLElement | null;
@@ -119,6 +127,7 @@ export class Input {
     if (e.pointerType === 'mouse') return;
     this.lastTouchAt = performance.now();
     this.active = 'touch';
+    document.body.classList.remove('kb-nav');
     document.body.classList.add('touch-mode');
     const el = e.target as HTMLElement | null;
     if (el && el.closest('#dash-btn')) {
@@ -213,6 +222,7 @@ export class Input {
       const was = this.hasGamepad;
       this.hasGamepad = false;
       this.padState = readGamepad(null);
+      this.dpadPrev = { up: false, down: false, left: false, right: false };
       if (was) document.body.classList.remove('gamepad-on');
       return;
     }
@@ -222,18 +232,28 @@ export class Input {
     const s = readGamepad(pad);
     this.padState = s;
     const prev = this.padPrev;
+    const rawBtn = (i: number) => {
+      const b = pad.buttons?.[i];
+      return !!b && (b.pressed === true || (b.value ?? 0) > 0.5);
+    };
+    const dpad = { up: rawBtn(12), down: rawBtn(13), left: rawBtn(14), right: rawBtn(15) };
+    const stickX = Number(pad.axes?.[0] ?? 0);
+    const stickY = -Number(pad.axes?.[1] ?? 0);
     const padActive =
       (s.confirm && !prev.confirm) ||
       (s.cancel && !prev.cancel) ||
       (s.dash && !prev.dash) ||
       (s.pause && !prev.pause) ||
-      (s.dir.up && !prev.up) ||
-      (s.dir.down && !prev.down) ||
-      (s.dir.left && !prev.left) ||
-      (s.dir.right && !prev.right) ||
+      (dpad.up && !this.dpadPrev.up) ||
+      (dpad.down && !this.dpadPrev.down) ||
+      (dpad.left && !this.dpadPrev.left) ||
+      (dpad.right && !this.dpadPrev.right) ||
       ((s.x !== 0 || s.y !== 0) && !this.padAxisActive);
     this.padAxisActive = s.x !== 0 || s.y !== 0;
-    if (padActive) this.active = 'gamepad';
+    if (padActive) {
+      this.active = 'gamepad';
+      document.body.classList.remove('kb-nav');
+    }
     const overlay = document.getElementById('overlay');
     const menuOpen = !!overlay && !overlay.classList.contains('hidden') && overlay.innerHTML.trim().length > 0;
     if (menuOpen && overlay) {
@@ -242,8 +262,10 @@ export class Input {
       }
       if (s.cancel && !prev.cancel) this.onPress?.('Escape');
       if (s.pause && !prev.pause) this.onPress?.('Escape');
-      this.navFocus(s, prev, overlay);
+      this.navFocus(dpad, overlay);
+      this.navStick(overlay, stickX, stickY);
     } else {
+      this.stickNav = { x: 0, y: 0 };
       if (s.confirm && !prev.confirm) this.onPress?.('Space');
       if (s.dash && !prev.dash) this.onPress?.('Space');
       if (s.pause && !prev.pause) this.onPress?.('KeyP');
@@ -254,11 +276,8 @@ export class Input {
       confirm: s.confirm,
       cancel: s.cancel,
       pause: s.pause,
-      up: s.dir.up,
-      down: s.dir.down,
-      left: s.dir.left,
-      right: s.dir.right,
     };
+    this.dpadPrev = dpad;
   }
 
   private focusables(overlay: HTMLElement): HTMLButtonElement[] {
@@ -276,29 +295,104 @@ export class Input {
     return list[0];
   }
 
-  private navFocus(s: PadState, prev: typeof this.padPrev, overlay: HTMLElement) {
+  /** 十字键（物理按键 12-15）边沿触发焦点移动；左摇杆交给 navStick（支持长推连发） */
+  private navFocus(dpad: { up: boolean; down: boolean; left: boolean; right: boolean }, overlay: HTMLElement) {
     const steps: [boolean, boolean, number, number][] = [
-      [s.dir.up, prev.up, 0, -1],
-      [s.dir.down, prev.down, 0, 1],
-      [s.dir.left, prev.left, -1, 0],
-      [s.dir.right, prev.right, 1, 0],
+      [dpad.up, this.dpadPrev.up, 0, -1],
+      [dpad.down, this.dpadPrev.down, 0, 1],
+      [dpad.left, this.dpadPrev.left, -1, 0],
+      [dpad.right, this.dpadPrev.right, 1, 0],
     ];
     for (const [now, was, dx, dy] of steps) {
       if (!now || was) continue;
-      const cur = this.ensureFocus(overlay);
-      if (!cur) continue;
-      const list = this.focusables(overlay);
-      const rects = list.map((b) => {
-        const r = b.getBoundingClientRect();
-        return { left: r.left, top: r.top, width: r.width, height: r.height };
-      });
-      const idx = nextFocusIndex(rects, list.indexOf(cur), dx, dy);
-      if (idx !== null && list[idx]) list[idx].focus({ preventScroll: true });
+      this.moveFocus(overlay, dx, dy);
       break;
     }
   }
 
+  /** 左摇杆在弹窗内移动焦点：首次推杆立即移动，长推按 160ms 连发 */
+  private navStick(overlay: HTMLElement, x: number, y: number) {
+    let sx = 0;
+    let sy = 0;
+    if (Math.abs(x) > 0.55 || Math.abs(y) > 0.55) {
+      if (Math.abs(x) >= Math.abs(y)) sx = x > 0 ? 1 : -1;
+      else sy = y > 0 ? -1 : 1; // 世界坐标向上为正 → 焦点 dy 向下为正
+    }
+    const now = performance.now();
+    if (sx !== this.stickNav.x || sy !== this.stickNav.y) {
+      this.stickNav = { x: sx, y: sy };
+      if (sx !== 0 || sy !== 0) {
+        this.moveFocus(overlay, sx, sy);
+        this.stickNextAt = now + 320;
+      }
+      return;
+    }
+    if ((sx !== 0 || sy !== 0) && now >= this.stickNextAt) {
+      this.moveFocus(overlay, sx, sy);
+      this.stickNextAt = now + 160;
+    }
+  }
+
+  /** 弹窗内按方向移动焦点（键盘与手柄共用；含单行/单列退化） */
+  private moveFocus(overlay: HTMLElement, dx: number, dy: number) {
+    const cur = this.ensureFocus(overlay);
+    if (!cur) return;
+    const list = this.focusables(overlay);
+    const curIdx = list.indexOf(cur);
+    if (curIdx < 0) return;
+    const rects = list.map((b) => {
+      const r = b.getBoundingClientRect();
+      return { left: r.left, top: r.top, width: r.width, height: r.height };
+    });
+    const idx = keyboardFocusTarget(rects, curIdx, dx, dy);
+    if (idx !== null && list[idx]) list[idx].focus({ preventScroll: true });
+  }
+
+  private overlayEl(): HTMLElement | null {
+    const overlay = document.getElementById('overlay');
+    if (!overlay || overlay.classList.contains('hidden') || overlay.innerHTML.trim().length === 0) return null;
+    return overlay;
+  }
+
+  /**
+   * 键盘在弹窗内闭环操作：WASD/方向键移动焦点，Enter/空格确认当前焦点。
+   * 返回 true 表示该按键已被弹窗处理，不再传给游戏（避免切卡片时还触发冲刺/移动）。
+   */
+  private handleOverlayKey(e: KeyboardEvent): boolean {
+    const overlay = this.overlayEl();
+    if (!overlay) return false;
+    const dir = keyNavDir(e.code);
+    if (dir) {
+      e.preventDefault();
+      const now = performance.now();
+      if (e.repeat && now - this.lastKeyNavAt < 70) return true;
+      this.lastKeyNavAt = now;
+      this.moveFocus(overlay, dir.dx, dir.dy);
+      return true;
+    }
+    if (isConfirmKey(e.code)) {
+      e.preventDefault();
+      if (!e.repeat) {
+        const cur = this.ensureFocus(overlay);
+        cur?.click();
+      }
+      return true;
+    }
+    return false;
+  }
+
   axis(): { x: number; y: number } {
+    // 键盘按键按下即最高优先级：避免鼠标轻微移动把 active 切回 mouse 后 WASD 失效
+    let x = 0;
+    let y = 0;
+    if (this.isDown('KeyA', 'ArrowLeft')) x -= 1;
+    if (this.isDown('KeyD', 'ArrowRight')) x += 1;
+    if (this.isDown('KeyW', 'ArrowUp')) y += 1;
+    if (this.isDown('KeyS', 'ArrowDown')) y -= 1;
+    if (x !== 0 || y !== 0) {
+      const len = Math.hypot(x, y);
+      return { x: x / len, y: y / len };
+    }
     if (this.active === 'gamepad') {
       if (this.hasGamepad && (this.padState.x !== 0 || this.padState.y !== 0)) {
         return { x: this.padState.x, y: this.padState.y };
@@ -307,25 +401,13 @@ export class Input {
     }
     if (this.active === 'touch') {
       if (this.touchId !== null) {
-        const x = this.joyX;
-        const y = this.joyY;
-        if (Math.hypot(x, y) < 0.16) return { x: 0, y: 0 };
-        return { x, y };
+        const tx = this.joyX;
+        const ty = this.joyY;
+        if (Math.hypot(tx, ty) < 0.16) return { x: 0, y: 0 };
+        return { x: tx, y: ty };
       }
       return { x: 0, y: 0 };
     }
-    if (this.active === 'mouse') return { x: 0, y: 0 };
-    let x = 0;
-    let y = 0;
-    if (this.isDown('KeyA', 'ArrowLeft')) x -= 1;
-    if (this.isDown('KeyD', 'ArrowRight')) x += 1;
-    if (this.isDown('KeyW', 'ArrowUp')) y += 1;
-    if (this.isDown('KeyS', 'ArrowDown')) y -= 1;
-    const len = Math.hypot(x, y);
-    if (len > 1) {
-      x /= len;
-      y /= len;
-    }
-    return { x, y };
+    return { x: 0, y: 0 };
   }
 }

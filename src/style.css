@@ -1124,6 +1124,7 @@ body.touch-mode #touch-ui {
 /* 聚焦按钮：高对比双层描边 + 琥珀光晕 + 轻微抬起放大 */
 .overlay button:focus-visible,
 body.gamepad-on .overlay button:focus,
+body.kb-nav .overlay button:focus,
 #hud button:focus-visible {
   outline: 0.14em solid #fff8e7;
   outline-offset: 0.1em;
@@ -1179,7 +1180,8 @@ body.gamepad-on .overlay button:focus,
 @media (prefers-reduced-motion: reduce) {
   #focus-cursor,
   .overlay button:focus-visible,
-  body.gamepad-on .overlay button:focus {
+  body.gamepad-on .overlay button:focus,
+  body.kb-nav .overlay button:focus {
     animation: none;
   }
 }

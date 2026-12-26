@@ -206,7 +206,9 @@ export class Ui {
         t instanceof HTMLButtonElement &&
         !t.disabled &&
         this.root.contains(t) &&
-        (document.body.classList.contains('gamepad-on') || t.matches(':focus-visible'))
+        (document.body.classList.contains('gamepad-on') ||
+          document.body.classList.contains('kb-nav') ||
+          t.matches(':focus-visible'))
       ) {
         this.cb.onUiSound('move');
       }
@@ -433,7 +435,8 @@ export class Ui {
         <div class="help-grid">
           <section class="help-card">
             <h3>键盘 / 鼠标</h3>
-            ${row(`${k('W')}${k('A')}${k('S')}${k('D')} / ${k('方向键')}`, '移动')}
+            ${row(`${k('W')}${k('A')}${k('S')}${k('D')} / ${k('方向键')}`, '移动 / 菜单焦点')}
+            ${row(`${k('Enter')} / ${k('空格')}`, '界面确认')}
             ${row(`${k('空格')} / ${k('Shift')} / 鼠标右键`, '冲刺')}
             ${row(`按住${k('左键')} 朝光标移动`, '鼠标单手')}
             ${row(`${k('Esc')} / ${k('P')}`, '暂停 / 返回')}
@@ -447,7 +450,7 @@ export class Ui {
               ${row(`${k('X')} / ${k('RT')}`, '冲刺')}
               ${row(`${k('A')}`, '确认')}
               ${row(`${k('B')} / ${k('Start')}`, '返回 / 暂停')}
-              ${row(`${k('十字键')}`, '界面移动焦点')}
+              ${row(`${k('十字键')} / 左摇杆`, '界面移动焦点')}
             </section>
             <section class="help-card">
               <h3>触屏</h3>
