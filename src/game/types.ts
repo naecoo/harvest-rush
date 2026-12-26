@@ -13,6 +13,16 @@ export interface Bee {
   x: number;
   y: number;
   hitTimer: number;
+  /** 俯冲蜇刺动画剩余时间（0 = 环绕待机） */
+  lungeT: number;
+  lungeDur: number;
+  /** 本次俯冲是否已结算伤害 */
+  stung: boolean;
+  /** 俯冲目标坐标与结算目标 */
+  tx: number;
+  ty: number;
+  pendingDmg: number;
+  target?: Enemy | null;
 }
 
 export interface Enemy {

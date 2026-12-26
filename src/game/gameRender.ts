@@ -406,12 +406,28 @@ export function renderGame(renderer: Renderer, ui: Ui, view: RenderWorld, dt: nu
     if (p.bees.length > 0) {
       const bf = atlas.frames.bee;
       for (const bee of p.bees) {
+        const lunging = (bee.lungeT ?? 0) > 0;
+        if (lunging) {
+          // 俯冲拖尾：从蜜蜂朝玩家方向拖出一颗金色光点，直观看到蜜蜂离轨出击
+          const bx = bee.x + (p.x - bee.x) * 0.32;
+          const by = bee.y + (p.y - bee.y) * 0.32;
+          batch.push({
+            frame: 'spark',
+            x: bx,
+            y: by,
+            w: 4,
+            h: 4,
+            alpha: 0.65,
+            tint: 0xffe08a,
+            order: -bee.y + 0.02,
+          });
+        }
         batch.push({
           frame: 'bee',
           x: bee.x,
-          y: bee.y + Math.sin(view.time * 12 + bee.angle) * 1.4,
-          w: bf.w,
-          h: bf.h,
+          y: bee.y + (lunging ? 0 : Math.sin(view.time * 12 + bee.angle) * 1.4),
+          w: bf.w * (lunging ? 1.15 : 1),
+          h: bf.h * (lunging ? 1.15 : 1),
           rot: Math.sin(view.time * 26 + bee.angle) * 0.14,
           order: -bee.y + 0.1,
         });

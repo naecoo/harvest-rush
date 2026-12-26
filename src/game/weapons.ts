@@ -332,6 +332,8 @@ export function updateScarecrowsSystem(ctx: WeaponContext, dt: number): void {
 
 export const BEE_RANGE = 95;
 export const BEE_ATTACK_INTERVAL = 0.95;
+/** 蜜蜂俯冲蜇刺动画时长（秒）：飞向目标 ≈ 0.42 时结算，再返回环绕轨道 */
+export const BEE_LUNGE_TIME = 0.32;
 
 export function updateBeesSystem(ctx: WeaponContext, dt: number): void {
     const p = ctx.player;
@@ -339,29 +341,79 @@ export function updateBeesSystem(ctx: WeaponContext, dt: number): void {
     if (!hive) return;
     const want = 2 + (hive.level - 1) + p.stats.beeBonus;
     while (p.bees.length < want) {
-      p.bees.push({ angle: ctx.rng() * Math.PI * 2, x: p.x, y: p.y, hitTimer: 0 });
+      p.bees.push({
+        angle: ctx.rng() * Math.PI * 2,
+        x: p.x,
+        y: p.y,
+        hitTimer: 0,
+        lungeT: 0,
+        lungeDur: BEE_LUNGE_TIME,
+        stung: false,
+        tx: p.x,
+        ty: p.y,
+        pendingDmg: 0,
+        target: null,
+      });
     }
     p.beeDamage = 4.5 * (1 + 0.4 * (hive.level - 1)) * p.stats.beeDmgMult;
     for (const bee of p.bees) {
       bee.angle += dt * 2.4;
-      bee.x = p.x + Math.cos(bee.angle) * 38;
-      bee.y = p.y + Math.sin(bee.angle) * 32;
+      const ox = p.x + Math.cos(bee.angle) * 38;
+      const oy = p.y + Math.sin(bee.angle) * 32;
       bee.hitTimer = Math.max(0, bee.hitTimer - dt);
-      if (bee.hitTimer <= 0) {
-        // 自动攻击玩家附近（BEE_RANGE 内）最近的敌人：稳定输出，不再依赖敌人贴住环形轨迹
-        let target: Enemy | null = null;
-        let best = BEE_RANGE;
-        for (const e of ctx.enemies) {
-          if (e.dead) continue;
-          const d = Math.hypot(e.x - p.x, e.y - p.y) - e.radius;
-          if (d <= best) {
-            best = d;
-            target = e;
+
+      if (bee.lungeT > 0) {
+        // 俯冲蜇刺：前半程飞向目标，约 42% 处结算伤害 + 冲击环，后半程返回环绕点
+        bee.lungeT = Math.max(0, bee.lungeT - dt);
+        const prog = 1 - bee.lungeT / bee.lungeDur;
+        const t = bee.target;
+        if (t && !t.dead && !bee.stung) {
+          bee.tx = t.x;
+          bee.ty = t.y;
+        }
+        if (!bee.stung && prog >= 0.42) {
+          bee.stung = true;
+          if (t && !t.dead) {
+            ctx.hurtEnemy(t, bee.pendingDmg);
+            ctx.effects.push({ kind: 'ring', x: t.x, y: t.y, rot: 0, life: 0.16, maxLife: 0.16, radius: 10, color: 0xffe08a });
+            ctx.spawnSparks(t.x, t.y, 0xffe08a, 2, 60);
           }
         }
-        if (target) {
-          ctx.hurtEnemy(target, p.beeDamage);
-          bee.hitTimer = BEE_ATTACK_INTERVAL;
+        let k = prog <= 0.5 ? prog / 0.5 : (1 - prog) / 0.5;
+        k = Math.max(0, Math.min(1, k));
+        k = k * k * (3 - 2 * k);
+        bee.x = ox + (bee.tx - ox) * k;
+        bee.y = oy + (bee.ty - oy) * k;
+        if (bee.lungeT <= 0) {
+          bee.target = null;
+          bee.x = ox;
+          bee.y = oy;
+        }
+      } else {
+        bee.x = ox;
+        bee.y = oy;
+        if (bee.hitTimer <= 0) {
+          // 自动攻击玩家附近（BEE_RANGE 内）最近的敌人：俯冲过去蜇刺
+          let target: Enemy | null = null;
+          let best = BEE_RANGE;
+          for (const e of ctx.enemies) {
+            if (e.dead) continue;
+            const d = Math.hypot(e.x - p.x, e.y - p.y) - e.radius;
+            if (d <= best) {
+              best = d;
+              target = e;
+            }
+          }
+          if (target) {
+            bee.hitTimer = BEE_ATTACK_INTERVAL;
+            bee.lungeT = BEE_LUNGE_TIME;
+            bee.lungeDur = BEE_LUNGE_TIME;
+            bee.stung = false;
+            bee.tx = target.x;
+            bee.ty = target.y;
+            bee.pendingDmg = p.beeDamage;
+            bee.target = target;
+          }
         }
       }
     }

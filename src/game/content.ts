@@ -108,7 +108,7 @@ export interface WeaponDef {
 export const WEAPONS: Record<string, WeaponDef> = {
   sickle: { id: 'sickle', name: '镰刀', desc: '近战扇形', price: 22 },
   slingshot: { id: 'slingshot', name: '弹弓', desc: '远程自动', price: 24 },
-  beehive: { id: 'beehive', name: '蜂巢', desc: '蜜蜂自动攻击附近敌人', price: 28 },
+  beehive: { id: 'beehive', name: '蜂巢', desc: '蜜蜂俯冲蜇刺附近敌人', price: 28 },
   frisbee: { id: 'frisbee', name: '回旋飞盘', desc: '回旋穿透', price: 26 },
   chili: { id: 'chili', name: '辣椒炸弹', desc: '范围爆炸灼烧', price: 28 },
   watering: { id: 'watering', name: '水壶', desc: '扇形湿润减速', price: 20 },

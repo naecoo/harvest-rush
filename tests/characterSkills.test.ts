@@ -219,8 +219,19 @@ test('蜂巢数值：小蜜 3 只蜂 / 单蜂伤害 5.85 / 自动攻击附近最
   updateBeesSystem(ctx, 1 / 60);
   assert.equal(p.bees.length, 3);
   assert.ok(Math.abs(p.beeDamage - 5.85) < 1e-9);
-  // 敌人在玩家 70px 处（蜜蜂轨道之外）仍会被至少一只蜜蜂自动攻击
-  assert.ok(Math.abs(hitRaw - 5.85) < 1e-9);
+  // 敌人进入 95px 后蜜蜂先起步俯冲（lungeT > 0），不再瞬间无动画扣血
+  assert.ok(p.bees.some((b) => b.lungeT > 0 && b.target === e));
+  assert.equal(hitRaw, 0);
   assert.equal(BEE_ATTACK_INTERVAL, 0.95);
   assert.ok(Math.abs(p.bees[0].hitTimer - 0.95) < 1e-9);
+  // 俯冲约 42% 行程处结算伤害并产生冲击环
+  for (let i = 0; i < 12; i++) updateBeesSystem(ctx, 1 / 60);
+  assert.ok(Math.abs(hitRaw - 5.85) < 1e-9);
+  assert.ok(ctx.effects.some((ef) => ef.kind === 'ring'));
+  // 蜇刺结束后蜜蜂回到环绕轨道（不与玩家距离过远）
+  for (let i = 0; i < 30; i++) updateBeesSystem(ctx, 1 / 60);
+  for (const b of p.bees) {
+    assert.ok(b.lungeT === 0);
+    assert.ok(Math.hypot(b.x - p.x, b.y - p.y) < 46);
+  }
 });
