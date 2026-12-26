@@ -103,7 +103,8 @@ export class Game {
   private unlocked = new Set<string>();
   private selectedChar = 'ahe';
   private mode: ModeId = 'normal';
-  private settings: SettingsState = { volume: 1, sound: true, music: true, shake: true, particles: true };
+  private settings: SettingsState = { master: 2, music: 2, sfx: 2, shake: true, particles: true };
+  private sfxRemember = 2;
   private currentRegion: RegionId | '' = '';
   private settingsReturn: 'menu' | 'pause' = 'menu';
   private inSettings = false;
@@ -116,9 +117,9 @@ export class Game {
   ) {
     this.loadMeta();
     this.loadSettings();
-    this.sfx.setVolume(this.settings.volume);
-    this.sfx.setSfxEnabled(this.settings.sound);
-    this.sfx.setMusicEnabled(this.settings.music);
+    this.sfx.setVolume('master', this.settings.master);
+    this.sfx.setVolume('music', this.settings.music);
+    this.sfx.setVolume('sfx', this.settings.sfx);
     this.input.onPress = (code) => this.handleKey(code);
     this.resetPlayer();
     this.buildDecor();
@@ -187,6 +188,9 @@ export class Game {
   }
 
   private showMenuView() {
+    this.sfx.setPaused(false);
+    this.sfx.startMusic('menu');
+    this.sfx.setAmbience(null);
     const chars = CHARACTERS.map((c) => ({
       id: c.id,
       name: c.name,
@@ -230,13 +234,18 @@ export class Game {
   }
 
   get soundEnabled() {
-    return this.settings.sound;
+    return this.settings.sfx > 0;
   }
 
   toggleSound() {
-    this.settings.sound = !this.settings.sound;
-    this.sfx.setSfxEnabled(this.settings.sound);
-    this.ui.updateMute(!this.settings.sound);
+    if (this.settings.sfx > 0) {
+      this.sfxRemember = this.settings.sfx;
+      this.settings.sfx = 0;
+    } else {
+      this.settings.sfx = this.sfxRemember || 2;
+    }
+    this.sfx.setVolume('sfx', this.settings.sfx);
+    this.ui.updateMute(!this.soundEnabled);
     this.saveSettings();
   }
 
@@ -249,15 +258,14 @@ export class Game {
   }
 
   toggleSetting(key: string) {
-    if (key === 'sound') {
-      this.toggleSound();
-    } else if (key === 'music') {
-      this.settings.music = !this.settings.music;
-      this.sfx.setMusicEnabled(this.settings.music);
-      this.saveSettings();
-    } else if (key === 'volume') {
-      this.settings.volume = (this.settings.volume + 1) % 3;
-      this.sfx.setVolume(this.settings.volume);
+    if (key === 'master' || key === 'music' || key === 'sfx') {
+      const next = (this.settings[key] + 1) % 4;
+      this.settings[key] = next;
+      this.sfx.setVolume(key, next);
+      if (key === 'sfx') {
+        this.ui.updateMute(!this.soundEnabled);
+        if (next > 0) this.sfxRemember = next;
+      }
       this.saveSettings();
     } else if (key === 'shake') {
       this.settings.shake = !this.settings.shake;
@@ -276,7 +284,6 @@ export class Game {
   }
 
   returnToMenu() {
-    this.sfx.stopMusic();
     this.state = 'menu';
     this.paused = false;
     this.inSettings = false;
@@ -429,6 +436,7 @@ export class Game {
     this.currentRegion = '';
     this.hitStop = 0;
     this.sfx.unlock();
+    this.sfx.setPaused(false);
     this.renderer.updateCamera(0, 0, 0, true);
     this.ui.showHud();
     for (const w of this.player.weapons) this.discover('weapons', w.id);
@@ -446,6 +454,7 @@ export class Game {
   private setPaused(p: boolean) {
     if (this.state !== 'playing' || this.paused === p) return;
     this.paused = p;
+    this.sfx.setPaused(p);
     this.inSettings = false;
     this.accum = 0;
     if (p) this.ui.showPause(this.buildStatsView());
@@ -740,6 +749,7 @@ export class Game {
     }
     this.saveMeta();
     this.sfx.stopMusic();
+    this.sfx.setPaused(false);
     if (win) this.sfx.win();
     else this.sfx.gameOver();
     const view: EndView = {

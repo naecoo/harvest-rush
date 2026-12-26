@@ -1,0 +1,102 @@
+{
+  "generator": "scripts/gen-audio.mjs",
+  "license": "CC0-1.0 (self-generated)",
+  "bgm": [
+    "menu",
+    "field",
+    "summer",
+    "autumn",
+    "winter",
+    "moon",
+    "boss"
+  ],
+  "ambience": [
+    "spring",
+    "summer",
+    "autumn",
+    "winter",
+    "moon"
+  ],
+  "sfx": {
+    "mallet": [
+      1,
+      2,
+      3
+    ],
+    "frisbee": [
+      1,
+      2
+    ],
+    "scarecrow": [
+      1,
+      2
+    ],
+    "heartbeat": [
+      1
+    ],
+    "splash": [
+      1,
+      2,
+      3
+    ],
+    "dash": [
+      1,
+      2
+    ],
+    "explode": [
+      1,
+      2
+    ],
+    "pickup": [
+      1,
+      2,
+      3
+    ],
+    "slash": [
+      1,
+      2,
+      3
+    ],
+    "shoot": [
+      1,
+      2,
+      3
+    ],
+    "hit": [
+      1,
+      2,
+      3
+    ],
+    "crit": [
+      1,
+      2
+    ],
+    "enemyDie": [
+      1,
+      2,
+      3
+    ],
+    "hurt": [
+      1,
+      2
+    ],
+    "bossDie": [
+      1
+    ],
+    "levelUp": [
+      1
+    ],
+    "waveStart": [
+      1
+    ],
+    "buy": [
+      1
+    ],
+    "gameOver": [
+      1
+    ],
+    "win": [
+      1
+    ]
+  }
+}

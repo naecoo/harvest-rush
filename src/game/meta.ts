@@ -1,20 +1,41 @@
+import { clampVolume } from '../core/audio.ts';
 import { CHARACTERS, MODES, type ModeId } from './content.ts';
 import type { MetaData, SettingsState } from './types.ts';
 
 export const META_KEY = 'harvest_rush_meta_v1';
 export const SETTINGS_KEY = '{{SECRET_kw8j06fe}}';
 
-export const DEFAULT_SETTINGS: SettingsState = { volume: 1, sound: true, music: true, shake: true, particles: true };
+export const DEFAULT_SETTINGS: SettingsState = { master: 2, music: 2, sfx: 2, shake: true, particles: true };
 
 export function parseSettings(raw: string | null, lowEndDefault = false): SettingsState {
   const def: SettingsState = { ...DEFAULT_SETTINGS, particles: !lowEndDefault };
   if (!raw) return def;
   try {
-    const d = JSON.parse(raw) as Partial<SettingsState>;
+    const d = JSON.parse(raw) as Partial<SettingsState> & { volume?: unknown; sound?: unknown };
+    const level = (v: unknown, fallback: number) =>
+      typeof v === 'number' && Number.isFinite(v) ? clampVolume(v) : fallback;
+    const legacyMaster =
+      typeof d.volume === 'number' && Number.isFinite(d.volume) ? clampVolume(d.volume + 1) : def.master;
+    const music =
+      typeof d.music === 'number'
+        ? level(d.music, def.music)
+        : typeof d.music === 'boolean'
+          ? d.music
+            ? def.music
+            : 0
+          : def.music;
+    const sfx =
+      typeof d.sfx === 'number'
+        ? level(d.sfx, def.sfx)
+        : typeof d.sound === 'boolean'
+          ? d.sound
+            ? def.sfx
+            : 0
+          : def.sfx;
     return {
-      volume: typeof d.volume === 'number' && Number.isFinite(d.volume) ? Math.max(0, Math.min(2, Math.round(d.volume))) : def.volume,
-      sound: typeof d.sound === 'boolean' ? d.sound : def.sound,
-      music: typeof d.music === 'boolean' ? d.music : def.music,
+      master: d.master !== undefined ? level(d.master, def.master) : legacyMaster,
+      music,
+      sfx,
       shake: typeof d.shake === 'boolean' ? d.shake : def.shake,
       particles: typeof d.particles === 'boolean' ? d.particles : def.particles,
     };

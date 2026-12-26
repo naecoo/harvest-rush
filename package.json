@@ -11,6 +11,9 @@
     "prebuild": "node scripts/build-font.mjs",
     "art:gen": "node scripts/gen-art.mjs",
     "art:conform": "node scripts/conform-art.mjs",
+    "audio:gen": "node scripts/gen-audio.mjs",
+    "audio:ace": "node scripts/gen-bgm-ace.mjs",
+    "audio:post": "node scripts/post-audio.mjs",
     "test": "node --test tests/*.test.ts"
   },
   "devDependencies": {

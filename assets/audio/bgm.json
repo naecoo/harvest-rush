@@ -1,0 +1,77 @@
+{
+  "generator": "ACE-Step 1.5 (MIT, local Apple Silicon MLX / acestep-v15-turbo)",
+  "note": "7 首 BGM 由本地 ACE-Step 1.5 生成（prompt/seed 可复现），经 scripts/post-audio.mjs 做小节对齐循环折叠 + -16 LUFS 响度归一 + 112kbps MP3。",
+  "model": "acestep-v15-turbo",
+  "tracks": [
+    {
+      "id": "menu",
+      "title": "晨光农场",
+      "mood": "主菜单：温暖治愈、明亮期待",
+      "prompt": "Cozy pixel-art farming game main menu theme, warm fingerpicked acoustic guitar, soft glockenspiel, gentle flute melody, light hand percussion, bright hopeful pastoral mood, instrumental, no vocals, clean mix, 96 BPM",
+      "bpm": 96,
+      "key": "C Major",
+      "duration": 92,
+      "seed": 101
+    },
+    {
+      "id": "field",
+      "title": "春风原野",
+      "mood": "春·原野：轻快、青草与阳光",
+      "prompt": "Cheerful spring farm morning in a cozy pixel game, bouncy ukulele strumming, bright flute and whistle melody, soft shaker, light acoustic bass, warm sunny pastoral, instrumental, no vocals, 104 BPM",
+      "bpm": 104,
+      "key": "G Major",
+      "duration": 92,
+      "seed": 202
+    },
+    {
+      "id": "summer",
+      "title": "夏日溪畔",
+      "mood": "夏·溪畔：清凉活泼、节日感",
+      "prompt": "Breezy summer meadow festival in a cozy pixel game, playful marimba and xylophone, warm accordion pad, light banjo, handclaps and shaker, refreshing joyful, instrumental, no vocals, 112 BPM",
+      "bpm": 112,
+      "key": "D Major",
+      "duration": 92,
+      "seed": 303
+    },
+    {
+      "id": "autumn",
+      "title": "金秋果园",
+      "mood": "秋·果园：温暖怀旧、丰收余韵",
+      "prompt": "Warm golden autumn harvest in a cozy pixel game, acoustic guitar fingerpicking, soft cello and accordion pad, wooden percussion, nostalgic afternoon sunlight, gentle mellow, instrumental, no vocals, 92 BPM",
+      "bpm": 92,
+      "key": "F Major",
+      "duration": 92,
+      "seed": 404
+    },
+    {
+      "id": "winter",
+      "title": "冬日暖炉",
+      "mood": "冬·雪原：安静温柔、壁炉暖意",
+      "prompt": "Quiet winter snow at a cozy fireplace, soft celesta and music box bells, warm sustained strings pad, gentle piano, sparse delicate melody, peaceful intimate, instrumental, no vocals, 80 BPM",
+      "bpm": 80,
+      "key": "A Minor",
+      "duration": 96,
+      "seed": 505
+    },
+    {
+      "id": "moon",
+      "title": "月·花房",
+      "mood": "月·花房：梦幻神秘、月光玻璃温室",
+      "prompt": "Moonlit greenhouse conservatory in a cozy pixel game, dreamy music box, soft harp arpeggios, shimmering celesta, warm analog synth pad, magical nocturnal wonder, instrumental, no vocals, 84 BPM",
+      "bpm": 84,
+      "key": "E Minor",
+      "duration": 96,
+      "seed": 606
+    },
+    {
+      "id": "boss",
+      "title": "丰收之神",
+      "mood": "Boss 战：紧张但俏皮、田埂大冒险",
+      "prompt": "Playful but intense boss battle in a cozy pixel farming game, energetic chiptune lead, brass stabs, driving drums and timpani, fast heroic adventure, dramatic yet whimsical, instrumental, no vocals, 144 BPM",
+      "bpm": 144,
+      "key": "D Minor",
+      "duration": 96,
+      "seed": 707
+    }
+  ]
+}

@@ -22,18 +22,18 @@
 - ✅ **UI 重设计**：纸感面板/圆角软阴影/绿+琥珀主色；系统无衬线 DOM 字体（解决像素字体眼花）；主菜单角色立绘卡与胶囊模式；`game-ui-ux` 规范落地（焦点可见与打开聚焦、安全区、HUD 脏检查、对比度）；全部弹窗/商店/升级/暂停/设置/图鉴/结算界面重绘
 - ✅ **P1 美术/图标/区域**：35 张 AI 像素资产（4 角色 / 5 小怪 / 2 Boss / 8 武器图标 / 16 道具图标）经 Draw Things（FLUX.2 [klein] 4B，Apache-2.0）生成 → `subset` 化后的 conform 脚本（去背/缩放/48 色量化/描边）→ `assets/conformed/` 覆盖程序化帧；四季草地主题与区域横幅；小麦/干草堆/花粉氛围
 - ✅ **P1 字体**：接入 Fusion Pixel 12px（OFL 1.1）中文像素字体，编写 `scripts/build-font.mjs`（`subset-font`）按用字裁剪：936KB → ~21KB WOFF2；`npm run fonts` / `prebuild` 自动生成；伤害飘字保留自研 3×5 位图数字
-- ✅ **P2 音频**：5 种 BGM 情绪（田园/夏/秋/冬/Boss 鼓点）；武器专属音效、低血量心跳、UI/战斗音效；音量（三档）+ 音效/音乐独立开关
+- ✅ **P2 音频（正式素材）**：7 首 BGM（主菜单/春/夏/秋/冬/月/Boss，本地 ACE-Step 1.5 MIT 生成，小节对齐无缝循环 + -16 LUFS + 112kbps MP3）；5 区域 24s 环境音循环 + 20 类 40 个音效文件（Node DSP 自生成 CC0，多随机变体/音高）；WebAudio 文件后端（交叉淡入淡出、懒加载、暂停压低 0.4、并发上限 24、程序化合成兜底）；设置三路独立音量（主/音乐/音效，各 关/低/中/高）+ 旧设置迁移；详见 `docs/AUDIO.md`
 - ✅ **P3 动效**：镜头 zoom punch、血条延迟尾条、冲刺残影、暴击/重击/受击反馈、环境微粒随季节变色；角色 AI 动作帧（行走 2 帧 / 攻击 / 受击）状态机播放，修复 AI 精灵移动时程序化起伏导致的忽高忽低
 - ✅ **P5 前置（触屏）**：动态虚拟摇杆 + 冲刺按钮（自动识别触屏设备）；平台适配层（微信/抖音）按需求暂不接入
 - ✅ **P7 增长/内容**：短局模式（8 波）、每日挑战（固定种子 + 今日最佳）、图鉴（武器/道具/敌人发现度）、角色与徽章永久解锁
-- ✅ **P0 工程解耦/质量**：`game.ts` 拆分至约 1070 行（`gameRender.ts` / `decor.ts` / `weapons.ts` / `enemyAI.ts` / `combatSystems.ts` / `gameFlow.ts`，均通过 Context / Host 接口注入依赖；`platform/audio.ts` 音频后端工厂 `GameAudio`）；类型集中 `game/types.ts`；存档/设置解析 `game/meta.ts`（旧 `selected` 兼容/损坏回退/低端机默认关粒子）；商店池·刷新价·徽章公式 `game/economy.ts`；`platform/storage`、`platform/device`（设备分级）；`core/diagnostics`（错误环形缓冲 + 致命提示条）；`core/focusNav`（几何焦点导航）；`core/metrics`（FPS 采样写入 `hr-perf-last`）；**32 项**单测（含数据/美术完整性校验）+ CI 测试门禁；手柄自动检测、鼠标单手、单设备输入互斥
+- ✅ **P0 工程解耦/质量**：`game.ts` 拆分至约 1070 行（`gameRender.ts` / `decor.ts` / `weapons.ts` / `enemyAI.ts` / `combatSystems.ts` / `gameFlow.ts`，均通过 Context / Host 接口注入依赖；`platform/audio.ts` 音频后端工厂 `GameAudio`）；类型集中 `game/types.ts`；存档/设置解析 `game/meta.ts`（旧 `selected` 兼容/损坏回退/低端机默认关粒子）；商店池·刷新价·徽章公式 `game/economy.ts`；`platform/storage`、`platform/device`（设备分级）；`core/diagnostics`（错误环形缓冲 + 致命提示条）；`core/focusNav`（几何焦点导航）；`core/metrics`（FPS 采样写入 `hr-perf-last`）；**36 项**单测（含数据/美术完整性校验）+ CI 测试门禁；手柄自动检测、鼠标单手、单设备输入互斥
 - ✅ **P3 动效（补齐）**：敌方 5 小怪 + 2 Boss 的动作帧（walk1/walk2/attack/hurt，img2img）+ 角色冲刺帧；季节漂落物（花瓣/绿叶/落叶/雪花/萤火）与区域装饰；结算数字滚动
 - ✅ **P1 美术/内容（补齐）**：第 5 区域「月 · 花房」与终 Boss「丰收之神 · 金穗」（三阶段环形金穗弹幕 + 冲刺 + 召唤）；12 武器（+草叉/豌豆枪/捕虫网/太阳花）与 30 道具；各区域专属装饰
-- ⏳ **暂缓**：平台接入（微信/抖音）、增长留存（签到/任务/成就/排行榜/皮肤）、正式录制 BGM（P2 音频仍为程序化）
+- ⏳ **暂缓**：平台接入（微信/抖音）、增长留存（签到/任务/成就/排行榜/皮肤）
 
 ## 1. 音效优化（Audio）
 
-**现状**：纯 WebAudio 程序化合成，音色单薄；BGM 只有 4 和弦循环；小游戏端兼容性未处理。
+**现状（已落地）**：BGM 7 首为本地 ACE-Step 1.5 生成的真实音乐；环境音 5 首 + 音效 40 个文件由 `scripts/gen-audio.mjs` 生成并接入 WebAudio 文件后端（详见 `docs/AUDIO.md`）；小游戏端音频实现暂缓（`GameAudio` 接口已就绪）。以下为完整设计目标，供后续（Boss 阶段叠加层等）继续扩展。
 
 **目标：分层音频系统（BGM / SFX / 环境音 / UI 各一层）**
 

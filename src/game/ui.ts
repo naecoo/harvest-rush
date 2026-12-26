@@ -1,3 +1,5 @@
+import { VOLUME_LABELS } from '../core/audio';
+
 export interface HudState {
   hp: number;
   maxHp: number;
@@ -75,9 +77,9 @@ export interface MenuView {
 }
 
 export interface SettingsView {
-  volume: number;
-  sound: boolean;
-  music: boolean;
+  master: number;
+  music: number;
+  sfx: number;
   shake: boolean;
   particles: boolean;
 }
@@ -271,19 +273,18 @@ export class Ui {
 
   refreshSettings(view: SettingsView) {
     this.overlay.querySelectorAll<HTMLButtonElement>('.toggle').forEach((btn) => {
-      const key = btn.dataset.k;
-      if (key === 'volume') {
-        btn.textContent = ['低', '中', '高'][view.volume] ?? '中';
-        btn.classList.add('on');
+      const key = btn.dataset.k ?? '';
+      if (key === 'master' || key === 'music' || key === 'sfx') {
+        const v = view[key];
+        btn.textContent = VOLUME_LABELS[v] ?? '中';
+        btn.classList.toggle('on', v > 0);
         return;
       }
       const map: Record<string, boolean> = {
-        sound: view.sound,
-        music: view.music,
         shake: view.shake,
         particles: view.particles,
       };
-      const on = !!map[key ?? ''];
+      const on = !!map[key];
       btn.textContent = on ? '开' : '关';
       btn.classList.toggle('on', on);
     });
@@ -379,13 +380,15 @@ export class Ui {
     this.showOverlay();
     const row = (label: string, key: string, on: boolean) => `
       <div class="setting-row"><span>${label}</span><button class="toggle ${on ? 'on' : ''}" data-k="${key}">${on ? '开' : '关'}</button></div>`;
+    const volRow = (label: string, key: string, v: number) => `
+      <div class="setting-row"><span>${label}</span><button class="toggle ${v > 0 ? 'on' : ''}" data-k="${key}">${VOLUME_LABELS[v] ?? '中'}</button></div>`;
     this.overlay.innerHTML = `
       <div class="panel settings-panel">
         <div class="panel-title">设置</div>
         <div class="setting-rows">
-          <div class="setting-row"><span>音量</span><button class="toggle on" data-k="volume">${['低', '中', '高'][view.volume] ?? '中'}</button></div>
-          ${row('音效', 'sound', view.sound)}
-          ${row('音乐', 'music', view.music)}
+          ${volRow('主音量', 'master', view.master)}
+          ${volRow('音乐', 'music', view.music)}
+          ${volRow('音效', 'sfx', view.sfx)}
           ${row('震屏', 'shake', view.shake)}
           ${row('粒子', 'particles', view.particles)}
         </div>

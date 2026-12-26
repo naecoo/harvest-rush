@@ -2,24 +2,35 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseMeta, serializeMeta, parseSettings, serializeSettings, DEFAULT_SETTINGS, sanitizeMode } from '../src/game/meta.ts';
 
-test('设置解析：默认值、低端机粒子关闭、非法值钳制', () => {
+test('设置解析：三路音量默认值、低端机粒子关闭、非法值钳制', () => {
   assert.deepEqual(parseSettings(null), DEFAULT_SETTINGS);
   const low = parseSettings(null, true);
   assert.equal(low.particles, false);
-  assert.equal(low.sound, true);
+  assert.equal(low.sfx, 2);
   const bad = parseSettings('not-json');
   assert.deepEqual(bad, DEFAULT_SETTINGS);
-  const parsed = parseSettings(JSON.stringify({ volume: 99, sound: false, music: 'x', shake: false, particles: false }));
-  assert.equal(parsed.volume, 2);
-  assert.equal(parsed.sound, false);
-  assert.equal(parsed.music, true);
+  const parsed = parseSettings(JSON.stringify({ master: 99, music: -2, sfx: 3, shake: false, particles: false }));
+  assert.equal(parsed.master, 3);
+  assert.equal(parsed.music, 0);
+  assert.equal(parsed.sfx, 3);
   assert.equal(parsed.shake, false);
   assert.equal(parsed.particles, false);
-  const neg = parseSettings(JSON.stringify({ volume: -3 }));
-  assert.equal(neg.volume, 0);
-  const rt = parseSettings(serializeSettings({ volume: 0, sound: false, music: false, shake: true, particles: true }));
-  assert.equal(rt.volume, 0);
-  assert.equal(rt.sound, false);
+  const rt = parseSettings(serializeSettings({ master: 0, music: 1, sfx: 3, shake: true, particles: true }));
+  assert.equal(rt.master, 0);
+  assert.equal(rt.music, 1);
+  assert.equal(rt.sfx, 3);
+});
+
+test('设置解析：旧版 volume/sound/music 字段迁移', () => {
+  const legacy = parseSettings(JSON.stringify({ volume: 2, sound: false, music: true, shake: false, particles: true }));
+  assert.equal(legacy.master, 3);
+  assert.equal(legacy.sfx, 0);
+  assert.equal(legacy.music, 2);
+  assert.equal(legacy.shake, false);
+  const old0 = parseSettings(JSON.stringify({ volume: 0, sound: true, music: false }));
+  assert.equal(old0.master, 1);
+  assert.equal(old0.sfx, 2);
+  assert.equal(old0.music, 0);
 });
 
 test('存档解析：默认解锁免费角色与模式校验', () => {

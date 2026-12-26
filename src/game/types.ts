@@ -196,9 +196,12 @@ export interface ScarecrowUnit {
 }
 
 export interface SettingsState {
-  volume: number;
-  sound: boolean;
-  music: boolean;
+  /** 主音量 0 关 / 1 低 / 2 中 / 3 高 */
+  master: number;
+  /** 音乐音量（BGM + 环境音）0~3 */
+  music: number;
+  /** 音效音量 0~3 */
+  sfx: number;
   shake: boolean;
   particles: boolean;
 }

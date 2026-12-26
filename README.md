@@ -44,12 +44,12 @@ npm run preview  # 预览构建产物
 - **4 名角色**：阿禾（均衡）、老田（力量，免费）、小蜜（召唤，30 徽章）、稻草（坦克，80 徽章）
 - **手柄支持（自动检测）**：`Gamepad API` 轮询；左摇杆/十字键移动、A 冲刺/确认、X/RT 冲刺、B 返回、Start 暂停；弹窗内十字键按几何方向移动焦点、A 触发当前按钮、B 返回；连接后菜单显示「手柄已连接」
 - **元进度**：每局结束按到达波次获得「园丁徽章」，用于永久解锁角色；存档记录最佳波次、通关次数、徽章、解锁、角色与模式
-- **设置面板**：音量（低/中/高）、音效（也可 `M` 键）、音乐、震屏、粒子开关，本地持久化
+- **设置面板**：主音量 / 音乐 / 音效三路独立（各 关/低/中/高，音效也可 `M` 键静音记忆档位）、震屏、粒子开关，本地持久化（兼容旧版 `volume/sound/music` 存档迁移）
 - **UI 图标**：全部 8 把武器 / 16 件道具的 12×12 像素图标（HUD 武器栏、商店卡、升级卡）
 - **操作深度**：冲刺（冷却 2.2s、短暂无敌、蓝色残影）、升级三选一、波间商店（购买 / 刷新）、暂停属性面板（含角色与全部属性）
 - **触屏支持**：动态虚拟摇杆（按住任意处拖动）+ 冲刺按钮，自动识别触屏设备
 - **反馈**：伤害飘字（暴击金色）、击退、受击闪白、顿帧、屏震、受击红屏、波次横幅、攻击预警线、精英金色光环、Boss 阶段切换爆发
-- **音效 & BGM**：纯 WebAudio 程序化合成，包含战斗音效与轻快循环 BGM，支持静音
+- **音效 & BGM**：**7 首 BGM**（主菜单 + 春/夏/秋/冬/月 + Boss）由本地 **ACE-Step 1.5**（MIT，Apple Silicon MLX）生成并后期循环对齐；**5 区域环境音**（24s 无缝循环）与 **20 类 40 个音效**（多随机变体/随机音高）由 `scripts/gen-audio.mjs` Node DSP 合成；WebAudio 文件后端支持交叉淡入淡出、懒加载、暂停压低，文件缺失时自动回退程序化合成
 - **像素美术**：**102 帧 AI 像素资产**由本地 **Draw Things · FLUX.2 [klein] 4B** 生成 → 脚本去背/缩放/调色板量化/描边后接入（`assets/conformed/`）：35 张基础精灵（4 角色 / 5 小怪 / 3 Boss / 12 武器图标 / 30 道具图标中的原有与新增）+ 16 张角色动作帧 + 4 张角色冲刺帧 + 28 张敌人/Boss 动作帧（walk1/walk2/attack/hurt）+ 终 Boss 金穗 + 18 张新图标；场景草地/4 季+月夜主题/区域装饰/氛围粒子/特效为程序化生成
 - **UI 重设计**：浅色纸感面板 + 统一圆角/柔和投影 + 绿色/琥珀双主色；DOM 文本改用系统无衬线字体（修复像素字体缩放导致的中文发糊/眼花）；主菜单角色立绘卡、模式胶囊、焦点可见样式、安全区 insets、HUD 脏检查按需更新、事件驱动弹窗聚焦
 - **像素字体**：Fusion Pixel 12px（SIL OFL 1.1）子集脚本保留在 `scripts/build-font.mjs`（DOM UI 不再使用像素字体，避免小字号发糊；游戏内伤害飘字仍用自绘位图数字）
@@ -83,7 +83,9 @@ src/
 ├─ main.ts             入口：渲染器、输入、UI、主循环
 ├─ style.css           像素风 UI（奶油木牌面板）
 ├─ core/input.ts       键盘 + 触屏虚拟摇杆/冲刺输入
-├─ core/audio.ts       程序化音效与循环 BGM
+├─ core/audio.ts       GameAudio 接口、情绪/音量档位类型
+├─ core/audioSynth.ts  程序化合成兜底
+├─ platform/audio.ts   WebAudio 文件后端（BGM/环境音/音效/三路音量）
 ├─ render/
 │  ├─ atlas.ts         色板与精灵图集（程序化）
 │  ├─ spriteBatch.ts   WebGL2 实例化精灵批处理
@@ -122,12 +124,13 @@ npm run art:conform -- --all         # 去背 → 最近邻缩放 → 调色板�
 
 ## 工程质量
 
-- `npm test`：Node 内置测试运行器（`node --test tests/*.test.ts`，无需额外依赖），**32 项断言**：护甲/暴击/蒸发结算、Boss 阶段阈值、经验/波数/模式/区域/每日种子、加权随机可复现、玩家/敌人动作帧解析、手柄映射、PNG 编解码/调色板、存储回退、存档/设置解析与旧版兼容、商店池/三选一/徽章奖励、设备分级、错误环形缓冲、几何焦点导航、性能采样、内容与美术资源完整性校验
+- `npm test`：Node 内置测试运行器（`node --test tests/*.test.ts`，无需额外依赖），**36 项断言**：护甲/暴击/蒸发结算、Boss 阶段阈值、经验/波数/模式/区域/每日种子、加权随机可复现、玩家/敌人动作帧解析、手柄映射、PNG 编解码/调色板、存储回退、存档/设置解析与旧版兼容、商店池/三选一/徽章奖励、设备分级、错误环形缓冲、几何焦点导航、性能采样、内容与美术资源完整性校验
 - CI（GitHub Actions）：`npm test` → `npm run build` → 部署 Pages
 - 解耦：`src/platform/storage.ts` 存储抽象（localStorage → 内存回退）、`src/platform/device.ts` 设备分级（低端机/`prefers-reduced-motion` 默认关闭粒子）、`src/game/rng.ts` / `rules.ts` / `playerAnim.ts` / `enemyAnim.ts` / `meta.ts`（存档+设置解析、旧版 `selected` 兼容、损坏回退）/ `economy.ts`（商店池、刷新价、三选一、徽章公式）/ `types.ts`（类型集中）、`src/core/diagnostics.ts`（未捕获错误环形缓冲 + 致命提示条）、`src/core/focusNav.ts`（弹窗几何焦点导航）、`src/core/metrics.ts`（每 5 秒写 `hr-perf-last` 平均 FPS/最差帧）
-- 系统分层：`gameRender.ts`（`RenderWorld` + `renderGame` 渲染/HUD）、`decor.ts`（公共与 5 区域装饰生成）、`weapons.ts`（`WeaponContext`：12 武器 / 蜜蜂 / 稻草人）、`enemyAI.ts`（`EnemyAIContext`：全部小怪与 3 个 Boss AI）、`combatSystems.ts`（`CombatContext`：弹道/辣椒爆炸/拾取/粒子与火焰区）、`gameFlow.ts`（`FlowHost`：step 编排、波次开始/结束、商店购买/刷新/三选一、升级流程）；`game.ts` 从 2710 行降到约 1070 行，只保留状态容器与薄包装；`platform/audio.ts` 提供 `GameAudio` 音频后端工厂（当前 WebAudio，小游戏可替换实现）
+- 系统分层：`gameRender.ts`（`RenderWorld` + `renderGame` 渲染/HUD）、`decor.ts`（公共与 5 区域装饰生成）、`weapons.ts`（`WeaponContext`：12 武器 / 蜜蜂 / 稻草人）、`enemyAI.ts`（`EnemyAIContext`：全部小怪与 3 个 Boss AI）、`combatSystems.ts`（`CombatContext`：弹道/辣椒爆炸/拾取/粒子与火焰区）、`gameFlow.ts`（`FlowHost`：step 编排、波次开始/结束、商店购买/刷新/三选一、升级流程）；`game.ts` 从 2710 行降到约 1070 行，只保留状态容器与薄包装；`platform/audio.ts` 提供 `GameAudio` 文件后端（BGM 交叉淡入淡出/环境音/音效变体/三路音量/暂停压低/程序化兜底，小游戏可替换实现）
+- 音频素材：`public/audio/`（`bgm/` 7 首、`ambience/` 5 首、`sfx/` 40 个 + `manifest.json`）；生成与授权见 [`docs/AUDIO.md`](./docs/AUDIO.md)（ACE-Step 1.5 MIT 本地 BGM + Node DSP 自生成 CC0 音效/环境音；`npm run audio:gen|audio:ace|audio:post`）
 - 内容：**5 区域（春/夏/秋/冬/月夜花房）**、**12 武器 / 30 道具**、**8 敌人（含 3 个 Boss：田鼠大王 / 乌鸦领主 / 丰收之神·金穗）**；区域专属装饰（花圃/池塘与睡莲/南瓜地/雪堆/月见花）与季节漂落物（花瓣/绿叶/落叶/雪花/萤火）
 
 ## 后续规划
 
-详见 [`ROADMAP.md`](./ROADMAP.md)：手绘美术资产替换、位图字体、音效与动效打磨、小游戏（微信 / 抖音）适配与增长。
+详见 [`ROADMAP.md`](./ROADMAP.md) 与 [`docs/AUDIO.md`](./docs/AUDIO.md)：正式音频已接入（本地 ACE-Step BGM + 合成环境音/音效），后续为小游戏（微信 / 抖音）适配与增长等。
