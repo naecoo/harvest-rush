@@ -27,222 +27,22 @@ import {
   type ModeId,
 } from './content';
 import { Ui, type ShopView, type EndView, type MenuView, type CompendiumView } from './ui';
+import type { State, Weapon, Bee, Enemy, AfterImage, ProjectileKind, Projectile, Zone, Pickup, Particle, Effect, FloatText, Decor, Offer, PlayerState, ScarecrowUnit, SettingsState } from './types';
 import { storage } from '../platform/storage';
 import { mulberry32 } from './rng';
 import { armorDamage, resolveHit, bossPhaseFor, wetSlowFactor, steerAxis } from './rules';
 import { resolvePlayerFrame, type PlayerAnimKind } from './playerAnim';
 import { resolveEnemyFrame, type EnemyAnimKind } from './enemyAnim';
-
-type State = 'menu' | 'playing' | 'levelup' | 'shop' | 'gameover' | 'win';
-
-interface Weapon {
-  id: string;
-  level: number;
-  timer: number;
-}
-
-interface Bee {
-  angle: number;
-  x: number;
-  y: number;
-  hitTimer: number;
-}
-
-interface Enemy {
-  type: string;
-  x: number;
-  y: number;
-  hp: number;
-  maxHp: number;
-  speed: number;
-  radius: number;
-  damage: number;
-  drop: number;
-  sprite: string;
-  scale: number;
-  flash: number;
-  elite: boolean;
-  boss: boolean;
-  shootTimer: number;
-  dashTimer: number;
-  dashTime: number;
-  dashVx: number;
-  dashVy: number;
-  spawnTimer: number;
-  dead: boolean;
-  phase: number;
-  kx: number;
-  ky: number;
-  spawnT: number;
-  windup: number;
-  dashDirX: number;
-  dashDirY: number;
-  burnTime: number;
-  burnDps: number;
-  volleyTimer: number;
-  wetTime: number;
-  bossPhase: number;
-  windupKind: string;
-  hurtT: number;
-}
-
-interface AfterImage {
-  x: number;
-  y: number;
-  frame: string;
-  flip: boolean;
-  rot: number;
-  life: number;
-  maxLife: number;
-}
-
-type ProjectileKind = 'seed' | 'enemy' | 'boomerang' | 'chili';
-
-interface Projectile {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  radius: number;
-  damage: number;
-  life: number;
-  friendly: boolean;
-  scale: number;
-  dead: boolean;
-  kind?: ProjectileKind;
-  age?: number;
-  sx?: number;
-  sy?: number;
-  tx?: number;
-  ty?: number;
-  hitSet?: Set<Enemy>;
-}
-
-interface Zone {
-  x: number;
-  y: number;
-  radius: number;
-  life: number;
-  maxLife: number;
-  tick: number;
-}
-
-interface Pickup {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  value: number;
-  age: number;
-  dead: boolean;
-}
-
-interface Particle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  maxLife: number;
-  size: number;
-  color: number;
-}
-
-interface Effect {
-  kind: 'slash' | 'ring';
-  x: number;
-  y: number;
-  rot: number;
-  life: number;
-  maxLife: number;
-  radius: number;
-  color?: number;
-}
-
-interface FloatText {
-  x: number;
-  y: number;
-  vy: number;
-  life: number;
-  maxLife: number;
-  text: string;
-  color: number;
-  crit: boolean;
-}
-
-interface Decor {
-  frame: string;
-  x: number;
-  y: number;
-  scale: number;
-  w: number;
-  h: number;
-}
-
-interface Offer {
-  kind: 'weapon' | 'item';
-  id: string;
-  name: string;
-  desc: string;
-  price: number;
-  tag: string;
-  sold: boolean;
-}
-
-interface PlayerState {
-  x: number;
-  y: number;
-  hp: number;
-  stats: Stats;
-  level: number;
-  xp: number;
-  pendingLevels: number;
-  materials: number;
-  totalMaterials: number;
-  weapons: Weapon[];
-  bees: Bee[];
-  beeDamage: number;
-  invuln: number;
-  hitFlash: number;
-  faceLeft: boolean;
-  moveTime: number;
-  moving: boolean;
-  attackTimer: number;
-  hurtTimer: number;
-  kx: number;
-  ky: number;
-  stepTimer: number;
-  dashCd: number;
-  dashTime: number;
-  dashDirX: number;
-  dashDirY: number;
-  sprinklerTimer: number;
-}
-
-interface ScarecrowUnit {
-  x: number;
-  y: number;
-  life: number;
-  maxLife: number;
-  timer: number;
-  level: number;
-}
+import { META_KEY, SETTINGS_KEY, parseMeta, serializeMeta, parseSettings, serializeSettings } from './meta';
+import { rerollCost as calcRerollCost, badgesEarned, buildOfferPool, pickOffers, pickBoons, toOffer } from './economy';
+import { detectDeviceTier } from '../platform/device';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** 临时开发开关：为 true 时开放全部角色与模式（不做徽章/通关前置校验），正式发布前可改回 false */
 const UNLOCK_ALL = true;
 
-const META_KEY = 'harvest_rush_meta_v1';
-const SETTINGS_KEY = '{{SECRET_kw8j06fe}}';
 
-interface SettingsState {
-  volume: number;
-  sound: boolean;
-  music: boolean;
-  shake: boolean;
-  particles: boolean;
-}
 const DASH_COOLDOWN = 2.2;
 const DASH_TIME = 0.14;
 const DASH_SPEED = 620;
@@ -505,96 +305,47 @@ export class Game {
   // ───────────────────────── meta ─────────────────────────
 
   private loadMeta() {
-    try {
-      const raw = storage.get(META_KEY);
-      if (raw) {
-        const data = JSON.parse(raw) as {
-          bestWave?: number;
-          wins?: number;
-          badges?: number;
-          unlocked?: string[];
-          selected?: string;
-          mode?: string;
-          dailyBest?: { date?: string; wave?: number };
-          discovered?: { weapons?: string[]; items?: string[]; enemies?: string[] };
-        };
-        this.bestWave = data.bestWave ?? 0;
-        this.wins = data.wins ?? 0;
-        this.badges = data.badges ?? 0;
-        this.unlocked = new Set(data.unlocked ?? []);
-        this.selectedChar = data.selected ?? 'ahe';
-        if (['normal', 'hard', 'endless', 'short', 'daily'].includes(data.mode ?? '')) {
-          this.mode = data.mode as ModeId;
-        }
-        this.dailyBest = {
-          date: data.dailyBest?.date ?? '',
-          wave: data.dailyBest?.wave ?? 0,
-        };
-        this.discovered = {
-          weapons: new Set(data.discovered?.weapons ?? []),
-          items: new Set(data.discovered?.items ?? []),
-          enemies: new Set(data.discovered?.enemies ?? []),
-        };
-      }
-    } catch {
-      /* ignore */
-    }
-    for (const c of CHARACTERS) {
-      if (c.cost === 0 || UNLOCK_ALL) this.unlocked.add(c.id);
-    }
-    if (!this.unlocked.has(this.selectedChar)) this.selectedChar = 'ahe';
-    const mdef = MODES.find((m) => m.id === this.mode);
-    if (!mdef || (!UNLOCK_ALL && this.wins < mdef.winReq)) this.mode = 'normal';
+    const m = parseMeta(storage.get(META_KEY), UNLOCK_ALL);
+    this.bestWave = m.bestWave;
+    this.wins = m.wins;
+    this.badges = m.badges;
+    this.unlocked = new Set(m.unlocked);
+    this.selectedChar = m.selectedChar;
+    this.mode = m.mode;
+    this.dailyBest = m.dailyBest;
+    this.discovered = {
+      weapons: new Set(m.discovered.weapons),
+      items: new Set(m.discovered.items),
+      enemies: new Set(m.discovered.enemies),
+    };
   }
 
   private saveMeta() {
-    try {
-      storage.set(
-        META_KEY,
-        JSON.stringify({
-          bestWave: this.bestWave,
-          wins: this.wins,
-          badges: this.badges,
-          unlocked: [...this.unlocked],
-          selected: this.selectedChar,
-          mode: this.mode,
-          dailyBest: this.dailyBest,
-          discovered: {
-            weapons: [...this.discovered.weapons],
-            items: [...this.discovered.items],
-            enemies: [...this.discovered.enemies],
-          },
-        }),
-      );
-    } catch {
-      /* ignore */
-    }
+    storage.set(
+      META_KEY,
+      serializeMeta({
+        bestWave: this.bestWave,
+        wins: this.wins,
+        badges: this.badges,
+        unlocked: [...this.unlocked],
+        selectedChar: this.selectedChar,
+        mode: this.mode,
+        dailyBest: this.dailyBest,
+        discovered: {
+          weapons: [...this.discovered.weapons],
+          items: [...this.discovered.items],
+          enemies: [...this.discovered.enemies],
+        },
+      }),
+    );
   }
 
   private loadSettings() {
-    try {
-      const raw = storage.get(SETTINGS_KEY);
-      if (raw) {
-        const d = JSON.parse(raw) as Partial<SettingsState>;
-        this.settings = {
-          volume: typeof d.volume === 'number' ? Math.max(0, Math.min(2, Math.round(d.volume))) : 1,
-          sound: d.sound ?? true,
-          music: d.music ?? true,
-          shake: d.shake ?? true,
-          particles: d.particles ?? true,
-        };
-      }
-    } catch {
-      /* ignore */
-    }
+    this.settings = parseSettings(storage.get(SETTINGS_KEY), detectDeviceTier() === 'low');
   }
 
   private saveSettings() {
-    try {
-      storage.set(SETTINGS_KEY, JSON.stringify(this.settings));
-    } catch {
-      /* ignore */
-    }
+    storage.set(SETTINGS_KEY, serializeSettings(this.settings));
   }
 
   // ───────────────────────── setup ─────────────────────────
@@ -1027,7 +778,7 @@ export class Game {
     this.state = win ? 'win' : 'gameover';
     if (win) this.wins += 1;
     if (this.wave > this.bestWave) this.bestWave = this.wave;
-    const earned = Math.round((Math.max(1, this.wave) + (win ? 20 : 0)) * (this.mode === 'hard' ? 1.25 : 1));
+    const earned = badgesEarned(this.wave, win, this.mode);
     this.badges += earned;
     if (this.mode === 'daily') {
       const today = dailyKey();
@@ -1061,39 +812,20 @@ export class Game {
   }
 
   private rerollCost() {
-    return 10 + 8 * this.rerolls;
+    return calcRerollCost(this.rerolls);
   }
 
   private rollOffers() {
     const p = this.player;
-    const pool: Omit<Offer, 'sold'>[] = [];
-    for (const id of WEAPON_IDS) {
-      const def = WEAPONS[id];
-      const owned = p.weapons.find((w) => w.id === id);
-      if (owned) {
-        if (owned.level < 4) {
-          pool.push({
-            kind: 'weapon',
-            id,
-            name: def.name,
-            desc: `升级 Lv.${owned.level} → Lv.${owned.level + 1}`,
-            price: upgradePrice(owned.level, def.price),
-            tag: '升级',
-          });
-        }
-      } else if (p.weapons.length < MAX_WEAPON_SLOTS) {
-        pool.push({ kind: 'weapon', id, name: def.name, desc: def.desc, price: def.price, tag: '武器' });
-      }
-    }
-    for (const item of ITEMS) {
-      pool.push({ kind: 'item', id: item.id, name: item.name, desc: item.desc, price: item.price, tag: '道具' });
-    }
-    // 洗牌
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(this.rng() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    this.offers = pool.slice(0, 4).map((o) => ({ ...o, sold: false }));
+    const pool = buildOfferPool({
+      weaponIds: WEAPON_IDS,
+      weapons: WEAPONS,
+      items: ITEMS,
+      owned: p.weapons,
+      maxSlots: MAX_WEAPON_SLOTS,
+      upgradePrice,
+    });
+    this.offers = pickOffers(this.rng, pool).map(toOffer);
   }
 
   private showShop() {
@@ -1119,13 +851,8 @@ export class Game {
   // ───────────────────────── level up ─────────────────────────
 
   private openLevelUp() {
-    const pool = [...ITEMS];
     this.seededRoll(this.wave * 131 + this.player.level * 17 + 3, () => {
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(this.rng() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-      this.boons = pool.slice(0, 3);
+      this.boons = pickBoons(this.rng, ITEMS, 3);
     });
     this.state = 'levelup';
     this.sfx.levelUp();

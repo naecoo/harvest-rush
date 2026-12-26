@@ -5,6 +5,9 @@ import { Input } from './core/input';
 import { Sfx } from './core/audio';
 import { Ui } from './game/ui';
 import { Game } from './game/game';
+import { installDiagnostics } from './core/diagnostics';
+import { PerfSampler, PERF_KEY } from './core/metrics';
+import { storage } from './platform/storage';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
 const stage = document.querySelector<HTMLElement>('#stage')!;
@@ -41,6 +44,22 @@ input.onTouchDash = () => game.requestDash();
 game = new Game(renderer, input, ui, sfx);
 ui.updateMute(!game.soundEnabled);
 
+// 全局错误采集 + 致命错误提示条
+let fatalShown = false;
+installDiagnostics(window, () => {
+  if (fatalShown) return;
+  fatalShown = true;
+  const el = document.createElement('div');
+  el.id = 'fatal-banner';
+  el.innerHTML = '<span>运行出错，已记录诊断信息</span><button class="btn" id="fatal-reload">刷新页面</button>';
+  document.body.appendChild(el);
+  el.querySelector('#fatal-reload')?.addEventListener('click', () => location.reload());
+});
+
+// 性能采样：每 5 秒记录一次平均 FPS/最差帧到本地
+const perf = new PerfSampler();
+let perfAcc = 0;
+
 // 首次用户手势解锁音频
 const unlock = () => sfx.unlock();
 window.addEventListener('pointerdown', unlock, { once: true });
@@ -61,6 +80,17 @@ function frame(now: number) {
   input.pollGamepad();
   game.update(dt);
   game.render(dt);
+  perf.push(dt);
+  perfAcc += dt;
+  if (perfAcc >= 5) {
+    perfAcc = 0;
+    try {
+      storage.set(PERF_KEY, JSON.stringify(perf.summary()));
+    } catch {
+      /* ignore */
+    }
+    perf.reset();
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

@@ -1,4 +1,5 @@
 import { readGamepad, type PadState } from './pad';
+import { nextFocusIndex } from './focusNav';
 
 export class Input {
   private down = new Set<string>();
@@ -287,28 +288,12 @@ export class Input {
       const cur = this.ensureFocus(overlay);
       if (!cur) continue;
       const list = this.focusables(overlay);
-      const c = cur.getBoundingClientRect();
-      const cx = c.left + c.width / 2;
-      const cy = c.top + c.height / 2;
-      let best: HTMLButtonElement | null = null;
-      let bestScore = Infinity;
-      for (const b of list) {
-        if (b === cur) continue;
+      const rects = list.map((b) => {
         const r = b.getBoundingClientRect();
-        const bx = r.left + r.width / 2;
-        const by = r.top + r.height / 2;
-        const ddx = bx - cx;
-        const ddy = by - cy;
-        const along = ddx * dx + ddy * dy;
-        if (along <= 2) continue;
-        const perp = Math.abs(ddx * dy - ddy * dx);
-        const score = along + perp * 2.2;
-        if (score < bestScore) {
-          bestScore = score;
-          best = b;
-        }
-      }
-      best?.focus({ preventScroll: true });
+        return { left: r.left, top: r.top, width: r.width, height: r.height };
+      });
+      const idx = nextFocusIndex(rects, list.indexOf(cur), dx, dy);
+      if (idx !== null && list[idx]) list[idx].focus({ preventScroll: true });
       break;
     }
   }

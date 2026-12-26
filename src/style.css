@@ -1118,3 +1118,23 @@ body.gamepad-on .menu-meta::after {
   color: var(--green-2);
   font-weight: 700;
 }
+
+/* 致命错误提示条 */
+#fatal-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 1.2em;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.7em 1em;
+  background: #fff9ec;
+  border: 2px solid #e4572e;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(20, 20, 10, 0.3);
+  color: #33302a;
+  font-family: var(--font);
+  font-size: 14px;
+  z-index: 9999;
+}
