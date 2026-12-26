@@ -398,7 +398,7 @@ export class Game {
       totalMaterials: 0,
       weapons: [{ id: ch.weapon, level: 1, timer: 0 }],
       bees: [],
-      beeDamage: 6,
+      beeDamage: 7,
       invuln: 0,
       hitFlash: 0,
       faceLeft: false,
@@ -653,6 +653,8 @@ export class Game {
       ['受击反伤', `${s.thorns}`],
       ['灼烧', `${s.burn}/s`],
       ['击杀迸发', `${s.dandelion}`],
+      ['湿润概率', `${Math.round(s.wetChance * 100)}%`],
+      ['湿润增伤', `+${Math.round((s.wetDamageMult - 1) * 100)}%`],
       ['蜜蜂', `${s.beeBonus} · +${Math.round((s.beeDmgMult - 1) * 100)}%`],
     ];
   }
@@ -928,6 +930,12 @@ export class Game {
       this.punch(0.018);
     } else {
       this.sfx.hit();
+    }
+    // 喷嘴：命中概率施加湿润（配合火焰/蒸发或雨滴瓶增伤）
+    const wetChance = this.player.stats.wetChance;
+    if (e.hp > 0 && wetChance > 0 && e.wetTime <= 0 && this.rng() < wetChance) {
+      e.wetTime = Math.max(e.wetTime, 1.8);
+      this.spawnSparks(e.x, e.y, 0xa6d8ff, 3, 60);
     }
     if (e.hp <= 0) this.killEnemy(e);
   }

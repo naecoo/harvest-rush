@@ -84,7 +84,7 @@ export function triggerCharacterSkill(charId: string, ctx: CharacterSkillContext
     return;
   }
   if (charId === 'xiaomi') {
-    const dmg = Math.max(5, (p.beeDamage || 6) * 1.25 + 2 * (lv - 1));
+    const dmg = Math.max(4, (p.beeDamage || 5) * 0.6 + 1.5 * (lv - 1));
     const targets = ctx.enemies
       .filter((e) => !e.dead)
       .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))
@@ -92,7 +92,8 @@ export function triggerCharacterSkill(charId: string, ctx: CharacterSkillContext
     const count = 5;
     const dashAng = Math.atan2(uy, ux);
     for (let i = 0; i < count; i++) {
-      const t = targets[i];
+      // 目标不足时循环分配剩余蜂刺，保证单体也有完整 5 发爆发
+      const t = targets.length > 0 ? targets[i % targets.length] : null;
       const ang = t ? Math.atan2(t.y - p.y, t.x - p.x) : dashAng + (i - (count - 1) / 2) * 0.52;
       ctx.projectiles.push({
         x: p.x + Math.cos(ang) * 6,

@@ -79,7 +79,25 @@ export function pickOffers(rng: () => number, pool: OfferSeed[], count = 4): Off
 }
 
 export function pickBoons<T>(rng: () => number, items: T[], count = 3): T[] {
-  return shuffle(rng, items).slice(0, count);
+  const pool = shuffle(rng, items);
+  const out: T[] = [];
+  const families = new Set<string>();
+  for (const it of pool) {
+    const family = (it as { family?: string } | null)?.family;
+    if (family && families.has(family)) continue;
+    out.push(it);
+    if (family) families.add(family);
+    if (out.length >= count) break;
+  }
+  // 可选池不足时再回填，保证始终返回 count 项（若总数足够）
+  if (out.length < count) {
+    for (const it of pool) {
+      if (out.includes(it)) continue;
+      out.push(it);
+      if (out.length >= count) break;
+    }
+  }
+  return out;
 }
 
 export function toOffer(o: OfferSeed): Offer {

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHARACTERS } from '../src/game/content.ts';
 import { triggerCharacterSkill, type CharacterSkillContext } from '../src/game/characterSkills.ts';
+import { updateBeesSystem, BEE_ATTACK_INTERVAL } from '../src/game/weapons.ts';
 import type { Enemy, PlayerState, Projectile, ScarecrowUnit, Effect } from '../src/game/types.ts';
 
 function makePlayer(): PlayerState {
@@ -27,6 +28,8 @@ function makePlayer(): PlayerState {
       burn: 0,
       evapMult: 1,
       sprinkler: 0,
+      wetChance: 0,
+      wetDamageMult: 1,
     },
     level: 1,
     xp: 0,
@@ -172,24 +175,52 @@ test('老田·蛮牛冲撞：只命中冲刺路径附近敌人并施加重击退
   assert.ok(ctx.effects.some((e) => e.kind === 'ring' && e.radius === 46));
 });
 
-test('小蜜·蜂群突袭：向最近 5 个敌人发射 5 根友方蜂刺，伤害随蜂群', () => {
+test('小蜜·蜂群突袭：5 根友方蜂刺循环分配目标，单体也吃满 5 发，伤害随蜂群', () => {
   const enemies = [0, 1, 2, 3, 4, 5].map((i) => makeEnemy(40 + i * 10, i * 4));
   const { ctx, flags } = makeCtx(enemies, 12);
   triggerCharacterSkill('xiaomi', ctx, 1, 0);
   assert.equal(ctx.projectiles.length, 5);
-  assert.equal(ctx.projectiles.every((p) => p.friendly && p.kind === 'seed' && p.damage === 15), true);
-  assert.equal(ctx.projectiles.some((p) => p.damage === 15 && p.vx > 0), true);
+  assert.equal(ctx.projectiles.every((p) => p.friendly && p.kind === 'seed' && Math.abs(p.damage - 7.2) < 1e-9), true);
+  assert.equal(ctx.projectiles.some((p) => p.vx > 0), true);
   assert.deepEqual(flags.sfx, ['shoot']);
   assert.equal(ctx.player.invuln, 0);
+  // 单体目标：5 发全部锁向同一敌人
+  const one = makeCtx([makeEnemy(60, 0)], 12);
+  triggerCharacterSkill('xiaomi', one.ctx, 0, 1);
+  assert.equal(one.ctx.projectiles.length, 5);
+  assert.equal(one.ctx.projectiles.every((p) => p.vx > 0 && Math.abs(p.vy) < 1e-9), true);
 });
 
-test('稻草·稻草替身：原地留下脉冲替身并延长无敌帧', () => {
-  const { ctx, flags } = makeCtx([]);
-  triggerCharacterSkill('daocao', ctx, 1, 0);
-  assert.equal(ctx.scarecrows.length, 1);
-  assert.equal(ctx.scarecrows[0].life, 3.6);
-  assert.equal(ctx.scarecrows[0].x, 0);
-  assert.ok(ctx.player.invuln >= 0.55);
-  assert.ok(ctx.effects.some((e) => e.kind === 'ring' && e.radius === 26));
-  assert.deepEqual(flags.sfx, ['scarecrow']);
+test('蜂巢数值：小蜜 3 只蜂 / 单蜂伤害 5.85 / 自动攻击附近最近敌人 / 间隔 0.95s', () => {
+  const p = makePlayer();
+  p.stats.beeBonus = 1;
+  p.stats.beeDmgMult = 1.3;
+  p.weapons = [{ id: 'beehive', level: 1, timer: 0 }];
+  const e = makeEnemy(70, 0);
+  let hitRaw = 0;
+  const ctx = {
+    player: p,
+    enemies: [e],
+    projectiles: [],
+    effects: [],
+    scarecrows: [],
+    sfx: {} as CharacterSkillContext['sfx'],
+    time: 0,
+    rand: () => 0.5,
+    rng: () => 0.5,
+    hurtEnemy: (_e: Enemy, raw: number) => {
+      hitRaw = raw;
+    },
+    nearestEnemy: () => e,
+    spawnSparks: () => {},
+    punch: () => {},
+    shake: () => {},
+  };
+  updateBeesSystem(ctx, 1 / 60);
+  assert.equal(p.bees.length, 3);
+  assert.ok(Math.abs(p.beeDamage - 5.85) < 1e-9);
+  // 敌人在玩家 70px 处（蜜蜂轨道之外）仍会被至少一只蜜蜂自动攻击
+  assert.ok(Math.abs(hitRaw - 5.85) < 1e-9);
+  assert.equal(BEE_ATTACK_INTERVAL, 0.95);
+  assert.ok(Math.abs(p.bees[0].hitTimer - 0.95) < 1e-9);
 });

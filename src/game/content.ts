@@ -23,6 +23,10 @@ export interface Stats {
   evapMult: number;
   /** 自动洒水器数量（每 4 秒湿润周围敌人） */
   sprinkler: number;
+  /** 攻击命中使敌人湿润的概率（0~1，喷嘴） */
+  wetChance: number;
+  /** 对湿润敌人的伤害倍率（1 = 100%，雨滴瓶） */
+  wetDamageMult: number;
 }
 
 export function baseStats(): Stats {
@@ -44,6 +48,8 @@ export function baseStats(): Stats {
     burn: 0,
     evapMult: 1,
     sprinkler: 0,
+    wetChance: 0,
+    wetDamageMult: 1,
   };
 }
 
@@ -52,40 +58,42 @@ export interface ItemDef {
   name: string;
   desc: string;
   price: number;
+  /** 流派分组：升级三选一同组最多出一项，避免同质选项互相压制 */
+  family: string;
   apply: (s: Stats, heal: (n: number) => void) => void;
 }
 
 export const ITEMS: ItemDef[] = [
-  { id: 'hat', name: '草帽', desc: '最大生命 +15', price: 16, apply: (s, heal) => { s.maxHp += 15; heal(15); } },
-  { id: 'honey', name: '蜂蜜罐', desc: '每秒回复 +0.5', price: 18, apply: (s) => { s.regen += 0.5; } },
-  { id: 'scissors', name: '剪刀', desc: '暴击率 +8%', price: 18, apply: (s) => { s.crit += 0.08; } },
-  { id: 'pumpkin', name: '南瓜灯', desc: '伤害 +10%', price: 20, apply: (s) => { s.damageMult += 0.1; } },
-  { id: 'brush', name: '蜂蜜刷', desc: '攻击速度 +10%', price: 20, apply: (s) => { s.attackSpeed += 0.1; } },
-  { id: 'cart', name: '小推车', desc: '移动速度 +10%', price: 16, apply: (s) => { s.moveSpeed += 0.1; } },
-  { id: 'bucket', name: '铁皮桶', desc: '护甲 +4', price: 18, apply: (s) => { s.armor += 4; } },
-  { id: 'telescope', name: '望远镜', desc: '拾取范围 +25', price: 14, apply: (s) => { s.pickupRange += 25; } },
-  { id: 'coin', name: '幸运硬币', desc: '暴击伤害 +25%', price: 18, apply: (s) => { s.critDmg += 0.25; } },
-  { id: 'fertilizer', name: '肥料袋', desc: '每波结束收获 +4', price: 16, apply: (s) => { s.harvest += 4; } },
-  { id: 'thorn', name: '荆棘藤', desc: '受击反伤 25', price: 18, apply: (s) => { s.thorns += 25; } },
-  { id: 'dandelion', name: '蒲公英', desc: '击杀迸发 4 颗种子', price: 22, apply: (s) => { s.dandelion += 4; } },
-  { id: 'queen', name: '蜂后', desc: '蜜蜂 +1，伤害 +30%', price: 22, apply: (s) => { s.beeBonus += 1; s.beeDmgMult += 0.3; } },
-  { id: 'oil', name: '火焰油', desc: '攻击附带灼烧 3/秒', price: 20, apply: (s) => { s.burn += 3; } },
-  { id: 'sprinkler', name: '洒水器', desc: '每 4 秒湿润周围敌人', price: 22, apply: (s) => { s.sprinkler += 1; } },
-  { id: 'raincloud', name: '雨云', desc: '蒸发伤害 +50%', price: 20, apply: (s) => { s.evapMult += 0.5; } },
-  { id: 'compost', name: '堆肥', desc: '最大生命 +25 · 回复 +0.5', price: 24, apply: (s) => { s.maxHp += 25; s.regen += 0.5; } },
-  { id: 'boots', name: '雨靴', desc: '移动速度 +15%', price: 18, apply: (s) => { s.moveSpeed += 0.15; } },
-  { id: 'strawhat', name: '农夫斗笠', desc: '护甲 +6 · 最大生命 +10', price: 22, apply: (s) => { s.armor += 6; s.maxHp += 10; } },
-  { id: 'copper', name: '铜护符', desc: '受击反伤 +15', price: 20, apply: (s) => { s.thorns += 15; } },
-  { id: 'beeswax', name: '蜂蜡', desc: '蜜蜂伤害 +50%', price: 22, apply: (s) => { s.beeDmgMult += 0.5; } },
-  { id: 'mead', name: '蜂蜜酒', desc: '攻击速度 +8% · 伤害 +5%', price: 24, apply: (s) => { s.attackSpeed += 0.08; s.damageMult += 0.05; } },
-  { id: 'torch', name: '火把', desc: '灼烧 +2/秒', price: 20, apply: (s) => { s.burn += 2; } },
-  { id: 'raindrop', name: '雨滴瓶', desc: '蒸发伤害 +25%', price: 18, apply: (s) => { s.evapMult += 0.25; } },
-  { id: 'nozzle', name: '喷嘴', desc: '洒水器 +1', price: 20, apply: (s) => { s.sprinkler += 1; } },
-  { id: 'clover', name: '四叶草', desc: '暴击率 +4% · 暴击伤害 +10%', price: 18, apply: (s) => { s.crit += 0.04; s.critDmg += 0.1; } },
-  { id: 'luckystar', name: '幸运星', desc: '收获 +3 · 拾取范围 +15', price: 18, apply: (s) => { s.harvest += 3; s.pickupRange += 15; } },
-  { id: 'wristband', name: '稻草护腕', desc: '伤害 +6% · 攻击速度 +6%', price: 20, apply: (s) => { s.damageMult += 0.06; s.attackSpeed += 0.06; } },
-  { id: 'dew', name: '露珠', desc: '每秒回复 +1', price: 22, apply: (s) => { s.regen += 1; } },
-  { id: 'horn', name: '丰收号角', desc: '击杀迸发 +2 · 每波收获 +2', price: 24, apply: (s) => { s.dandelion += 2; s.harvest += 2; } },
+  { id: 'hat', name: '草帽', desc: '最大生命 +20', price: 16, family: 'vitality', apply: (s, heal) => { s.maxHp += 20; heal(20); } },
+  { id: 'honey', name: '蜂蜜罐', desc: '每秒回复 +0.5 · 最大生命 +5', price: 18, family: 'sustain', apply: (s, heal) => { s.regen += 0.5; s.maxHp += 5; heal(5); } },
+  { id: 'scissors', name: '剪刀', desc: '暴击率 +8%', price: 18, family: 'crit', apply: (s) => { s.crit += 0.08; } },
+  { id: 'pumpkin', name: '南瓜灯', desc: '伤害 +10%', price: 20, family: 'attack', apply: (s) => { s.damageMult += 0.1; } },
+  { id: 'brush', name: '蜂蜜刷', desc: '攻击速度 +8% · 暴击率 +3%', price: 20, family: 'attack', apply: (s) => { s.attackSpeed += 0.08; s.crit += 0.03; } },
+  { id: 'cart', name: '小推车', desc: '移动速度 +8% · 拾取范围 +15', price: 16, family: 'move', apply: (s) => { s.moveSpeed += 0.08; s.pickupRange += 15; } },
+  { id: 'bucket', name: '铁皮桶', desc: '护甲 +5', price: 18, family: 'defense', apply: (s) => { s.armor += 5; } },
+  { id: 'telescope', name: '望远镜', desc: '拾取范围 +25', price: 14, family: 'pickup', apply: (s) => { s.pickupRange += 25; } },
+  { id: 'coin', name: '幸运硬币', desc: '暴击伤害 +25%', price: 18, family: 'crit', apply: (s) => { s.critDmg += 0.25; } },
+  { id: 'fertilizer', name: '肥料袋', desc: '每波结束收获 +4', price: 16, family: 'harvest', apply: (s) => { s.harvest += 4; } },
+  { id: 'thorn', name: '荆棘藤', desc: '受击反伤 +25', price: 18, family: 'thorns', apply: (s) => { s.thorns += 25; } },
+  { id: 'dandelion', name: '蒲公英', desc: '击杀迸发 4 颗种子', price: 22, family: 'burst', apply: (s) => { s.dandelion += 4; } },
+  { id: 'queen', name: '蜂后', desc: '蜜蜂 +1 · 蜜蜂伤害 +10%', price: 22, family: 'bee', apply: (s) => { s.beeBonus += 1; s.beeDmgMult += 0.1; } },
+  { id: 'oil', name: '火焰油', desc: '攻击附带灼烧 3/秒', price: 20, family: 'fire', apply: (s) => { s.burn += 3; } },
+  { id: 'sprinkler', name: '洒水器', desc: '每 4 秒湿润周围敌人', price: 22, family: 'water', apply: (s) => { s.sprinkler += 1; } },
+  { id: 'raincloud', name: '雨云', desc: '蒸发伤害 +50%', price: 20, family: 'water', apply: (s) => { s.evapMult += 0.5; } },
+  { id: 'compost', name: '堆肥', desc: '最大生命 +30 · 移动速度 -5%', price: 24, family: 'vitality', apply: (s, heal) => { s.maxHp += 30; s.moveSpeed -= 0.05; heal(30); } },
+  { id: 'boots', name: '雨靴', desc: '移动速度 +15%', price: 18, family: 'move', apply: (s) => { s.moveSpeed += 0.15; } },
+  { id: 'strawhat', name: '农夫斗笠', desc: '护甲 +3 · 最大生命 +15', price: 22, family: 'defense', apply: (s, heal) => { s.armor += 3; s.maxHp += 15; heal(15); } },
+  { id: 'copper', name: '铜护符', desc: '受击反伤 +12 · 护甲 +3', price: 20, family: 'thorns', apply: (s) => { s.thorns += 12; s.armor += 3; } },
+  { id: 'beeswax', name: '蜂蜡', desc: '蜜蜂伤害 +45%', price: 22, family: 'bee', apply: (s) => { s.beeDmgMult += 0.45; } },
+  { id: 'mead', name: '蜂蜜酒', desc: '攻击速度 +8% · 伤害 +5%', price: 24, family: 'attack', apply: (s) => { s.attackSpeed += 0.08; s.damageMult += 0.05; } },
+  { id: 'torch', name: '火把', desc: '灼烧 +1/秒 · 暴击率 +4%', price: 20, family: 'fire', apply: (s) => { s.burn += 1; s.crit += 0.04; } },
+  { id: 'raindrop', name: '雨滴瓶', desc: '湿润敌人受到伤害 +15%', price: 18, family: 'water', apply: (s) => { s.wetDamageMult += 0.15; } },
+  { id: 'nozzle', name: '喷嘴', desc: '攻击命中 20% 概率湿润敌人', price: 20, family: 'water', apply: (s) => { s.wetChance += 0.2; } },
+  { id: 'clover', name: '四叶草', desc: '暴击率 +4% · 暴击伤害 +12%', price: 18, family: 'crit', apply: (s) => { s.crit += 0.04; s.critDmg += 0.12; } },
+  { id: 'luckystar', name: '幸运星', desc: '收获 +2 · 拾取范围 +15', price: 18, family: 'pickup', apply: (s) => { s.harvest += 2; s.pickupRange += 15; } },
+  { id: 'wristband', name: '稻草护腕', desc: '伤害 +6% · 攻击速度 +4%', price: 20, family: 'attack', apply: (s) => { s.damageMult += 0.06; s.attackSpeed += 0.04; } },
+  { id: 'dew', name: '露珠', desc: '每秒回复 +1', price: 22, family: 'sustain', apply: (s) => { s.regen += 1; } },
+  { id: 'horn', name: '丰收号角', desc: '击杀迸发 +2 · 每波收获 +2', price: 24, family: 'burst', apply: (s) => { s.dandelion += 2; s.harvest += 2; } },
 ];
 
 export const ITEM_MAP: Record<string, ItemDef> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
@@ -100,7 +108,7 @@ export interface WeaponDef {
 export const WEAPONS: Record<string, WeaponDef> = {
   sickle: { id: 'sickle', name: '镰刀', desc: '近战扇形', price: 22 },
   slingshot: { id: 'slingshot', name: '弹弓', desc: '远程自动', price: 24 },
-  beehive: { id: 'beehive', name: '蜂巢', desc: '召唤蜜蜂', price: 28 },
+  beehive: { id: 'beehive', name: '蜂巢', desc: '蜜蜂自动攻击附近敌人', price: 28 },
   frisbee: { id: 'frisbee', name: '回旋飞盘', desc: '回旋穿透', price: 26 },
   chili: { id: 'chili', name: '辣椒炸弹', desc: '范围爆炸灼烧', price: 28 },
   watering: { id: 'watering', name: '水壶', desc: '扇形湿润减速', price: 20 },
@@ -220,8 +228,7 @@ export const CHARACTERS: CharacterDef[] = [
     skill: '蜂群突袭',
     apply: (s) => {
       s.beeBonus += 1;
-      s.beeDmgMult += 0.2;
-      s.damageMult -= 0.1;
+      s.beeDmgMult += 0.3;
     },
   },
   {
@@ -234,7 +241,6 @@ export const CHARACTERS: CharacterDef[] = [
     apply: (s) => {
       s.armor += 8;
       s.maxHp += 30;
-      s.attackSpeed -= 0.05;
     },
   },
 ];

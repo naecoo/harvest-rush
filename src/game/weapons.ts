@@ -1,6 +1,6 @@
 import type { GameAudio } from '../core/audio';
-import { ARENA_W, ARENA_H } from '../render/renderer';
-import { clamp } from './rules';
+import { ARENA_W, ARENA_H } from '../core/arena.ts';
+import { clamp } from './rules.ts';
 import type { Effect, Enemy, PlayerState, Projectile, ScarecrowUnit } from './types';
 
 /** 武器/召唤物系统所需上下文（由 Game 提供，便于独立扩展新武器而不改 Game 主体） */
@@ -330,6 +330,9 @@ export function updateScarecrowsSystem(ctx: WeaponContext, dt: number): void {
     ctx.scarecrows.length = keep;
   }
 
+export const BEE_RANGE = 95;
+export const BEE_ATTACK_INTERVAL = 0.95;
+
 export function updateBeesSystem(ctx: WeaponContext, dt: number): void {
     const p = ctx.player;
     const hive = p.weapons.find((w) => w.id === 'beehive');
@@ -338,20 +341,27 @@ export function updateBeesSystem(ctx: WeaponContext, dt: number): void {
     while (p.bees.length < want) {
       p.bees.push({ angle: ctx.rng() * Math.PI * 2, x: p.x, y: p.y, hitTimer: 0 });
     }
-    p.beeDamage = 6 * (1 + 0.35 * (hive.level - 1)) * p.stats.beeDmgMult;
+    p.beeDamage = 4.5 * (1 + 0.4 * (hive.level - 1)) * p.stats.beeDmgMult;
     for (const bee of p.bees) {
       bee.angle += dt * 2.4;
-      bee.x = p.x + Math.cos(bee.angle) * 34;
-      bee.y = p.y + Math.sin(bee.angle) * 29;
+      bee.x = p.x + Math.cos(bee.angle) * 38;
+      bee.y = p.y + Math.sin(bee.angle) * 32;
       bee.hitTimer = Math.max(0, bee.hitTimer - dt);
       if (bee.hitTimer <= 0) {
+        // 自动攻击玩家附近（BEE_RANGE 内）最近的敌人：稳定输出，不再依赖敌人贴住环形轨迹
+        let target: Enemy | null = null;
+        let best = BEE_RANGE;
         for (const e of ctx.enemies) {
           if (e.dead) continue;
-          if (Math.hypot(e.x - bee.x, e.y - bee.y) < e.radius + 9) {
-            ctx.hurtEnemy(e, p.beeDamage);
-            bee.hitTimer = 0.42;
-            break;
+          const d = Math.hypot(e.x - p.x, e.y - p.y) - e.radius;
+          if (d <= best) {
+            best = d;
+            target = e;
           }
+        }
+        if (target) {
+          ctx.hurtEnemy(target, p.beeDamage);
+          bee.hitTimer = BEE_ATTACK_INTERVAL;
         }
       }
     }

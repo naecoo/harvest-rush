@@ -12,6 +12,7 @@ export interface HitStats {
   crit: number;
   critDmg: number;
   evapMult: number;
+  wetDamageMult?: number;
 }
 
 export interface HitResult {
@@ -30,6 +31,7 @@ export function resolveHit(base: number, stats: HitStats, critRoll: number, fire
   let dmg = base * stats.damageMult;
   const crit = critRoll < stats.crit;
   if (crit) dmg *= stats.critDmg;
+  if (wet) dmg *= stats.wetDamageMult ?? 1;
   let evaporated = false;
   if (fire && wet) {
     evaporated = true;
