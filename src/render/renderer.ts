@@ -1,10 +1,10 @@
 import { buildAtlas, makeGrassCanvas, type Atlas, type GrassTheme } from './atlas';
 import { SpriteBatch } from './spriteBatch';
+import { ARENA_W, ARENA_H } from '../core/arena';
+export { ARENA_W, ARENA_H } from '../core/arena';
 
 export const VIEW_W = 480;
 export const VIEW_H = 270;
-export const ARENA_W = 960;
-export const ARENA_H = 540;
 
 const GROUND_VERT = /* glsl */ `#version 300 es
 layout(location=0) in vec2 aPos;

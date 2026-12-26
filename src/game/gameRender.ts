@@ -1,6 +1,6 @@
 import type { Renderer } from '../render/renderer';
 import type { Ui } from './ui';
-import { WEAPONS, ENEMIES, WAVES, waveDef, xpToNext, maxWaves, type ModeId } from './content';
+import { CHARACTERS, WEAPONS, ENEMIES, WAVES, waveDef, xpToNext, maxWaves, type ModeId } from './content';
 import { DASH_COOLDOWN, CHILI_FUSE } from './rules';
 import type {
   PlayerState,
@@ -586,6 +586,7 @@ export function renderGame(renderer: Renderer, ui: Ui, view: RenderWorld, dt: nu
     if (view.state === 'playing' || view.state === 'levelup' || view.state === 'shop') {
       const def = waveDef(view.wave, view.mode);
       const boss = view.enemies.find((e) => e.boss && !e.dead);
+      const charDef = CHARACTERS.find((c) => c.id === view.selectedChar) ?? CHARACTERS[0];
       ui.updateHud({
         hp: p.hp,
         maxHp: p.stats.maxHp,
@@ -598,6 +599,7 @@ export function renderGame(renderer: Renderer, ui: Ui, view: RenderWorld, dt: nu
         isBoss: !!def?.boss,
         materials: p.materials,
         dashPct: Math.max(0, Math.min(1, 1 - p.dashCd / DASH_COOLDOWN)),
+        dashSkill: charDef.skill,
         weapons: p.weapons.map((w) => ({ id: w.id, name: WEAPONS[w.id]?.name ?? w.id, level: w.level })),
         boss: boss
           ? {

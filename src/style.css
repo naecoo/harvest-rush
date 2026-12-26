@@ -1279,8 +1279,19 @@ body.kb-nav .overlay button:focus,
   box-shadow: inset 0 0 0 0.06em #dbe6c4;
 }
 
+.help-tip.help-skill-tip {
+  margin-top: 0.4em;
+  background: #fff6e2;
+  color: #6c5326;
+  box-shadow: inset 0 0 0 0.06em #ecd9b3;
+}
+
+.help-tip b {
+  color: #4f6b2f;
+}
+
 .help-panel .pause-actions {
-  margin-top: 1.5em;
+  margin-top: 1.35em;
 }
 
 /* 移动端安全区：HUD 四角内缩（桌面 env() 为 0） */

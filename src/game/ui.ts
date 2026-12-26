@@ -12,6 +12,7 @@ export interface HudState {
   isBoss: boolean;
   materials: number;
   dashPct: number;
+  dashSkill: string;
   weapons: { id: string; name: string; level: number }[];
   boss?: { name: string; hp: number; maxHp: number };
 }
@@ -138,6 +139,8 @@ export class Ui {
   private weaponList: HTMLElement;
   private muteBtn: HTMLElement;
   private dashFill: HTMLElement;
+  private dashText: HTMLElement;
+  private dashBtn: HTMLElement;
   private banner: HTMLElement;
   private focusCursor: HTMLElement;
   private focusAnchor: HTMLElement | null = null;
@@ -191,6 +194,8 @@ export class Ui {
     this.matText = $('#mat-text');
     this.weaponList = $('#weapon-list');
     this.dashFill = $('#dash-fill');
+    this.dashText = $('#dash-text');
+    this.dashBtn = $('#dash-btn');
     this.banner = $('#wave-banner');
     this.bossWrap = $('#boss-wrap');
     this.bossName = $('#boss-name');
@@ -460,6 +465,7 @@ export class Ui {
           </div>
         </div>
         <div class="help-tip">目标：存活到第 20 波并击败 Boss。每波结束可升级三选一，双数波后进入商店；拾取收成、收集徽章解锁角色与模式。</div>
+        <div class="help-tip help-skill-tip"><b>角色专属冲刺</b>：阿禾·回旋收割（范围斩+回血） · 老田·蛮牛冲撞（撞击击退） · 小蜜·蜂群突袭（齐射蜂刺） · 稻草·稻草替身（脉冲+护盾）</div>
         <div class="pause-actions">
           <button class="btn primary" id="btn-help-back">返回</button>
         </div>
@@ -679,6 +685,8 @@ export class Ui {
     this.hudText('waveTimer', this.waveTimer, s.isBoss ? '击败 BOSS' : `${Math.max(0, Math.ceil(s.timeLeft))}s`);
     this.hudText('mat', this.matText, `${Math.floor(s.materials)}`);
     this.hudWidth('dashW', this.dashFill, Math.round(s.dashPct * 100));
+    this.hudText('dashSkill', this.dashText, `冲刺·${s.dashSkill}`);
+    this.hudText('dashBtn', this.dashBtn, s.dashSkill);
     const readyNow = s.dashPct >= 0.999;
     if (this.hudCache.dashReady !== String(readyNow)) {
       this.hudCache.dashReady = String(readyNow);

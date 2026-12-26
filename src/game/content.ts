@@ -180,32 +180,44 @@ export const WAVES: WaveDef[] = [
 export interface CharacterDef {
   id: string;
   name: string;
+  /** 角色卡简介：专属冲刺技 + 起始武器 */
   desc: string;
   cost: number;
   weapon: string;
+  /** 专属冲刺技名称（HUD 与说明页展示，机制见 characterSkills.ts） */
+  skill: string;
   apply: (s: Stats) => void;
 }
 
 export const CHARACTERS: CharacterDef[] = [
-  { id: 'ahe', name: '阿禾', desc: '均衡', cost: 0, weapon: 'sickle', apply: () => {} },
+  {
+    id: 'ahe',
+    name: '阿禾',
+    desc: '回旋收割 · 镰刀｜冲刺范围斩，命中回血',
+    cost: 0,
+    weapon: 'sickle',
+    skill: '回旋收割',
+    apply: () => {},
+  },
   {
     id: 'laotian',
     name: '老田',
-    desc: '伤害 +15% · 生命 +20 · 移速 -10%',
+    desc: '蛮牛冲撞 · 南瓜锤｜冲刺撞击，重击退',
     cost: 0,
-    weapon: 'sickle',
+    weapon: 'mallet',
+    skill: '蛮牛冲撞',
     apply: (s) => {
       s.damageMult += 0.15;
       s.maxHp += 20;
-      s.moveSpeed -= 0.1;
     },
   },
   {
     id: 'xiaomi',
     name: '小蜜',
-    desc: '蜜蜂 +1 · 蜂伤 +20% · 伤害 -10%',
+    desc: '蜂群突袭 · 蜂巢｜冲刺向敌人齐射蜂刺',
     cost: 30,
     weapon: 'beehive',
+    skill: '蜂群突袭',
     apply: (s) => {
       s.beeBonus += 1;
       s.beeDmgMult += 0.2;
@@ -215,13 +227,14 @@ export const CHARACTERS: CharacterDef[] = [
   {
     id: 'daocao',
     name: '稻草',
-    desc: '护甲 +8 · 生命 +30 · 攻速 -10%',
+    desc: '稻草替身 · 草叉｜冲刺留替身脉冲+护盾',
     cost: 80,
-    weapon: 'sickle',
+    weapon: 'pitchfork',
+    skill: '稻草替身',
     apply: (s) => {
       s.armor += 8;
       s.maxHp += 30;
-      s.attackSpeed -= 0.1;
+      s.attackSpeed -= 0.05;
     },
   },
 ];

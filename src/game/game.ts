@@ -50,6 +50,7 @@ import {
 } from './gameFlow';
 import { META_KEY, SETTINGS_KEY, parseMeta, serializeMeta, parseSettings, serializeSettings } from './meta';
 import { rerollCost as calcRerollCost, badgesEarned, buildOfferPool, pickOffers, pickBoons, toOffer } from './economy';
+import { triggerCharacterSkill } from './characterSkills';
 import { detectDeviceTier } from '../platform/device';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -718,6 +719,7 @@ export class Game {
     p.faceLeft = p.dashDirX < 0;
     this.sfx.dash();
     this.spawnSparks(p.x, p.y, 0xfff3d6, 6, 90);
+    triggerCharacterSkill(this.selectedChar, this.weaponContext(), p.dashDirX, p.dashDirY);
   }
 
   private handleKey(code: string) {
