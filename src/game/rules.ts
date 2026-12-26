@@ -1,5 +1,10 @@
 /** 纯核心数值规则（可单测） */
 
+/** 冲刺冷却（秒）与辣椒炸弹引信（秒），渲染 HUD 与逻辑共用 */
+export const DASH_COOLDOWN = 2.2;
+export const CHILI_FUSE = 0.42;
+
+
 export interface HitStats {
   damageMult: number;
   crit: number;
