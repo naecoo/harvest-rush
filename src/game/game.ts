@@ -35,6 +35,7 @@ import { resolvePlayerFrame, type PlayerAnimKind } from './playerAnim';
 import { resolveEnemyFrame, type EnemyAnimKind } from './enemyAnim';
 import { renderGame } from './gameRender';
 import { buildDecorations } from './decor';
+import { updateWeaponsSystem, updateBeesSystem, updateScarecrowsSystem, type WeaponContext } from './weapons';
 import { META_KEY, SETTINGS_KEY, parseMeta, serializeMeta, parseSettings, serializeSettings } from './meta';
 import { rerollCost as calcRerollCost, badgesEarned, buildOfferPool, pickOffers, pickBoons, toOffer } from './economy';
 import { detectDeviceTier } from '../platform/device';
@@ -517,6 +518,25 @@ export class Game {
       frames: this.renderer.atlas.frames,
       overridden: this.renderer.atlas.overridden,
     });
+  }
+
+  private weaponContext(): WeaponContext {
+    return {
+      player: this.player,
+      enemies: this.enemies,
+      projectiles: this.projectiles,
+      effects: this.effects,
+      scarecrows: this.scarecrows,
+      sfx: this.sfx,
+      time: this.time,
+      rand: (a, b) => this.rand(a, b),
+      rng: () => this.rng(),
+      hurtEnemy: (e, raw, fire, knock) => this.hurtEnemy(e, raw, fire, knock),
+      nearestEnemy: (x, y, max) => this.nearestEnemy(x, y, max),
+      spawnSparks: (x, y, c, n, s) => this.spawnSparks(x, y, c, n, s),
+      punch: (a) => this.punch(a),
+      shake: (m, d) => this.shake(m, d),
+    };
   }
 
   private buildStatsView(): [string, string][] {
@@ -1168,9 +1188,10 @@ export class Game {
       this.heartbeatTimer = 0.4;
     }
 
-    this.updateWeapons(dt);
-    this.updateBees(dt);
-    this.updateScarecrows(dt);
+    const wctx = this.weaponContext();
+    updateWeaponsSystem(wctx, dt);
+    updateBeesSystem(wctx, dt);
+    updateScarecrowsSystem(wctx, dt);
     // 自动洒水器
     if (p.stats.sprinkler > 0) {
       p.sprinklerTimer -= dt;
@@ -1207,340 +1228,6 @@ export class Game {
       return;
     }
     if (this.state === 'playing') this.checkLevelUp();
-  }
-
-  private updateWeapons(dt: number) {
-    const p = this.player;
-    for (const w of p.weapons) {
-      w.timer -= dt * p.stats.attackSpeed;
-      if (w.timer > 0) continue;
-      const lvMult = 1 + 0.35 * (w.level - 1);
-      if (w.id === 'sickle') {
-        w.timer = 0.45;
-        p.attackTimer = 0.24;
-        const target = this.nearestEnemy(p.x, p.y, 160);
-        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
-        const range = 54 + 4 * (w.level - 1);
-        const half = 1.0;
-        const snapshot = this.enemies.slice();
-        for (const e of snapshot) {
-          if (e.dead) continue;
-          const dx = e.x - p.x;
-          const dy = e.y - p.y;
-          const d = Math.hypot(dx, dy);
-          if (d > range + e.radius) continue;
-          const ang = Math.atan2(dy, dx);
-          const diff = Math.atan2(Math.sin(ang - aim), Math.cos(ang - aim));
-          if (Math.abs(diff) <= half + e.radius / Math.max(d, 8)) {
-            this.hurtEnemy(e, 8 * lvMult);
-          }
-        }
-        this.effects.push({ kind: 'slash', x: p.x + Math.cos(aim) * 24, y: p.y + Math.sin(aim) * 24, rot: aim, life: 0.14, maxLife: 0.14, radius: 0 });
-        this.sfx.slash();
-      } else if (w.id === 'slingshot') {
-        w.timer = 0.55;
-        p.attackTimer = 0.18;
-        const target = this.nearestEnemy(p.x, p.y, 420);
-        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
-        const sp = 300;
-        this.sfx.shoot();
-        this.projectiles.push({
-          x: p.x,
-          y: p.y,
-          vx: Math.cos(aim) * sp,
-          vy: Math.sin(aim) * sp,
-          radius: 5,
-          damage: 7 * lvMult,
-          life: 1.3,
-          friendly: true,
-          scale: 1.3,
-          dead: false,
-          kind: 'seed',
-          age: 0,
-        });
-      } else if (w.id === 'beehive') {
-        w.timer = 0.5;
-      } else if (w.id === 'frisbee') {
-        w.timer = 1.0;
-        p.attackTimer = 0.18;
-        const target = this.nearestEnemy(p.x, p.y, 420);
-        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
-        this.sfx.frisbee();
-        this.projectiles.push({
-          x: p.x,
-          y: p.y,
-          vx: Math.cos(aim) * 270,
-          vy: Math.sin(aim) * 270,
-          radius: 6,
-          damage: 9 * lvMult,
-          life: 1.5,
-          friendly: true,
-          scale: 1.2,
-          dead: false,
-          kind: 'boomerang',
-          age: 0,
-          hitSet: new Set(),
-        });
-      } else if (w.id === 'chili') {
-        w.timer = 1.8;
-        p.attackTimer = 0.2;
-        const target = this.nearestEnemy(p.x, p.y, 300);
-        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
-        const tx = target ? target.x + this.rand(-8, 8) : p.x + Math.cos(aim) * 140;
-        const ty = target ? target.y + this.rand(-8, 8) : p.y + Math.sin(aim) * 140;
-        this.sfx.shoot();
-        this.projectiles.push({
-          x: p.x,
-          y: p.y,
-          vx: 0,
-          vy: 0,
-          radius: 6,
-          damage: 14 * lvMult,
-          life: 1.2,
-          friendly: true,
-          scale: 1.4,
-          dead: false,
-          kind: 'chili',
-          age: 0,
-          sx: p.x,
-          sy: p.y,
-          tx,
-          ty,
-        });
-      } else if (w.id === 'watering') {
-        w.timer = 0.8;
-        p.attackTimer = 0.24;
-        const target = this.nearestEnemy(p.x, p.y, 160);
-        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
-        const range = 60 + 4 * (w.level - 1);
-        const half = 0.95;
-        for (const e of this.enemies.slice()) {
-          if (e.dead) continue;
-          const dx = e.x - p.x;
-          const dy = e.y - p.y;
-          const d = Math.hypot(dx, dy);
-          if (d > range + e.radius) continue;
-          const ang = Math.atan2(dy, dx);
-          const diff = Math.atan2(Math.sin(ang - aim), Math.cos(ang - aim));
-          if (Math.abs(diff) <= half + e.radius / Math.max(d, 8)) {
-            this.hurtEnemy(e, 6 * lvMult);
-            if (!e.dead) e.wetTime = Math.max(e.wetTime, 2.5);
-            this.spawnSparks(e.x, e.y, 0xa6d8ff, 3, 60);
-          }
-        }
-        this.effects.push({
-          kind: 'slash',
-          x: p.x + Math.cos(aim) * 22,
-          y: p.y + Math.sin(aim) * 22,
-          rot: aim,
-          life: 0.14,
-          maxLife: 0.14,
-          radius: 0,
-          color: 0xa6d8ff,
-        });
-        this.sfx.splash();
-      } else if (w.id === 'mallet') {
-        w.timer = 1.9;
-        p.attackTimer = 0.3;
-        const target = this.nearestEnemy(p.x, p.y, 200);
-        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
-        const range = 72 + 5 * (w.level - 1);
-        const half = 1.25;
-        for (const e of this.enemies.slice()) {
-          if (e.dead) continue;
-          const dx = e.x - p.x;
-          const dy = e.y - p.y;
-          const d = Math.hypot(dx, dy);
-          if (d > range + e.radius) continue;
-          const ang = Math.atan2(dy, dx);
-          const diff = Math.atan2(Math.sin(ang - aim), Math.cos(ang - aim));
-          if (Math.abs(diff) <= half + e.radius / Math.max(d, 8)) {
-            this.hurtEnemy(e, 26 * lvMult, false, 2.4);
-          }
-        }
-        this.effects.push({
-          kind: 'slash',
-          x: p.x + Math.cos(aim) * 28,
-          y: p.y + Math.sin(aim) * 28,
-          rot: aim,
-          life: 0.16,
-          maxLife: 0.16,
-          radius: 1.7,
-          color: 0xffc25a,
-        });
-        this.sfx.mallet();
-        this.shake(1.5, 0.1);
-        this.punch(0.022);
-      } else if (w.id === 'scarecrow') {
-        const maxCount = 1 + (w.level >= 3 ? 1 : 0);
-        if (this.scarecrows.length < maxCount) {
-          const target = this.nearestEnemy(p.x, p.y, 160);
-          const sx = clamp(target ? target.x : p.x + (p.faceLeft ? -30 : 30), -ARENA_W / 2 + 20, ARENA_W / 2 - 20);
-          const sy = clamp(target ? target.y : p.y + 8, -ARENA_H / 2 + 20, ARENA_H / 2 - 20);
-          this.scarecrows.push({ x: sx, y: sy, life: 5, maxLife: 5, timer: 0.35, level: w.level });
-          this.effects.push({ kind: 'ring', x: sx, y: sy, rot: 0, life: 0.3, maxLife: 0.3, radius: 22 });
-          this.sfx.scarecrow();
-          p.attackTimer = 0.22;
-          w.timer = 3.5;
-        } else {
-          w.timer = 0.6;
-        }
-      } else if (w.id === 'pitchfork') {
-        w.timer = 0.75;
-        const target = this.nearestEnemy(p.x, p.y, 200);
-        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
-        const range = 88 + 5 * (w.level - 1);
-        const half = 0.35;
-        p.attackTimer = 0.22;
-        const hits: { e: Enemy; d: number }[] = [];
-        for (const e of this.enemies) {
-          if (e.dead) continue;
-          const dx = e.x - p.x;
-          const dy = e.y - p.y;
-          const d = Math.hypot(dx, dy);
-          if (d > range + e.radius) continue;
-          const ang = Math.atan2(dy, dx);
-          const diff = Math.atan2(Math.sin(ang - aim), Math.cos(ang - aim));
-          if (Math.abs(diff) <= half + e.radius / Math.max(d, 8)) hits.push({ e, d });
-        }
-        hits.sort((a, b) => a.d - b.d);
-        for (const { e } of hits.slice(0, 2)) this.hurtEnemy(e, 12 * lvMult, false, 0.7);
-        this.effects.push({
-          kind: 'slash',
-          x: p.x + Math.cos(aim) * 34,
-          y: p.y + Math.sin(aim) * 34,
-          rot: aim,
-          life: 0.14,
-          maxLife: 0.14,
-          radius: 1.25,
-          color: 0xfff2b0,
-        });
-        this.sfx.slash();
-      } else if (w.id === 'peashooter') {
-        w.timer = 0.9;
-        const target = this.nearestEnemy(p.x, p.y, 420);
-        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
-        p.attackTimer = 0.16;
-        this.sfx.shoot();
-        for (let k = -1; k <= 1; k++) {
-          const a = aim + k * 0.1;
-          this.projectiles.push({
-            x: p.x,
-            y: p.y,
-            vx: Math.cos(a) * 330,
-            vy: Math.sin(a) * 330,
-            radius: 4,
-            damage: 4.5 * lvMult,
-            life: 1.2,
-            friendly: true,
-            scale: 0.95,
-            dead: false,
-            kind: 'seed',
-            age: 0,
-          });
-        }
-      } else if (w.id === 'bugnet') {
-        w.timer = 1.1;
-        const target = this.nearestEnemy(p.x, p.y, 160);
-        const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
-        const range = 52 + 4 * (w.level - 1);
-        const half = 1.35;
-        p.attackTimer = 0.22;
-        for (const e of this.enemies.slice()) {
-          if (e.dead) continue;
-          const dx = e.x - p.x;
-          const dy = e.y - p.y;
-          const d = Math.hypot(dx, dy);
-          if (d > range + e.radius) continue;
-          const ang = Math.atan2(dy, dx);
-          const diff = Math.atan2(Math.sin(ang - aim), Math.cos(ang - aim));
-          if (Math.abs(diff) <= half + e.radius / Math.max(d, 8)) {
-            this.hurtEnemy(e, 5 * lvMult);
-            if (!e.dead) e.wetTime = Math.max(e.wetTime, 1.6);
-            this.spawnSparks(e.x, e.y, 0xffffff, 2, 50);
-          }
-        }
-        this.effects.push({
-          kind: 'slash',
-          x: p.x + Math.cos(aim) * 22,
-          y: p.y + Math.sin(aim) * 22,
-          rot: aim,
-          life: 0.16,
-          maxLife: 0.16,
-          radius: 1.5,
-          color: 0xffffff,
-        });
-        this.sfx.splash();
-      } else if (w.id === 'sunflower') {
-        w.timer = 2.2;
-        const n = 8 + (w.level - 1) * 2;
-        p.attackTimer = 0.26;
-        this.sfx.shoot();
-        for (let i = 0; i < n; i++) {
-          const a = (Math.PI * 2 * i) / n + this.time;
-          this.projectiles.push({
-            x: p.x,
-            y: p.y,
-            vx: Math.cos(a) * 210,
-            vy: Math.sin(a) * 210,
-            radius: 5,
-            damage: 5 * lvMult,
-            life: 0.72,
-            friendly: true,
-            scale: 1.15,
-            dead: false,
-            kind: 'seed',
-            age: 0,
-          });
-        }
-        this.effects.push({ kind: 'ring', x: p.x, y: p.y, rot: 0, life: 0.25, maxLife: 0.25, radius: 28, color: 0xffe58a });
-      }
-    }
-  }
-
-  private updateScarecrows(dt: number) {
-    for (const sc of this.scarecrows) {
-      sc.life -= dt;
-      sc.timer -= dt;
-      if (sc.timer <= 0 && sc.life > 0) {
-        sc.timer = 0.75;
-        const lvMult = 1 + 0.35 * (sc.level - 1);
-        this.effects.push({ kind: 'ring', x: sc.x, y: sc.y, rot: 0, life: 0.22, maxLife: 0.22, radius: 46 });
-        for (const e of this.enemies.slice()) {
-          if (e.dead) continue;
-          if (Math.hypot(e.x - sc.x, e.y - sc.y) < 48 + e.radius) this.hurtEnemy(e, 6 * lvMult);
-        }
-        this.sfx.hit();
-      }
-    }
-    this.scarecrows = this.scarecrows.filter((sc) => sc.life > 0);
-  }
-
-  private updateBees(dt: number) {
-    const p = this.player;
-    const hive = p.weapons.find((w) => w.id === 'beehive');
-    if (!hive) return;
-    const want = 2 + (hive.level - 1) + p.stats.beeBonus;
-    while (p.bees.length < want) {
-      p.bees.push({ angle: this.rng() * Math.PI * 2, x: p.x, y: p.y, hitTimer: 0 });
-    }
-    p.beeDamage = 6 * (1 + 0.35 * (hive.level - 1)) * p.stats.beeDmgMult;
-    for (const bee of p.bees) {
-      bee.angle += dt * 2.4;
-      bee.x = p.x + Math.cos(bee.angle) * 34;
-      bee.y = p.y + Math.sin(bee.angle) * 29;
-      bee.hitTimer = Math.max(0, bee.hitTimer - dt);
-      if (bee.hitTimer <= 0) {
-        for (const e of this.enemies) {
-          if (e.dead) continue;
-          if (Math.hypot(e.x - bee.x, e.y - bee.y) < e.radius + 9) {
-            this.hurtEnemy(e, p.beeDamage);
-            bee.hitTimer = 0.42;
-            break;
-          }
-        }
-      }
-    }
   }
 
   private updateEnemies(dt: number) {
