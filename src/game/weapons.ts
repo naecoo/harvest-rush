@@ -152,11 +152,11 @@ export function updateWeaponsSystem(ctx: WeaponContext, dt: number): void {
         });
         ctx.sfx.splash();
       } else if (w.id === 'mallet') {
-        w.timer = 1.9;
+        w.timer = 1.65;
         p.attackTimer = 0.3;
         const target = ctx.nearestEnemy(p.x, p.y, 200);
         const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.faceLeft ? Math.PI : 0;
-        const range = 72 + 5 * (w.level - 1);
+        const range = 78 + 5 * (w.level - 1);
         const half = 1.25;
         for (const e of ctx.enemies.slice()) {
           if (e.dead) continue;
@@ -216,7 +216,7 @@ export function updateWeaponsSystem(ctx: WeaponContext, dt: number): void {
           if (Math.abs(diff) <= half + e.radius / Math.max(d, 8)) hits.push({ e, d });
         }
         hits.sort((a, b) => a.d - b.d);
-        for (const { e } of hits.slice(0, 2)) ctx.hurtEnemy(e, 12 * lvMult, false, 0.7);
+        for (const { e } of hits.slice(0, 3)) ctx.hurtEnemy(e, 12 * lvMult, false, 0.7);
         ctx.effects.push({
           kind: 'slash',
           x: p.x + Math.cos(aim) * 34,
@@ -374,9 +374,18 @@ export function updateBeesSystem(ctx: WeaponContext, dt: number): void {
         if (!bee.stung && prog >= 0.42) {
           bee.stung = true;
           if (t && !t.dead) {
+            const tx = t.x;
+            const ty = t.y;
             ctx.hurtEnemy(t, bee.pendingDmg);
-            ctx.effects.push({ kind: 'ring', x: t.x, y: t.y, rot: 0, life: 0.16, maxLife: 0.16, radius: 10, color: 0xffe08a });
-            ctx.spawnSparks(t.x, t.y, 0xffe08a, 2, 60);
+            // 蜂刺溅射：主目标周围 26px 内的其他敌人受到 55% 蜂毒伤害（应对怪潮）
+            for (const other of ctx.enemies.slice()) {
+              if (other === t || other.dead) continue;
+              if (Math.hypot(other.x - tx, other.y - ty) <= 32 + other.radius) {
+                ctx.hurtEnemy(other, bee.pendingDmg * 0.65);
+              }
+            }
+            ctx.effects.push({ kind: 'ring', x: tx, y: ty, rot: 0, life: 0.18, maxLife: 0.18, radius: 32, color: 0xffe08a });
+            ctx.spawnSparks(tx, ty, 0xffe08a, 2, 60);
           }
         }
         let k = prog <= 0.5 ? prog / 0.5 : (1 - prog) / 0.5;

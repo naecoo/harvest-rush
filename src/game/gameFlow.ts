@@ -19,6 +19,7 @@ import {
   type ItemDef,
   type ModeId,
   type RegionId,
+  MAX_ACTIVE_ENEMIES,
 } from './content';
 import { buildOfferPool, pickOffers, pickBoons, toOffer, rerollCost as calcRerollCost } from './economy';
 import type { WeaponContext } from './weapons';
@@ -289,8 +290,12 @@ export function updateWaveFlow(host: FlowHost, dt: number): void {
     host.waveTime -= dt;
     host.spawnTimer -= dt;
     if (host.spawnTimer <= 0) {
-      host.spawnTimer = def.interval;
-      for (let i = 0; i < def.count; i++) {
+      // 波末 25% 进入“收尾怪潮”：出怪间隔更快并额外多 1 只
+      const lateRush = !def.boss && host.waveTime <= def.duration * 0.25;
+      host.spawnTimer = def.interval * (lateRush ? 0.7 : 1);
+      const count = def.count + (lateRush ? 1 : 0);
+      for (let i = 0; i < count; i++) {
+        if (host.enemies.length >= MAX_ACTIVE_ENEMIES) break;
         host.spawnEnemy(pickWeighted(def.types, host.rng), false);
       }
     }

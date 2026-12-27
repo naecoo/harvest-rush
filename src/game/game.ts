@@ -10,6 +10,9 @@ import {
   WAVES,
   baseStats,
   xpToNext,
+  waveHpMult,
+  waveDamageMult,
+  waveSpeedMult,
   pickWeighted,
   upgradePrice,
   MAX_WEAPON_SLOTS,
@@ -88,6 +91,7 @@ export class Game {
   private accum = 0;
   private paused = false;
   private hitStop = 0;
+  private hitStopCooldown = 0;
   private heartbeatTimer = 0;
   private rng: () => number = Math.random;
   private runSeed = 0;
@@ -414,6 +418,7 @@ export class Game {
     this.inSettings = false;
     this.currentRegion = '';
     this.hitStop = 0;
+    this.hitStopCooldown = 0;
     this.sfx.unlock();
     this.sfx.setPaused(false);
     this.renderer.updateCamera(0, 0, 0, true);
@@ -751,16 +756,15 @@ export class Game {
   private makeEnemy(type: string, x: number, y: number, elite: boolean): Enemy {
     const def = ENEMIES[type];
     const isBoss = type === 'vole' || type === 'crow' || type === 'kingsui';
-    let hp = def.hp * (1 + 0.09 * Math.max(0, this.wave - 1));
+    let hp = def.hp * waveHpMult(this.wave);
     if (isBoss) {
       const tier = (base: number) => Math.pow(1.75, Math.floor(Math.max(0, this.wave - base) / 20));
       if (type === 'kingsui') {
-        hp = 1600 * tier(20);
+        hp = def.hp * tier(20);
       } else if (type === 'crow') {
-        hp = 1000 * (this.wave < 20 ? 0.8 : 1) * tier(20);
+        hp = def.hp * (this.wave < 20 ? 0.8 : 1) * tier(20);
       } else {
-        const early = this.wave < 10 ? 0.75 : 1;
-        hp = 420 * early * tier(10);
+        hp = def.hp * (this.wave < 10 ? 0.75 : 1) * tier(10);
       }
     }
     if (elite) hp *= 12;
@@ -773,10 +777,11 @@ export class Game {
       y,
       hp,
       maxHp: hp,
-      speed: def.speed * (elite ? 0.8 : 1) * (this.mode === 'hard' ? 1.1 : 1),
+      speed: def.speed * (elite ? 0.8 : 1) * waveSpeedMult(this.wave) * (this.mode === 'hard' ? 1.1 : 1),
       radius: def.radius * (elite ? 1.45 : 1),
-      damage: def.damage * (elite ? 1.5 : 1) * (this.mode === 'hard' ? 1.25 : 1),
-      drop: def.drop * (elite ? 5 : 1) * (this.mode === 'hard' ? 1.2 : 1),
+      damage: def.damage * (elite ? 1.5 : 1) * waveDamageMult(this.wave) * (this.mode === 'hard' ? 1.25 : 1),
+      // 怪潮数量大幅提高，普通怪掉落略降以保持经济/升级节奏
+      drop: def.drop * (elite ? 5 : 1) * (isBoss ? 1 : 0.75) * (this.mode === 'hard' ? 1.2 : 1),
       sprite,
       scale: def.scale * (elite ? 1.45 : 1),
       flash: 0,
@@ -872,7 +877,11 @@ export class Game {
       e.burnDps = Math.max(e.burnDps, this.player.stats.burn);
     }
     if (crit) {
-      this.hitStop = Math.max(this.hitStop, 0.022);
+      // 顿帧预算：一次顿帧结束前不重复叠加，避免怪潮暴击把模拟时间无限拉长
+      if (this.hitStop <= 0 && this.hitStopCooldown <= 0) {
+        this.hitStop = Math.max(this.hitStop, 0.022);
+        this.hitStopCooldown = 0.1;
+      }
       this.sfx.crit();
       this.punch(0.018);
     } else {
@@ -1005,6 +1014,7 @@ export class Game {
 
   update(dt: number) {
     this.time += dt;
+    if (this.hitStopCooldown > 0) this.hitStopCooldown = Math.max(0, this.hitStopCooldown - dt);
     if (this.state === 'playing') {
       if (this.paused) {
         this.accum = 0;

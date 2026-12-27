@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   xpToNext,
+  waveHpMult,
+  waveDamageMult,
+  waveSpeedMult,
+  MAX_ACTIVE_ENEMIES,
+  WAVES,
   maxWaves,
   waveDef,
   regionForWave,
@@ -87,4 +92,24 @@ test('数据表基础约束', () => {
   assert.equal(s.evapMult, 1);
   assert.equal(s.beeDmgMult, 1);
   assert.ok(upgradePrice(1, 22) < upgradePrice(3, 22));
+});
+
+
+test('难度曲线与怪潮：波次敌人成长、Boss 基础血量、密度与同屏上限', () => {
+  assert.equal(waveHpMult(1), 1);
+  assert.ok(Math.abs(waveHpMult(10) - 1.9) < 1e-9);
+  assert.ok(Math.abs(waveHpMult(20) - 2.9) < 1e-9);
+  assert.ok(waveHpMult(21) / waveHpMult(20) > 1.06, '20 波后无尽继续指数成长');
+  assert.ok(Math.abs(waveDamageMult(20) - 1.285) < 1e-9);
+  assert.ok(waveDamageMult(40) > waveDamageMult(20));
+  assert.equal(waveSpeedMult(1), 1);
+  assert.ok(waveSpeedMult(20) <= 1.2 && waveSpeedMult(100) <= 1.2);
+  assert.ok(ENEMIES.vole.hp >= 500 && ENEMIES.crow.hp >= 1100 && ENEMIES.kingsui.hp >= 2000);
+  assert.equal(MAX_ACTIVE_ENEMIES, 260);
+  // 波末 25% 收尾怪潮依据：后期单包 4~6 只、间隔 ≤ 1.0s
+  assert.ok(WAVES[15].count >= 5 && WAVES[15].interval <= 0.95);
+  assert.ok(WAVES[18].count >= 6 && WAVES[18].interval <= 0.9);
+  // 短局 8 波变体仍保持 40s Boss
+  assert.equal(waveDef(8, 'short').duration, 40);
+  assert.equal(waveDef(8, 'short').boss, 'vole');
 });

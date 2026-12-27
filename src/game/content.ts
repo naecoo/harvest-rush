@@ -114,7 +114,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
   watering: { id: 'watering', name: '水壶', desc: '扇形湿润减速', price: 20 },
   mallet: { id: 'mallet', name: '南瓜锤', desc: '重击范围击退', price: 30 },
   scarecrow: { id: 'scarecrow', name: '稻草人', desc: '放置范围脉冲', price: 30 },
-  pitchfork: { id: 'pitchfork', name: '草叉', desc: '直线穿透 2 敌', price: 26 },
+  pitchfork: { id: 'pitchfork', name: '草叉', desc: '直线穿透 3 敌', price: 26 },
   peashooter: { id: 'peashooter', name: '豌豆枪', desc: '三连速射', price: 26 },
   bugnet: { id: 'bugnet', name: '捕虫网', desc: '大范围缠绕减速', price: 22 },
   sunflower: { id: 'sunflower', name: '太阳花', desc: '环形花瓣弹幕', price: 30 },
@@ -146,9 +146,9 @@ export const ENEMIES: Record<string, EnemyDef> = {
   ladybug: { type: 'ladybug', name: '瓢虫', hp: 18, speed: 42, damage: 6, radius: 7, drop: 3, sprite: 'ladybug', scale: 1 },
   sparrow: { type: 'sparrow', name: '麻雀', hp: 14, speed: 46, damage: 6, radius: 7, drop: 3, sprite: 'sparrow', scale: 1 },
   hedgehog: { type: 'hedgehog', name: '刺猬', hp: 36, speed: 30, damage: 8, radius: 8, drop: 5, sprite: 'hedgehog', scale: 1 },
-  vole: { type: 'vole', name: '田鼠大王', hp: 420, speed: 30, damage: 14, radius: 20, drop: 40, sprite: 'vole', scale: 2 },
-  crow: { type: 'crow', name: '乌鸦领主', hp: 1000, speed: 42, damage: 12, radius: 18, drop: 60, sprite: 'crow', scale: 2.4 },
-  kingsui: { type: 'kingsui', name: '丰收之神 · 金穗', hp: 1600, speed: 34, damage: 14, radius: 20, drop: 80, sprite: 'kingsui', scale: 2.2 },
+  vole: { type: 'vole', name: '田鼠大王', hp: 520, speed: 30, damage: 14, radius: 20, drop: 40, sprite: 'vole', scale: 2 },
+  crow: { type: 'crow', name: '乌鸦领主', hp: 1150, speed: 42, damage: 12, radius: 18, drop: 60, sprite: 'crow', scale: 2.4 },
+  kingsui: { type: 'kingsui', name: '丰收之神 · 金穗', hp: 2000, speed: 34, damage: 14, radius: 20, drop: 80, sprite: 'kingsui', scale: 2.2 },
 };
 
 export interface WaveDef {
@@ -163,26 +163,26 @@ export interface WaveDef {
 const mix = (...types: [string, number][]) => types.map(([type, w]) => ({ type, w }));
 
 export const WAVES: WaveDef[] = [
-  { duration: 22, interval: 0.95, count: 1, types: mix(['aphid', 7], ['snail', 3]) },
-  { duration: 22, interval: 0.9, count: 1, types: mix(['aphid', 6], ['snail', 3], ['ladybug', 1]) },
-  { duration: 25, interval: 0.85, count: 1, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2]) },
-  { duration: 25, interval: 0.82, count: 2, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2]) },
-  { duration: 25, interval: 0.8, count: 2, types: mix(['aphid', 4], ['snail', 3], ['ladybug', 3]), elite: 1 },
-  { duration: 28, interval: 0.8, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2], ['hedgehog', 1]) },
-  { duration: 28, interval: 0.78, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2], ['hedgehog', 1]) },
-  { duration: 30, interval: 0.76, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 3], ['hedgehog', 1]) },
-  { duration: 30, interval: 0.74, count: 2, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2], ['hedgehog', 1]) },
-  { duration: 45, interval: 1.0, count: 2, types: mix(['aphid', 4], ['snail', 2]), boss: 'vole' },
-  { duration: 30, interval: 0.74, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 1], ['hedgehog', 1]) },
-  { duration: 30, interval: 0.72, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 3], ['hedgehog', 1]) },
-  { duration: 32, interval: 0.7, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2], ['hedgehog', 1]) },
-  { duration: 32, interval: 0.7, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2], ['hedgehog', 1]) },
-  { duration: 45, interval: 0.95, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 2], ['snail', 2], ['hedgehog', 1]), boss: 'crow' },
-  { duration: 34, interval: 0.68, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]) },
-  { duration: 34, interval: 0.66, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]) },
-  { duration: 35, interval: 0.66, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]) },
-  { duration: 35, interval: 0.64, count: 2, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]) },
-  { duration: 50, interval: 1.0, count: 2, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2]), boss: 'kingsui' },
+  { duration: 24, interval: 1.45, count: 2, types: mix(['aphid', 7], ['snail', 3]) },
+  { duration: 24, interval: 1.35, count: 2, types: mix(['aphid', 6], ['snail', 3], ['ladybug', 1]) },
+  { duration: 26, interval: 1.2, count: 2, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2]) },
+  { duration: 26, interval: 1.05, count: 2, types: mix(['aphid', 5], ['snail', 3], ['ladybug', 2], ['sparrow', 1]) },
+  { duration: 28, interval: 1.5, count: 3, types: mix(['aphid', 4], ['snail', 3], ['ladybug', 2], ['sparrow', 2]), elite: 1 },
+  { duration: 28, interval: 1.25, count: 3, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2], ['hedgehog', 1]) },
+  { duration: 30, interval: 1.1, count: 3, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2], ['hedgehog', 1]) },
+  { duration: 30, interval: 1.4, count: 4, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 3], ['hedgehog', 1]) },
+  { duration: 32, interval: 1.2, count: 4, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2], ['hedgehog', 2]) },
+  { duration: 45, interval: 1.1, count: 3, types: mix(['aphid', 4], ['snail', 2], ['ladybug', 2], ['sparrow', 2]), elite: 1, boss: 'vole' },
+  { duration: 32, interval: 1.1, count: 4, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 1], ['hedgehog', 1]) },
+  { duration: 32, interval: 1.0, count: 4, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 3], ['hedgehog', 1]) },
+  { duration: 34, interval: 0.95, count: 4, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2], ['hedgehog', 1]), elite: 1 },
+  { duration: 34, interval: 0.85, count: 4, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2], ['snail', 2], ['hedgehog', 1]) },
+  { duration: 48, interval: 1.1, count: 4, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 2], ['snail', 2], ['hedgehog', 1]), elite: 1, boss: 'crow' },
+  { duration: 34, interval: 0.95, count: 5, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]) },
+  { duration: 36, interval: 0.85, count: 5, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]) },
+  { duration: 36, interval: 1.0, count: 6, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]), elite: 1 },
+  { duration: 36, interval: 0.9, count: 6, types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]) },
+  { duration: 50, interval: 1.05, count: 4, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2]), elite: 2, boss: 'kingsui' },
 ];
 
 export interface CharacterDef {
@@ -229,6 +229,7 @@ export const CHARACTERS: CharacterDef[] = [
     apply: (s) => {
       s.beeBonus += 1;
       s.beeDmgMult += 0.3;
+      s.maxHp += 10;
     },
   },
   {
@@ -294,13 +295,31 @@ export function waveDef(n: number, mode: ModeId = 'normal'): WaveDef {
   const boss = n % 20 === 0 ? 'kingsui' : n % 20 === 15 ? 'crow' : n % 10 === 0 ? 'vole' : undefined;
   return {
     duration: boss ? 50 : 35,
-    interval: Math.max(0.45, 0.62 - n * 0.002),
-    count: 2,
+    interval: Math.max(0.45, 0.56 - n * 0.001),
+    count: Math.min(8, 4 + Math.floor(Math.max(0, n - 20) / 8)),
     types: mix(['aphid', 4], ['ladybug', 3], ['sparrow', 3], ['snail', 2], ['hedgehog', 2]),
-    elite: !boss && n % 5 === 0 ? 2 : undefined,
+    elite: !boss ? (n % 5 === 0 ? 2 : n % 3 === 0 ? 1 : undefined) : undefined,
     boss,
   };
 }
+
+/** 波次敌人成长：HP 每波 +10%（20 波后每波再 ×1.06），伤害每波 +1.5%，移速最多 +20% */
+export function waveHpMult(wave: number): number {
+  const w = Math.max(1, Math.round(wave));
+  const linear = 1 + 0.1 * (w - 1);
+  return w > 20 ? linear * Math.pow(1.06, w - 20) : linear;
+}
+
+export function waveDamageMult(wave: number): number {
+  return 1 + 0.015 * Math.max(0, wave - 1);
+}
+
+export function waveSpeedMult(wave: number): number {
+  return Math.min(1.2, 1 + 0.006 * Math.max(0, wave - 1));
+}
+
+/** 同屏敌人上限：防止极端怪潮拖垮移动端（Brotato/Survivors 式压测上限） */
+export const MAX_ACTIVE_ENEMIES = 260;
 
 export type RegionId = 'spring' | 'summer' | 'autumn' | 'winter' | 'moon';
 

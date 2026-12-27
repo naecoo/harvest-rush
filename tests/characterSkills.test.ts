@@ -198,10 +198,12 @@ test('蜂巢数值：小蜜 3 只蜂 / 单蜂伤害 5.85 / 自动攻击附近最
   p.stats.beeDmgMult = 1.3;
   p.weapons = [{ id: 'beehive', level: 1, timer: 0 }];
   const e = makeEnemy(70, 0);
-  let hitRaw = 0;
+  const near = makeEnemy(82, 0); // 主目标 12px 内：吃 65% 蜂毒溅射
+  const far = makeEnemy(200, 0); // 溅射范围外
+  const hits: { e: Enemy; raw: number }[] = [];
   const ctx = {
     player: p,
-    enemies: [e],
+    enemies: [e, near, far],
     projectiles: [],
     effects: [],
     scarecrows: [],
@@ -209,8 +211,8 @@ test('蜂巢数值：小蜜 3 只蜂 / 单蜂伤害 5.85 / 自动攻击附近最
     time: 0,
     rand: () => 0.5,
     rng: () => 0.5,
-    hurtEnemy: (_e: Enemy, raw: number) => {
-      hitRaw = raw;
+    hurtEnemy: (en: Enemy, raw: number) => {
+      hits.push({ e: en, raw });
     },
     nearestEnemy: () => e,
     spawnSparks: () => {},
@@ -222,13 +224,15 @@ test('蜂巢数值：小蜜 3 只蜂 / 单蜂伤害 5.85 / 自动攻击附近最
   assert.ok(Math.abs(p.beeDamage - 5.85) < 1e-9);
   // 敌人进入 95px 后蜜蜂先起步俯冲（lungeT > 0），不再瞬间无动画扣血
   assert.ok(p.bees.some((b) => b.lungeT > 0 && b.target === e));
-  assert.equal(hitRaw, 0);
+  assert.equal(hits.length, 0);
   assert.equal(BEE_ATTACK_INTERVAL, 0.95);
   assert.ok(Math.abs(p.bees[0].hitTimer - 0.95) < 1e-9);
-  // 俯冲约 42% 行程处结算伤害并产生冲击环
+  // 俯冲约 42% 行程处结算主目标伤害 + 近邻 65% 溅射，远处不受影响，并产生冲击环
   for (let i = 0; i < 12; i++) updateBeesSystem(ctx, 1 / 60);
-  assert.ok(Math.abs(hitRaw - 5.85) < 1e-9);
-  assert.ok(ctx.effects.some((ef) => ef.kind === 'ring'));
+  assert.ok(hits.some((h) => h.e === e && Math.abs(h.raw - 5.85) < 1e-9));
+  assert.ok(hits.some((h) => h.e === near && Math.abs(h.raw - 5.85 * 0.65) < 1e-9));
+  assert.equal(hits.some((h) => h.e === far), false);
+  assert.ok(ctx.effects.some((ef) => ef.kind === 'ring' && ef.radius === 32));
   // 蜇刺结束后蜜蜂回到环绕轨道（不与玩家距离过远）
   for (let i = 0; i < 30; i++) updateBeesSystem(ctx, 1 / 60);
   for (const b of p.bees) {
