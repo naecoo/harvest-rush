@@ -66,7 +66,8 @@ export function triggerCharacterSkill(charId: string, ctx: CharacterSkillContext
     const segX = ex - p.x;
     const segY = ey - p.y;
     const segLen2 = segX * segX + segY * segY || 1;
-    const hitR = 32;
+    const hitR = 36;
+    p.invuln = Math.max(p.invuln, 0.42);
     for (const e of ctx.enemies.slice()) {
       if (e.dead) continue;
       const t = Math.max(0, Math.min(1, ((e.x - p.x) * segX + (e.y - p.y) * segY) / segLen2));

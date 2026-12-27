@@ -12,6 +12,8 @@ const FRAME_MAP: Record<string, string> = {
   boss_vole: 'vole',
   boss_crow: 'crow',
   boss_kingsui: 'kingsui',
+  boss_kingsui_phase2: 'kingsui_phase2',
+  boss_kingsui_phase3: 'kingsui_phase3',
 };
 
 /** 把动作帧 id 映射为帧名：enemy_snail_walk1 → snail_walk1；boss_vole_attack → vole_attack */

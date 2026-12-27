@@ -45,7 +45,7 @@ test('美术资源完整性：武器/道具图标与敌人基准帧都有配方/
     const rel = a.file ?? `assets/conformed/${a.id}.png`;
     assert.ok(fs.existsSync(path.join(root, rel)), 'missing conformed file ' + rel);
   }
-  assert.ok(manifest.assets.length >= 106);
+  assert.ok(manifest.assets.length >= 121);
 });
 
 test('终 Boss 金穗动作帧与角色冲刺帧配方/成品齐全', () => {
@@ -56,6 +56,28 @@ test('终 Boss 金穗动作帧与角色冲刺帧配方/成品齐全', () => {
   }
   for (const cid of ['ahe', 'laotian', 'xiaomi', 'daocao']) {
     const id = `char_${cid}_dash`;
+    assert.ok(recipeIds.has(id), 'recipe ' + id);
+    assert.ok(manifestIds.has(id), 'manifest ' + id);
+    for (const suffix of ['idle', 'death']) {
+      const aid = `char_${cid}_${suffix}`;
+      assert.ok(recipeIds.has(aid), 'recipe ' + aid);
+      assert.ok(manifestIds.has(aid), 'manifest ' + aid);
+    }
+  }
+});
+
+test('打磨美术资产：Boss 阶段立绘与区域地标配方/成品齐全', () => {
+  for (const id of ['boss_kingsui_phase2', 'boss_kingsui_phase3']) {
+    assert.ok(recipeIds.has(id), 'recipe ' + id);
+    assert.ok(manifestIds.has(id), 'manifest ' + id);
+  }
+  for (const id of [
+    'decor_flower_arch',
+    'decor_waterwheel',
+    'decor_scarecrow_farm',
+    'decor_winter_greenhouse',
+    'decor_moon_greenhouse',
+  ]) {
     assert.ok(recipeIds.has(id), 'recipe ' + id);
     assert.ok(manifestIds.has(id), 'manifest ' + id);
   }

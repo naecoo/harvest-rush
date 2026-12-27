@@ -78,7 +78,7 @@ src/platform/audio.ts    WebAudioBackend（createAudioBackend 单例工厂）
 - **音效**：解锁后预加载全部 SFX 到 `decodeCache/AudioBuffer`；播放时随机变体 + `playbackRate 0.96~1.04`；每事件节流（`SFX_THROTTLE`）；并发上限 `MAX_VOICES = 24`；切换至程序化 `synthSfx` 兜底。
 - **解锁**：首次 `pointerdown/keydown` 调用 `unlock()`；菜单在构造期记录 `wantedMood='menu'`，解锁后自动播放菜单 BGM；`startRun` 会再次 `unlock()`。
 - **暂停**：`setPaused(true/false)` 压低音乐/环境音（`musicDuck` 0.4 / 1.0），不影响 UI 音效；`finish()` 调 `stopMusic()`。
-- **Boss 阶段叠加层**：`setBossPhase(0..3)`；Boss BGM（144 BPM，52 小节=86.67s）播放时以 `bgmEpoch` 对齐 16 分音符调度器（40ms 定时，提前 0.18s 排程，卡顿 >0.25s 自动重对齐），经 `out(0.75) → musicBus` 汇入音乐总线（受音乐音量/暂停压低控制）：阶段 2 起鼓组（每拍底鼓、2/4 拍军鼓、八分踩镲，增益渐入 0.55），阶段 3 再叠加高频弦乐（D 小调十六分分解和弦 `D5 F5 A5 C6 D6 C6 A5 F5`，双振荡器微失谐 + 3.6kHz 低通，增益渐入 0.5）；`stopMusic()`/切歌淡出并清理定时器与节点。
+- **Boss 阶段叠加层**：`setBossPhase(0..3)`；Boss BGM（144 BPM，52 小节=86.67s）播放时以 `bgmEpoch` 对齐 16 分音符调度器（40ms 定时，提前 0.18s 排程，卡顿 >0.25s 自动重对齐），经 `out(0.75) → musicBus` 汇入音乐总线（受音乐音量/暂停压低控制）：阶段 2 起鼓组（每拍底鼓、2/4 拍军鼓、八分踩镲，增益渐入 0.55）+ **低音贝斯线**（D 小调 `D2 D2 F2 D2 C2 C2 F2 G2` 四分音符，三角波+低八度正弦，增益 0.36），阶段 3 再叠加**高频弦乐**（D 小调十六分分解和弦 `D5 F5 A5 C6 D6 C6 A5 F5`，双振荡器微失谐 + 3.6kHz 低通，增益 0.5）、贝斯高八度点缀 + 每小节高频镲片 + 十六分高八度弦乐泛音；`setBossPhase` 阶段跃迁时额外播放**上滑锯齿 + 高音钟声 riser**（0.46s+钟声 0.6s，直接入 musicBus）；`stopMusic()`/切歌淡出并清理定时器与节点。
 - **UI 音效**：`Ui` 在捕获阶段监听按钮点击 → `uiClick`；`focusin` 到按钮且（手柄连接 `body.gamepad-on` 或 `:focus-visible`）→ `uiMove`；避免重绘吞掉点击事件。
 - **小游戏扩展**：实现同一 `GameAudio` 接口（如 `InnerAudioContext` / `wx.createWebAudioContext`）替换 `createAudioBackend()` 即可；文件命名与 `SFX_VARIANTS` 可复用。
 

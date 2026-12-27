@@ -35,6 +35,7 @@ import { resolvePlayerFrame, type PlayerAnimKind } from './playerAnim';
 import { resolveEnemyFrame, type EnemyAnimKind } from './enemyAnim';
 import { renderGame } from './gameRender';
 import { buildDecorations } from './decor';
+import { buildCompendiumView, buildStatsView } from './viewModels';
 import { updateWeaponsSystem, updateBeesSystem, updateScarecrowsSystem, type WeaponContext } from './weapons';
 import { updateEnemyAISystem, type EnemyAIContext } from './enemyAI';
 import { updateProjectilesSystem, updatePickupsSystem, updateParticlesSystem, type CombatContext } from './combatSystems';
@@ -140,7 +141,7 @@ export class Game {
   openCompendium() {
     if (this.state !== 'menu') return;
     this.compendiumOpen = true;
-    this.ui.showCompendium(this.buildCompendiumView());
+    this.ui.showCompendium(buildCompendiumView(this.discovered, !!this.renderer.atlas.frames['crow']));
   }
 
   closeCompendium() {
@@ -159,46 +160,6 @@ export class Game {
     this.showMenuView();
   }
 
-  private buildCompendiumView(): CompendiumView {
-    const weapons = WEAPON_IDS.map((id) => {
-      const def = WEAPONS[id];
-      return {
-        icon: 'icon_' + id,
-        name: def.name,
-        desc: def.desc,
-        found: this.discovered.weapons.has(id),
-      };
-    });
-    const items = ITEMS.map((it) => ({
-      icon: 'icon_' + it.id,
-      name: it.name,
-      desc: it.desc,
-      found: this.discovered.items.has(it.id),
-    }));
-    const enemySprite: Record<string, string> = { crow: this.renderer.atlas.frames['crow'] ? 'crow' : 'sparrow' };
-    const enemies = Object.keys(ENEMIES).map((type) => {
-      const def = ENEMIES[type];
-      return {
-        icon: enemySprite[type] ?? def.sprite,
-        name: def.name,
-        desc: `生命 ${def.hp}`,
-        found: this.discovered.enemies.has(type),
-      };
-    });
-    const wc = weapons.filter((w) => w.found).length;
-    const ic = items.filter((i) => i.found).length;
-    const ec = enemies.filter((e) => e.found).length;
-    return {
-      weapons,
-      items,
-      enemies,
-      counts: {
-        weapons: [wc, weapons.length],
-        items: [ic, items.length],
-        enemies: [ec, enemies.length],
-      },
-    };
-  }
 
   private showMenuView() {
     this.sfx.setPaused(false);
@@ -295,7 +256,7 @@ export class Game {
 
   closeSettings() {
     this.inSettings = false;
-    if (this.settingsReturn === 'pause') this.ui.showPause(this.buildStatsView());
+    if (this.settingsReturn === 'pause') this.ui.showPause(buildStatsView(this.player.stats, this.selectedChar));
     else this.showMenuView();
   }
 
@@ -475,7 +436,7 @@ export class Game {
     this.sfx.setPaused(p);
     this.inSettings = false;
     this.accum = 0;
-    if (p) this.ui.showPause(this.buildStatsView());
+    if (p) this.ui.showPause(buildStatsView(this.player.stats, this.selectedChar));
     else this.ui.hideOverlay();
   }
 
@@ -638,29 +599,6 @@ export class Game {
     };
   }
 
-  private buildStatsView(): [string, string][] {
-    const s = this.player.stats;
-    const ch = CHARACTERS.find((c) => c.id === this.selectedChar);
-    return [
-      ['角色', ch ? ch.name : '阿禾'],
-      ['最大生命', `${Math.round(s.maxHp)}`],
-      ['伤害', `${Math.round(s.damageMult * 100)}%`],
-      ['攻击速度', `${Math.round(s.attackSpeed * 100)}%`],
-      ['暴击率', `${Math.round(s.crit * 100)}%`],
-      ['暴击伤害', `${Math.round(s.critDmg * 100)}%`],
-      ['护甲', `${s.armor}`],
-      ['移动速度', `${Math.round(s.moveSpeed * 100)}%`],
-      ['拾取范围', `${Math.round(s.pickupRange)}`],
-      ['每秒回复', `${s.regen.toFixed(1)}`],
-      ['每波收获', `${s.harvest}`],
-      ['受击反伤', `${s.thorns}`],
-      ['灼烧', `${s.burn}/s`],
-      ['击杀迸发', `${s.dandelion}`],
-      ['湿润概率', `${Math.round(s.wetChance * 100)}%`],
-      ['湿润增伤', `+${Math.round((s.wetDamageMult - 1) * 100)}%`],
-      ['蜜蜂', `${s.beeBonus} · +${Math.round((s.beeDmgMult - 1) * 100)}%`],
-    ];
-  }
 
   private shake(mag: number, dur = 0.25) {
     if (this.settings.shake) this.renderer.addShake(mag, dur);
@@ -886,6 +824,10 @@ export class Game {
       this.sfx.explode();
       e.flash = 0.3;
       this.sfx.setBossPhase(e.bossPhase);
+      const isK = e.type === 'kingsui';
+      const title = isK ? (want >= 3 ? '神临形态' : '狂怒形态') : want >= 3 ? '狂暴形态' : '狂怒形态';
+      const frame = isK ? (want >= 3 ? 'kingsui_phase3' : 'kingsui_phase2') : e.sprite;
+      this.ui.showBossCutin(frame, title, ENEMIES[e.type]?.name ?? 'Boss');
     }
     return e.bossPhase;
   }

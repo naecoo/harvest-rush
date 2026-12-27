@@ -1,0 +1,69 @@
+/** 纯视图模型构建（角色属性面板 / 图鉴），无 DOM 依赖便于单测与复用 */
+import { CHARACTERS, ENEMIES, ITEMS, WEAPON_IDS, WEAPONS, type Stats } from './content';
+import type { CompendiumView } from './ui';
+
+export interface DiscoveredSets {
+  weapons: Set<string>;
+  items: Set<string>;
+  enemies: Set<string>;
+}
+
+export function buildCompendiumView(discovered: DiscoveredSets, hasCrowSprite: boolean): CompendiumView {
+  const weapons = WEAPON_IDS.map((id) => {
+    const def = WEAPONS[id];
+    return { icon: 'icon_' + id, name: def.name, desc: def.desc, found: discovered.weapons.has(id) };
+  });
+  const items = ITEMS.map((it) => ({
+    icon: 'icon_' + it.id,
+    name: it.name,
+    desc: it.desc,
+    found: discovered.items.has(it.id),
+  }));
+  const enemySprites: Record<string, string> = { crow: hasCrowSprite ? 'crow' : 'sparrow' };
+  const enemies = Object.keys(ENEMIES).map((type) => {
+    const def = ENEMIES[type];
+    return {
+      icon: enemySprites[type] ?? def.sprite,
+      name: def.name,
+      desc: `生命 ${def.hp}`,
+      found: discovered.enemies.has(type),
+    };
+  });
+  const wc = weapons.filter((w) => w.found).length;
+  const ic = items.filter((i) => i.found).length;
+  const ec = enemies.filter((e) => e.found).length;
+  return {
+    weapons,
+    items,
+    enemies,
+    counts: {
+      weapons: [wc, weapons.length],
+      items: [ic, items.length],
+      enemies: [ec, enemies.length],
+    },
+  };
+}
+
+export function buildStatsView(stats: Stats, selectedChar: string): [string, string][] {
+  const s = stats;
+  const ch = CHARACTERS.find((c) => c.id === selectedChar);
+  return [
+    ['角色', ch ? ch.name : '阿禾'],
+    ['最大生命', `${Math.round(s.maxHp)}`],
+    ['伤害', `${Math.round(s.damageMult * 100)}%`],
+    ['攻击速度', `${Math.round(s.attackSpeed * 100)}%`],
+    ['暴击率', `${Math.round(s.crit * 100)}%`],
+    ['暴击伤害', `${Math.round(s.critDmg * 100)}%`],
+    ['护甲', `${s.armor}`],
+    ['移动速度', `${Math.round(s.moveSpeed * 100)}%`],
+    ['拾取范围', `${Math.round(s.pickupRange)}`],
+    ['每秒回复', `${s.regen.toFixed(1)}`],
+    ['每波收获', `${s.harvest}`],
+    ['受击反伤', `${s.thorns}`],
+    ['灼烧', `${s.burn}/s`],
+    ['击杀迸发', `${s.dandelion}`],
+    ['湿润概率', `${Math.round(s.wetChance * 100)}%`],
+    ['湿润增伤', `+${Math.round((s.wetDamageMult - 1) * 100)}%`],
+    ['蜜蜂', `${s.beeBonus} · +${Math.round((s.beeDmgMult - 1) * 100)}%`],
+  ];
+}

@@ -171,6 +171,7 @@ test('老田·蛮牛冲撞：只命中冲刺路径附近敌人并施加重击退
   triggerCharacterSkill('laotian', ctx, 1, 0);
   assert.deepEqual(hits.map((h) => h.e), [onPath]);
   assert.equal(hits[0].knock, 2.6);
+  assert.ok(ctx.player.invuln >= 0.42, '蛮牛冲撞自带短暂霸体');
   assert.ok(flags.shake >= 2 && flags.punch > 0);
   assert.ok(ctx.effects.some((e) => e.kind === 'ring' && e.radius === 46));
 });

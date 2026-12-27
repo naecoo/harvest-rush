@@ -84,6 +84,18 @@ export function buildDecorations(atlas: Atlas): { decor: Decor[]; regionDecor: R
     scatter('winter', 'snowpile', 10, 1);
     scatter('moon', 'moonflower', 12, 1);
     scatter('moon', 'pond', 2, 1.1, 120);
-  
+
+    // AI 区域建筑/地标（每个区域 2 处固定落点，避开中央出生点）
+    addReg('spring', 'decor_flower_arch', -255, -160, 1.05);
+    addReg('spring', 'decor_flower_arch', 265, 155, 1.0);
+    addReg('summer', 'decor_waterwheel', -300, -165, 1.15);
+    addReg('summer', 'decor_waterwheel', 292, 165, 1.05);
+    addReg('autumn', 'decor_scarecrow_farm', 270, -150, 1.1);
+    addReg('autumn', 'decor_scarecrow_farm', -275, 155, 1.0);
+    addReg('winter', 'decor_winter_greenhouse', -270, -165, 1.05);
+    addReg('winter', 'decor_winter_greenhouse', 265, 160, 1.0);
+    addReg('moon', 'decor_moon_greenhouse', 250, -170, 1.05);
+    addReg('moon', 'decor_moon_greenhouse', -275, 160, 1.0);
+
   return { decor, regionDecor };
 }

@@ -1756,6 +1756,269 @@
         12
       ],
       "outline": "#3a2a2e"
+    },
+    {
+      "id": "char_ahe_idle",
+      "kind": "anim",
+      "group": "char_ahe",
+      "init": "char_ahe",
+      "strength": 0.9,
+      "steps": 8,
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, relaxed idle pose, arms loose at sides, gentle soft smile, breathing calmly, standing still, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_ahe_death",
+      "kind": "anim",
+      "group": "char_ahe",
+      "init": "char_ahe",
+      "strength": 0.96,
+      "steps": 8,
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, comically defeated pose, sitting collapsed on the ground, shoulders slumped, dizzy spiral eyes, hat tilted over face, little dizzy stars around the head, exhausted funny expression, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_laotian_idle",
+      "kind": "anim",
+      "group": "char_laotian",
+      "init": "char_laotian",
+      "strength": 0.9,
+      "steps": 8,
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, relaxed idle pose, arms loose at sides, gentle soft smile, breathing calmly, standing still, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_laotian_death",
+      "kind": "anim",
+      "group": "char_laotian",
+      "init": "char_laotian",
+      "strength": 0.96,
+      "steps": 8,
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, comically defeated pose, sitting collapsed on the ground, shoulders slumped, dizzy spiral eyes, hat tilted over face, little dizzy stars around the head, exhausted funny expression, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_xiaomi_idle",
+      "kind": "anim",
+      "group": "char_xiaomi",
+      "init": "char_xiaomi",
+      "strength": 0.9,
+      "steps": 8,
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, relaxed idle pose, arms loose at sides, gentle soft smile, breathing calmly, standing still, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_xiaomi_death",
+      "kind": "anim",
+      "group": "char_xiaomi",
+      "init": "char_xiaomi",
+      "strength": 0.96,
+      "steps": 8,
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, comically defeated pose, sitting collapsed on the ground, shoulders slumped, dizzy spiral eyes, hat tilted over face, little dizzy stars around the head, exhausted funny expression, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_daocao_idle",
+      "kind": "anim",
+      "group": "char_daocao",
+      "init": "char_daocao",
+      "strength": 0.9,
+      "steps": 8,
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, relaxed idle pose, arms loose at sides, gentle soft smile, breathing calmly, standing still, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "char_daocao_death",
+      "kind": "anim",
+      "group": "char_daocao",
+      "init": "char_daocao",
+      "strength": 0.96,
+      "steps": 8,
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, comically defeated pose, sitting collapsed on the ground, shoulders slumped, dizzy spiral eyes, hat tilted over face, little dizzy stars around the head, exhausted funny expression, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        640
+      ],
+      "target": [
+        20,
+        24
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "boss_kingsui_phase2",
+      "kind": "cutin",
+      "init": "boss_kingsui",
+      "strength": 0.9,
+      "steps": 12,
+      "prompt": "the same divine cute harvest goddess of golden wheat with chubby friendly face, now transformed into a wrathful radiant battle form with dramatically different silhouette, glowing red-gold flames swirling around her body, glowing golden eyes, long wheat-ear hair flaring upward like a storm, blazing sunflower crown, flowing white and gold robe billowing with embers, gripping a blazing golden wheat staff, large blazing orange-gold flame wings behind her, intense glowing aura rings, burning wheat ears flying around, dynamic powerful battle pose, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        48,
+        48
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "boss_kingsui_phase3",
+      "kind": "cutin",
+      "init": "boss_kingsui",
+      "strength": 0.92,
+      "steps": 12,
+      "prompt": "the same divine cute harvest goddess of golden wheat with chubby friendly face, transcendent divine form with dramatically different silhouette, majestic huge golden wings of wheat and sun rays, pure golden wings made of wheat ears, huge radiant sun halo behind her, floating golden light feathers and petals swirling, floating above the ground, glowing white-gold eyes, ornate flowing white and gold robe, brilliant sun staff, swirling golden petals and warm light, serene yet overwhelming presence, front view, full body, plain solid light cream background, no text, no frame",
+      "gen": [
+        640,
+        640
+      ],
+      "target": [
+        48,
+        48
+      ],
+      "outline": "#fff8e0",
+      "fitHeight": true
+    },
+    {
+      "id": "decor_flower_arch",
+      "kind": "decor",
+      "prompt": "a charming rustic wooden garden archway covered in blooming pink and white flowers and green climbing vines, no people, cozy pixel art game decoration, front view, centered, full object, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        48,
+        42
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "decor_waterwheel",
+      "kind": "decor",
+      "prompt": "a cozy wooden waterwheel with a small mossy trough of blue flowing water and little flowers at its base, no people, cozy pixel art game decoration, front view, centered, full object, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        56,
+        46
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "decor_scarecrow_farm",
+      "kind": "decor",
+      "prompt": "a friendly handmade scarecrow wearing a straw hat and patched overalls standing on a wooden post, surrounded by little orange pumpkins and golden wheat, no people, cozy pixel art game decoration, front view, centered, full object, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        38,
+        46
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "decor_winter_greenhouse",
+      "kind": "decor",
+      "prompt": "a cozy snow-covered glass greenhouse cabin with warm glowing yellow windows, a small wooden door and hanging icicles, no people, cozy pixel art game decoration, front view, centered, full object, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        58,
+        48
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
+    },
+    {
+      "id": "decor_moon_greenhouse",
+      "kind": "decor",
+      "prompt": "an ornate moonlit glass conservatory greenhouse with glowing blue-white glass panes, soft golden trim and night-blooming white flowers, gentle silver glow, no people, cozy pixel art game decoration, front view, centered, full object, plain solid light cream background, no text, no frame",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        60,
+        50
+      ],
+      "outline": "#3a2a2e",
+      "fitHeight": true
     }
   ]
 }

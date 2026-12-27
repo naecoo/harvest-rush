@@ -2223,6 +2223,326 @@
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
       "updatedAt": "2026-12-26T10:14:20.148Z",
       "file": "assets/conformed/boss_kingsui_hurt.png"
+    },
+    {
+      "id": "char_ahe_idle",
+      "kind": "anim",
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, relaxed idle pose, arms loose at sides, gentle soft smile, breathing calmly, standing still, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_ahe_idle.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_ahe",
+      "strength": 0.9,
+      "target": [
+        20,
+        24
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-27T03:03:46.474Z",
+      "file": "assets/conformed/char_ahe_idle.png"
+    },
+    {
+      "id": "char_ahe_death",
+      "kind": "anim",
+      "prompt": "the same cheerful young farmer with a straw hat, blue overalls, yellow shirt and red neckerchief, comically defeated pose, sitting collapsed on the ground, shoulders slumped, dizzy spiral eyes, hat tilted over face, little dizzy stars around the head, exhausted funny expression, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_ahe_death.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_ahe",
+      "strength": 0.96,
+      "target": [
+        20,
+        24
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-27T03:03:46.478Z",
+      "file": "assets/conformed/char_ahe_death.png"
+    },
+    {
+      "id": "char_laotian_idle",
+      "kind": "anim",
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, relaxed idle pose, arms loose at sides, gentle soft smile, breathing calmly, standing still, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_laotian_idle.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_laotian",
+      "strength": 0.9,
+      "target": [
+        20,
+        24
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-27T03:03:46.479Z",
+      "file": "assets/conformed/char_laotian_idle.png"
+    },
+    {
+      "id": "char_laotian_death",
+      "kind": "anim",
+      "prompt": "the same strong kind old farmer with a straw hat, brown vest, beige shirt and grey mustache, comically defeated pose, sitting collapsed on the ground, shoulders slumped, dizzy spiral eyes, hat tilted over face, little dizzy stars around the head, exhausted funny expression, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_laotian_death.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_laotian",
+      "strength": 0.96,
+      "target": [
+        20,
+        24
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-27T03:03:46.481Z",
+      "file": "assets/conformed/char_laotian_death.png"
+    },
+    {
+      "id": "char_xiaomi_idle",
+      "kind": "anim",
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, relaxed idle pose, arms loose at sides, gentle soft smile, breathing calmly, standing still, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_xiaomi_idle.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_xiaomi",
+      "strength": 0.9,
+      "target": [
+        20,
+        24
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-27T03:03:46.482Z",
+      "file": "assets/conformed/char_xiaomi_idle.png"
+    },
+    {
+      "id": "char_xiaomi_death",
+      "kind": "anim",
+      "prompt": "the same cute little beekeeper girl with a straw hat, yellow dress, holding a little honey jar, comically defeated pose, sitting collapsed on the ground, shoulders slumped, dizzy spiral eyes, hat tilted over face, little dizzy stars around the head, exhausted funny expression, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_xiaomi_death.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_xiaomi",
+      "strength": 0.96,
+      "target": [
+        20,
+        24
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-27T03:03:46.483Z",
+      "file": "assets/conformed/char_xiaomi_death.png"
+    },
+    {
+      "id": "char_daocao_idle",
+      "kind": "anim",
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, relaxed idle pose, arms loose at sides, gentle soft smile, breathing calmly, standing still, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_daocao_idle.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_daocao",
+      "strength": 0.9,
+      "target": [
+        20,
+        24
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-27T03:03:46.485Z",
+      "file": "assets/conformed/char_daocao_idle.png"
+    },
+    {
+      "id": "char_daocao_death",
+      "kind": "anim",
+      "prompt": "the same sturdy scarecrow-themed farmer with overalls and a red kerchief, comically defeated pose, sitting collapsed on the ground, shoulders slumped, dizzy spiral eyes, hat tilted over face, little dizzy stars around the head, exhausted funny expression, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/char_daocao_death.png",
+      "gen": [
+        512,
+        640
+      ],
+      "init": "char_daocao",
+      "strength": 0.96,
+      "target": [
+        20,
+        24
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-27T03:03:46.487Z",
+      "file": "assets/conformed/char_daocao_death.png"
+    },
+    {
+      "id": "boss_kingsui_phase2",
+      "kind": "cutin",
+      "prompt": "the same divine cute harvest goddess of golden wheat with chubby friendly face, now transformed into a wrathful radiant battle form with dramatically different silhouette, glowing red-gold flames swirling around her body, glowing golden eyes, long wheat-ear hair flaring upward like a storm, blazing sunflower crown, flowing white and gold robe billowing with embers, gripping a blazing golden wheat staff, large blazing orange-gold flame wings behind her, intense glowing aura rings, burning wheat ears flying around, dynamic powerful battle pose, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/boss_kingsui_phase2.png",
+      "gen": [
+        640,
+        640
+      ],
+      "init": "boss_kingsui",
+      "strength": 0.9,
+      "target": [
+        48,
+        48
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-27T03:07:35.733Z",
+      "file": "assets/conformed/boss_kingsui_phase2.png"
+    },
+    {
+      "id": "boss_kingsui_phase3",
+      "kind": "cutin",
+      "prompt": "the same divine cute harvest goddess of golden wheat with chubby friendly face, transcendent divine form with dramatically different silhouette, majestic huge golden wings of wheat and sun rays, pure golden wings made of wheat ears, huge radiant sun halo behind her, floating golden light feathers and petals swirling, floating above the ground, glowing white-gold eyes, ornate flowing white and gold robe, brilliant sun staff, swirling golden petals and warm light, serene yet overwhelming presence, front view, full body, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/boss_kingsui_phase3.png",
+      "gen": [
+        640,
+        640
+      ],
+      "init": "boss_kingsui",
+      "strength": 0.92,
+      "target": [
+        48,
+        48
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-27T03:07:35.737Z",
+      "file": "assets/conformed/boss_kingsui_phase3.png"
+    },
+    {
+      "id": "decor_flower_arch",
+      "kind": "decor",
+      "prompt": "a charming rustic wooden garden archway covered in blooming pink and white flowers and green climbing vines, no people, cozy pixel art game decoration, front view, centered, full object, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/decor_flower_arch.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        48,
+        42
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-27T03:03:46.492Z",
+      "file": "assets/conformed/decor_flower_arch.png"
+    },
+    {
+      "id": "decor_waterwheel",
+      "kind": "decor",
+      "prompt": "a cozy wooden waterwheel with a small mossy trough of blue flowing water and little flowers at its base, no people, cozy pixel art game decoration, front view, centered, full object, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/decor_waterwheel.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        56,
+        46
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-27T03:03:46.493Z",
+      "file": "assets/conformed/decor_waterwheel.png"
+    },
+    {
+      "id": "decor_scarecrow_farm",
+      "kind": "decor",
+      "prompt": "a friendly handmade scarecrow wearing a straw hat and patched overalls standing on a wooden post, surrounded by little orange pumpkins and golden wheat, no people, cozy pixel art game decoration, front view, centered, full object, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/decor_scarecrow_farm.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        38,
+        46
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-27T03:03:46.495Z",
+      "file": "assets/conformed/decor_scarecrow_farm.png"
+    },
+    {
+      "id": "decor_winter_greenhouse",
+      "kind": "decor",
+      "prompt": "a cozy snow-covered glass greenhouse cabin with warm glowing yellow windows, a small wooden door and hanging icicles, no people, cozy pixel art game decoration, front view, centered, full object, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/decor_winter_greenhouse.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        58,
+        48
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-27T03:03:46.496Z",
+      "file": "assets/conformed/decor_winter_greenhouse.png"
+    },
+    {
+      "id": "decor_moon_greenhouse",
+      "kind": "decor",
+      "prompt": "an ornate moonlit glass conservatory greenhouse with glowing blue-white glass panes, soft golden trim and night-blooming white flowers, gentle silver glow, no people, cozy pixel art game decoration, front view, centered, full object, plain solid light cream background, no text, no frame",
+      "raw": "assets/raw/decor_moon_greenhouse.png",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        60,
+        50
+      ],
+      "status": "conformed",
+      "generator": "draw-things@http://127.0.0.1:7860",
+      "model": "flux_2_klein_4b_q8p.ckpt",
+      "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
+      "updatedAt": "2026-12-27T03:03:46.498Z",
+      "file": "assets/conformed/decor_moon_greenhouse.png"
     }
   ],
   "model": "flux_2_klein_4b_q8p.ckpt",

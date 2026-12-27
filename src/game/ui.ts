@@ -147,6 +147,8 @@ export class Ui {
   private banner: HTMLElement;
   private focusCursor: HTMLElement;
   private focusAnchor: HTMLElement | null = null;
+  private bossCutin: HTMLElement;
+  private cutinTimer = 0;
   private bossWrap: HTMLElement;
   private bossName: HTMLElement;
   private bossFill: HTMLElement;
@@ -179,6 +181,7 @@ export class Ui {
       <div id="wave-banner" class="wave-banner"></div>
       <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="游戏菜单"></div>
       <div id="focus-cursor" class="hidden" aria-hidden="true">▼</div>
+      <div id="boss-cutin" class="hidden" aria-hidden="true"></div>
       <div id="hurt-flash"></div>
       <div id="touch-ui">
         <div id="joy-base"><div id="joy-knob"></div></div>
@@ -205,6 +208,7 @@ export class Ui {
     this.bossFill = $('#boss-fill');
     this.muteBtn = $('#btn-mute');
     this.focusCursor = $('#focus-cursor');
+    this.bossCutin = $('#boss-cutin');
     $('#btn-pause').addEventListener('click', () => this.cb.onPause());
     this.muteBtn.addEventListener('click', () => this.cb.onToggleMute());
     document.addEventListener('focusin', (e) => {
@@ -331,6 +335,23 @@ export class Ui {
     el.classList.remove('show');
     void el.offsetWidth;
     el.classList.add('show');
+  }
+
+  /** Boss 阶段切换：中央立绘/图标 cut-in（约 1.1s 后自动淡出） */
+  showBossCutin(frame: string, title: string, subtitle: string) {
+    if (!this.iconFrames?.[frame]) return;
+    window.clearTimeout(this.cutinTimer);
+    this.bossCutin.innerHTML = `
+      <div class="cutin-art">${this.iconFrame(frame, 2.35)}</div>
+      <div class="cutin-text"><b>${title}</b><span>${subtitle}</span></div>
+    `;
+    this.bossCutin.classList.remove('hidden', 'show');
+    void this.bossCutin.offsetWidth;
+    this.bossCutin.classList.add('show');
+    this.cutinTimer = window.setTimeout(() => {
+      this.bossCutin.classList.remove('show');
+      this.bossCutin.classList.add('hidden');
+    }, 1150);
   }
 
   private showOverlay() {

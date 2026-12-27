@@ -6,7 +6,7 @@ import { createAudioBackend } from './platform/audio';
 import { Ui } from './game/ui';
 import { Game } from './game/game';
 import { installDiagnostics } from './core/diagnostics';
-import { PerfSampler, PERF_KEY } from './core/metrics';
+import { PerfSampler, PERF_KEY, PERF_HISTORY_KEY, appendPerfHistory } from './core/metrics';
 import { storage } from './platform/storage';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
@@ -88,7 +88,10 @@ function frame(now: number) {
   if (perfAcc >= 5) {
     perfAcc = 0;
     try {
-      storage.set(PERF_KEY, JSON.stringify(perf.summary()));
+      const summary = perf.summary();
+      storage.set(PERF_KEY, JSON.stringify(summary));
+      const history = appendPerfHistory(storage.get(PERF_HISTORY_KEY), summary, Date.now());
+      storage.set(PERF_HISTORY_KEY, JSON.stringify(history));
     } catch {
       /* ignore */
     }

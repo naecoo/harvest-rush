@@ -70,6 +70,7 @@ export class WebAudioBackend implements GameAudio {
   private bossLayers: {
     out: GainNode;
     drums: GainNode;
+    bass: GainNode;
     strings: GainNode;
     timer: number;
     nextTime: number;
@@ -234,10 +235,12 @@ export class WebAudioBackend implements GameAudio {
 
   setBossPhase(phase: number): void {
     const p = Math.max(0, Math.min(3, Math.round(Number.isFinite(phase) ? phase : 0)));
-    if (p === this.bossPhase) return;
+    const prev = this.bossPhase;
+    if (p === prev) return;
     this.bossPhase = p;
     const ctx = this.ctx;
     if (!ctx) return;
+    if (p > prev && p >= 2 && this.currentMood === 'boss' && this.unlocked) this.bossPhaseRiser(ctx, p);
     if (!this.bossLayers) {
       if (p >= 2 && this.currentMood === 'boss' && this.unlocked) {
         this.startBossLayers(ctx, Math.max(ctx.currentTime, this.bgmEpoch || ctx.currentTime));
@@ -246,7 +249,41 @@ export class WebAudioBackend implements GameAudio {
     }
     const now = ctx.currentTime;
     this.bossLayers.drums.gain.setTargetAtTime(p >= 2 ? 0.55 : 0, now, 0.18);
+    this.bossLayers.bass.gain.setTargetAtTime(p >= 3 ? 0.48 : p >= 2 ? 0.36 : 0, now, 0.18);
     this.bossLayers.strings.gain.setTargetAtTime(p >= 3 ? 0.5 : 0, now, 0.18);
+  }
+
+  /** 阶段跃迁提示：快速上行锯齿 + 高音钟声（短促，不阻塞、不新增素材） */
+  private bossPhaseRiser(ctx: AudioContext, phase: number): void {
+    if (!this.musicBus) return;
+    const now = ctx.currentTime;
+    const bus = ctx.createGain();
+    bus.gain.value = 0.9;
+    bus.connect(this.musicBus);
+    const sweep = ctx.createOscillator();
+    const sg = ctx.createGain();
+    sweep.type = 'sawtooth';
+    const f0 = phase >= 3 ? 196 : 165;
+    const f1 = phase >= 3 ? 740 : 560;
+    sweep.frequency.setValueAtTime(f0, now);
+    sweep.frequency.exponentialRampToValueAtTime(f1, now + 0.42);
+    sg.gain.setValueAtTime(0.0001, now);
+    sg.gain.exponentialRampToValueAtTime(0.055, now + 0.06);
+    sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+    sweep.connect(sg).connect(bus);
+    sweep.start(now);
+    sweep.stop(now + 0.5);
+    const bellMidi = phase >= 3 ? 88 : 81;
+    const bell = ctx.createOscillator();
+    const bg = ctx.createGain();
+    bell.type = 'triangle';
+    bell.frequency.setValueAtTime(440 * Math.pow(2, (bellMidi - 69) / 12), now + 0.34);
+    bg.gain.setValueAtTime(0.0001, now + 0.34);
+    bg.gain.exponentialRampToValueAtTime(0.075, now + 0.37);
+    bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+    bell.connect(bg).connect(bus);
+    bell.start(now + 0.34);
+    bell.stop(now + 1.0);
   }
 
   private startBossLayers(ctx: AudioContext, epoch: number): void {
@@ -257,11 +294,14 @@ export class WebAudioBackend implements GameAudio {
     const drums = ctx.createGain();
     drums.gain.value = this.bossPhase >= 2 ? 0.55 : 0;
     drums.connect(out);
+    const bass = ctx.createGain();
+    bass.gain.value = this.bossPhase >= 3 ? 0.48 : this.bossPhase >= 2 ? 0.36 : 0;
+    bass.connect(out);
     const strings = ctx.createGain();
     strings.gain.value = this.bossPhase >= 3 ? 0.5 : 0;
     strings.connect(out);
     const stepDur = 60 / 144 / 4; // Boss BGM 144 BPM 十六分音符
-    const layers = { out, drums, strings, timer: 0, nextTime: epoch, step: 0, stepDur };
+    const layers = { out, drums, bass, strings, timer: 0, nextTime: epoch, step: 0, stepDur };
     this.bossLayers = layers;
     layers.timer = window.setInterval(() => this.scheduleBoss(ctx, layers), 40);
     this.scheduleBoss(ctx, layers);
@@ -287,10 +327,20 @@ export class WebAudioBackend implements GameAudio {
         if (s % 8 === 4) this.layerNoise(ctx, layers.drums, t, 0.1, 1900, 1.2, 0.09);
         if (s % 2 === 0) this.layerNoise(ctx, layers.drums, t, s % 4 === 2 ? 0.035 : 0.022, 6200, 3.0, 0.022);
         if (this.bossPhase >= 3 && s % 4 === 2) this.layerKick(ctx, layers.drums, t, 0.14);
+        if (this.bossPhase >= 3 && s % 16 === 0) this.layerNoise(ctx, layers.drums, t, 0.055, 7600, 2.4, 0.22);
+        if (this.bossPhase >= 2 && s % 4 === 0) {
+          const bassNotes = [38, 38, 41, 38, 36, 36, 41, 43];
+          const bm = bassNotes[Math.floor(s / 4) % 8];
+          this.layerBass(ctx, layers.bass, t, 440 * Math.pow(2, (bm - 69) / 12), s % 8 === 0 ? 0.13 : 0.1);
+          if (this.bossPhase >= 3 && s % 8 === 4) {
+            this.layerBass(ctx, layers.bass, t, 440 * Math.pow(2, (bm + 12 - 69) / 12), 0.055);
+          }
+        }
         if (this.bossPhase >= 3) {
           const notes = [74, 77, 81, 84, 86, 84, 81, 77];
           const m = notes[s % 8];
           this.layerString(ctx, layers.strings, t, 440 * Math.pow(2, (m - 69) / 12), s % 8 === 0 ? 0.05 : 0.036);
+          if (s % 16 === 0) this.layerString(ctx, layers.strings, t, 440 * Math.pow(2, (m + 12 - 69) / 12), 0.024);
         }
       }
       layers.nextTime += layers.stepDur;
@@ -339,6 +389,25 @@ export class WebAudioBackend implements GameAudio {
     src.stop(t + dur + 0.02);
   }
 
+  private layerBass(ctx: AudioContext, dest: AudioNode, t: number, freq: number, vol: number): void {
+    const osc = ctx.createOscillator();
+    const sub = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, t);
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(freq / 2, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    osc.connect(g);
+    sub.connect(g).connect(dest);
+    osc.start(t);
+    osc.stop(t + 0.32);
+    sub.start(t);
+    sub.stop(t + 0.32);
+  }
+
   private layerString(ctx: AudioContext, dest: AudioNode, t: number, freq: number, vol: number): void {
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
@@ -368,14 +437,17 @@ export class WebAudioBackend implements GameAudio {
     try {
       const now = ctx.currentTime;
       layers.drums.gain.cancelScheduledValues(now);
+      layers.bass.gain.cancelScheduledValues(now);
       layers.strings.gain.cancelScheduledValues(now);
       layers.drums.gain.setTargetAtTime(0, now, 0.05);
+      layers.bass.gain.setTargetAtTime(0, now, 0.05);
       layers.strings.gain.setTargetAtTime(0, now, 0.05);
       layers.out.gain.setTargetAtTime(0, now, 0.05);
       setTimeout(() => {
         try {
           layers.out.disconnect();
           layers.drums.disconnect();
+          layers.bass.disconnect();
           layers.strings.disconnect();
         } catch {
           /* ignore */

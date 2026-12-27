@@ -361,8 +361,18 @@ export function renderGame(renderer: Renderer, ui: Ui, view: RenderWorld, dt: nu
       const blink = p.invuln > 0 && Math.floor(p.invuln * 24) % 2 === 0;
       const baseFrame = view.selectedChar === 'ahe' ? 'player' : `char_${view.selectedChar}`;
       const aiChar = !!atlas.overridden[baseFrame];
-      const kind: PlayerAnimKind =
-        p.hurtTimer > 0 ? 'hurt' : p.dashTime > 0 ? 'dash' : p.attackTimer > 0 ? 'attack' : p.moving ? 'walk' : 'idle';
+      const dead = view.state === 'gameover' && p.hp <= 0;
+      const kind: PlayerAnimKind = dead
+        ? 'death'
+        : p.hurtTimer > 0
+          ? 'hurt'
+          : p.dashTime > 0
+            ? 'dash'
+            : p.attackTimer > 0
+              ? 'attack'
+              : p.moving
+                ? 'walk'
+                : 'idle';
       const ph = p.moveTime * 6.5;
       const frame = resolvePlayerFrame(view.selectedChar, kind, ph, { frames: renderer.atlas.frames, overridden: renderer.atlas.overridden });
       // AI 动作帧已包含姿态变化：不再叠加起伏/倾斜/压缩（修复“忽高忽低”）；旧程序化精灵仍保留原动效

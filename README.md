@@ -58,11 +58,11 @@ npm run preview  # 预览构建产物
 - **UI 图标**：全部 8 把武器 / 16 件道具的 12×12 像素图标（HUD 武器栏、商店卡、升级卡）
 - **操作深度**：冲刺（冷却 2.2s、短暂无敌、蓝色残影）、升级三选一、波间商店（购买 / 刷新）、暂停属性面板（含角色与全部属性）
 - **触屏支持**：动态虚拟摇杆（按住任意处拖动）+ 冲刺按钮，自动识别触屏设备
-- **反馈**：伤害飘字（暴击金色）、击退、受击闪白、顿帧、屏震、受击红屏、波次横幅、攻击预警线、精英金色光环、Boss 阶段切换爆发
-- **音效 & BGM**：**7 首 BGM**（主菜单 + 春/夏/秋/冬/月 + Boss）由本地 **ACE-Step 1.5**（MIT，Apple Silicon MLX）生成并后期循环对齐；**5 区域环境音**（24s 无缝循环）与 **22 类 44 个音效**（多随机变体/随机音高 + UI 焦点/点击）由 `scripts/gen-audio.mjs` Node DSP 合成；WebAudio 文件后端支持交叉淡入淡出、懒加载、暂停压低、**Boss 阶段叠加层**（二阶段鼓组 / 三阶段高频弦乐，144 BPM 同步汇入音乐总线），文件缺失时自动回退程序化合成
-- **像素美术**：**106 帧 AI 像素资产**由本地 **Draw Things · FLUX.2 [klein] 4B** 生成 → 脚本去背/缩放/调色板量化/描边后接入（`assets/conformed/`）：角色/敌人/Boss 基础与动作帧（行走 2 帧/攻击/受击/冲刺；含**终 Boss 金穗** walk1/walk2/attack/hurt 4 帧，重生成强化角色冲刺/蜗牛步行姿态）+ 12 武器图标 + 30 道具图标 + 18 张新增图标；场景草地、四季+月夜主题、区域装饰、**池塘水波/季节漂落物/月夜光柱**、**全屏后处理（Bloom/区域色调/暗角）**为程序化生成
+- **反馈**：伤害飘字（暴击金色）、击退、受击闪白、顿帧、屏震、受击红屏、波次横幅、攻击预警线、精英金色光环、Boss 阶段切换爆发 + **中央形态 cut-in 立绘**（金穗二/三阶段专属立绘，其他 Boss 用现有立绘帧）
+- **音效 & BGM**：**7 首 BGM**（主菜单 + 春/夏/秋/冬/月 + Boss）由本地 **ACE-Step 1.5**（MIT，Apple Silicon MLX）生成并后期循环对齐；**5 区域环境音**（24s 无缝循环）与 **22 类 44 个音效**（多随机变体/随机音高 + UI 焦点/点击）由 `scripts/gen-audio.mjs` Node DSP 合成；WebAudio 文件后端支持交叉淡入淡出、懒加载、暂停压低、**Boss 阶段叠加层**（二阶段鼓组+低音贝斯 / 三阶段高频弦乐+高八度贝斯+小节镲片，144 BPM 同步汇入音乐总线；阶段跃迁上行滑音+钟声 riser），文件缺失时自动回退程序化合成
+- **像素美术**：**121 帧 AI 像素资产**由本地 **Draw Things · FLUX.2 [klein] 4B** 生成 → 脚本去背/缩放/调色板量化/描边后接入（`assets/conformed/`）：角色/敌人/Boss 基础与动作帧（含**角色待机/倒地**各 4 帧、**终 Boss 金穗** walk1/walk2/attack/hurt 4 帧 + **狂怒/神临阶段立绘** 2 张、重生成强化冲刺/蜗牛步行姿态）+ 12 武器图标 + 30 道具图标 + 18 张新增图标 + **5 张区域 AI 地标**（花拱门/水车/稻草人田/雪地温室/月夜玻璃花房）；场景草地、四季+月夜主题、区域装饰、**池塘水波/季节漂落物/月夜光柱**、**全屏后处理（Bloom/区域色调/暗角）**为程序化生成
 - **UI 重设计**：浅色纸感面板 + 统一圆角/柔和投影 + 绿色/琥珀双主色；DOM 文本改用系统无衬线字体（修复像素字体缩放导致的中文发糊/眼花）；主菜单角色立绘卡、模式胶囊、焦点可见样式、安全区 insets、HUD 脏检查按需更新、事件驱动弹窗聚焦
-- **像素字体**：Fusion Pixel 12px（SIL OFL 1.1）子集脚本保留在 `scripts/build-font.mjs`（DOM UI 不再使用像素字体，避免小字号发糊；游戏内伤害飘字仍用自绘位图数字）
+- **像素字体（已清理）**：DOM UI 使用系统无衬线字体保证中文清晰；原 Fusion Pixel 子集脚本/生成字体文件与 `subset-font` 依赖已移除，不再在每次 build 重写字体产物（源字体许可说明仍保留于 `assets/fonts/`）；伤害飘字仍用自绘 3×5 位图数字
 
 ## 技术要点
 
@@ -77,15 +77,9 @@ npm run preview  # 预览构建产物
 
 ### 字体处理
 
-```bash
-npm run fonts    # 扫描 src/ 中文字符 -> subset-font 裁剪 -> src/assets/fonts/pixel.woff2
-npm run build    # 自动执行 prebuild（重新生成字体子集）后构建
-```
-
-- 源字体：`assets/fonts/fusion-pixel-12px-proportional-zh_hans.woff2`（Fusion Pixel，OFL 1.1，见 `assets/fonts/OFL.txt`）
-- 脚本：`scripts/build-font.mjs`，自动收集界面与代码中出现的中文/ASCII/标点，输出仅 21KB 的 WOFF2 子集
-- 修改游戏文案后重新执行 `npm run fonts` 即可（`npm run build` 已自动包含）
-- 注意：当前 DOM UI 用系统无衬线字体保证中文清晰，不再引用 `pixel.woff2`；如需重新启用像素字体，在 `style.css` 加回 `@font-face` 并调整 `--font` 即可
+- DOM UI 使用系统无衬线字体（`-apple-system / PingFang SC / Noto Sans SC` 等）保证小字号中文清晰；不再打包像素字体。
+- 已移除不再使用的 `scripts/build-font.mjs`、`src/assets/fonts/pixel.woff2`、`prebuild`/`fonts` 脚本和 `subset-font` 依赖；`npm run build` 只做 `tsc && vite build`。
+- `assets/fonts/` 中保留 Fusion Pixel 源字体与 OFL 1.1 许可文件作为历史记录；游戏内伤害飘字使用自绘 3×5 位图数字，不依赖字体。
 
 ### 目录结构
 
@@ -118,27 +112,28 @@ src/
 **命令**
 ```bash
 npm run art:gen -- --probe           # 检查 Draw Things API 与当前模型
-npm run art:gen -- --all             # 按 assets/recipes/art.json 批量出图 → assets/raw/（35 张 × 约 15 秒）
+npm run art:gen -- --all             # 按 assets/recipes/art.json 批量出图 → assets/raw/（121 条配方；推荐 --only 分批）
 npm run art:gen -- --only char_ahe   # 只出某一张（--force 覆盖已有）
 npm run art:conform -- --all         # 去背 → 最近邻缩放 → 调色板量化 → 描边 → assets/conformed/
 ```
 
-- 当前生成记录：`assets/generated-assets.json`（106 项，含 `assets/recipes/art.json` 配方与 `assets/raw/` 原图；模型 `flux_2_klein_4b_q8p.ckpt`，Apache-2.0）
+- 当前生成记录：`assets/generated-assets.json`（121 项，含 `assets/recipes/art.json` 配方与 `assets/raw/` 原图；模型 `flux_2_klein_4b_q8p.ckpt`，Apache-2.0）
 - 动作帧：`node scripts/gen-art.mjs --force --only <id>_walk1,...` 走 `/sdapi/v1/img2img`（`init` 基准图 + `strength` 0.92–0.96 + steps 8）；`conform-art.mjs` 对同 `group` 的基准帧与动作帧使用**共享缩放比例 + 底部对齐**，避免动作切换时忽大忽小
 - 播放逻辑（`src/game/game.ts` 的 `playerFrame(kind, phase)`）：`hurt`（受击 0.28s）> `attack`（武器出手 0.18–0.3s）> `walk`（`walk1`/`walk2` 按 `moveTime*6.5` 交替）> `idle`；AI 角色不再叠加程序化的上下起伏/倾斜/压缩（仅旧程序化精灵保底），阴影按精灵高度对齐脚底
 - 游戏内覆盖：`src/render/overrides.ts` 通过 `import.meta.glob('../../assets/conformed/*.png')` 加载并把 `char_ahe→player`、`enemy_*→同名`、`boss_crow→crow`、`icon_*→同名` 注入 `atlas` 帧表；未生成/缺失时自动回退程序化精灵
 - 角色外观：阿禾使用 `player`，老田/小蜜/稻草分别使用 `char_laotian` / `char_xiaomi` / `char_daocao`
 
-- 配方：`assets/recipes/art.json`（35 项：4 角色 / 5 小怪 / 2 Boss / 8 武器图标 / 16 道具图标；统一风格 prompt + 负面词 + 目标像素尺寸）
+- 配方：`assets/recipes/art.json`（121 项：4 角色及其动作/待机/倒地/冲刺、5 小怪、3 Boss 及动作与金穗阶段立绘、区域地标、武器/道具图标；统一风格 prompt + 负面词 + 目标像素尺寸）
 - 规范化：`scripts/conform-art.mjs`（纯 Node 零依赖：`scripts/png.mjs` + `scripts/palette.mjs`），输出 `assets/conformed/<id>.png`、联系表 `_contact.png`、清单 `assets/generated-assets.json`
 - 生成原图 `assets/raw/` 不提交 git；确认后的 `conformed` 与 manifest 入库
 
 ## 工程质量
 
-- `npm test`：Node 内置测试运行器（`node --test tests/*.test.ts`，无需额外依赖），**50 项断言**：护甲/暴击/蒸发结算、Boss 阶段阈值、经验/波数/模式/区域/每日种子、加权随机可复现、玩家/敌人动作帧解析、手柄映射、PNG 编解码/调色板、存储回退、存档/设置解析与旧版兼容、商店池/三选一/徽章奖励、设备分级、错误环形缓冲、几何焦点导航、性能采样、角色专属冲刺技（4 角色机制/命中范围/回血/替身/蜂刺）、道具无严格上位替代校验、三选一流派去重、湿润增伤/蒸发乘区、创伤式震动衰减/叠加/reset、内容与美术资源完整性校验
-- CI（GitHub Actions）：`npm test` → `npm run build` → 部署 Pages
-- 解耦：`src/platform/storage.ts` 存储抽象（localStorage → 内存回退）、`src/platform/device.ts` 设备分级（低端机/`prefers-reduced-motion` 默认关闭粒子）、`src/game/rng.ts` / `rules.ts` / `playerAnim.ts` / `enemyAnim.ts` / `meta.ts`（存档+设置解析、旧版 `selected` 兼容、损坏回退）/ `economy.ts`（商店池、刷新价、三选一、徽章公式）/ `types.ts`（类型集中）、`src/core/diagnostics.ts`（未捕获错误环形缓冲 + 致命提示条）、`src/core/focusNav.ts`（弹窗几何焦点导航）、`src/core/metrics.ts`（每 5 秒写 `hr-perf-last` 平均 FPS/最差帧）
-- 系统分层：`gameRender.ts`（`RenderWorld` + `renderGame` 渲染/HUD）、`decor.ts`（公共与 5 区域装饰生成）、`weapons.ts`（`WeaponContext`：12 武器 / 蜜蜂 / 稻草人）、`enemyAI.ts`（`EnemyAIContext`：全部小怪与 3 个 Boss AI）、`combatSystems.ts`（`CombatContext`：弹道/辣椒爆炸/拾取/粒子与火焰区）、`gameFlow.ts`（`FlowHost`：step 编排、波次开始/结束、商店购买/刷新/三选一、升级流程）；`game.ts` 从 2710 行降到约 1070 行，只保留状态容器与薄包装；`platform/audio.ts` 提供 `GameAudio` 文件后端（BGM 交叉淡入淡出/环境音/音效变体/三路音量/暂停压低/程序化兜底，小游戏可替换实现）
+- `npm test`：Node 内置测试运行器（`node --test tests/*.test.ts`，无需额外依赖），**53 项断言**：护甲/暴击/蒸发结算、Boss 阶段阈值、经验/波数/模式/区域/每日种子、加权随机可复现、玩家/敌人动作帧解析（含待机/倒地帧）、手柄映射、PNG 编解码/调色板、存储回退、存档/设置解析与旧版兼容、商店池/三选一/徽章奖励、设备分级、错误环形缓冲、几何焦点导航、性能采样与历史聚合、角色专属冲刺技（4 角色机制/命中范围/回血/替身/蜂刺）、道具无严格上位替代校验、三选一流派去重、湿润增伤/蒸发乘区、创伤式震动衰减/叠加/reset、内容与美术资源完整性校验（含新增角色/Boss立绘/地标资产）
+- `npm run e2e`：`scripts/e2e.mjs`（playwright-core + 本机/CI Chrome，零浏览器下载）真实键盘+鼠标闭环：菜单焦点→开局→移动/冲刺→暂停/恢复→设置 Tab 焦点陷阱+闪屏开关→HUD 静音→帮助/图鉴→844×390/390×844 视口；截图存 `test-results/`
+- CI（GitHub Actions）：`npm test` → `npm run build` → `npm run e2e` → 部署 Pages
+- 解耦：`src/platform/storage.ts` 存储抽象（localStorage → 内存回退）、`src/platform/device.ts` 设备分级（低端机/`prefers-reduced-motion` 默认关闭粒子）、`src/game/rng.ts` / `rules.ts` / `playerAnim.ts` / `enemyAnim.ts` / `meta.ts`（存档+设置解析、旧版 `selected` 兼容、损坏回退）/ `economy.ts`（商店池、刷新价、三选一、徽章公式）/ `types.ts`（类型集中）、`src/core/diagnostics.ts`（未捕获错误环形缓冲 + 致命提示条）、`src/core/focusNav.ts`（弹窗几何焦点导航）、`src/core/metrics.ts`（每 5 秒写 `hr-perf-last` 平均 FPS/最差帧，并把最近 30 个窗口聚合到 `hr-perf-history`：平均 FPS/最差帧/低帧窗口数；仅本地不上传）、`src/core/shake.ts`（创伤式震动）
+- 系统分层：`gameRender.ts`（`RenderWorld` + `renderGame` 渲染/HUD）、`decor.ts`（公共与 5 区域装饰生成）、`weapons.ts`（`WeaponContext`：12 武器 / 蜜蜂 / 稻草人）、`enemyAI.ts`（`EnemyAIContext`：全部小怪与 3 个 Boss AI）、`combatSystems.ts`（`CombatContext`：弹道/辣椒爆炸/拾取/粒子与火焰区）、`gameFlow.ts`（`FlowHost`：step 编排、波次开始/结束、商店购买/刷新/三选一、升级流程）；`game.ts` 从 2710 行降到约 1057 行（`viewModels.ts` 抽出属性/图鉴纯视图模型），只保留状态容器与薄包装；`platform/audio.ts` 提供 `GameAudio` 文件后端（BGM 交叉淡入淡出/环境音/音效变体/三路音量/暂停压低/程序化兜底，小游戏可替换实现）
 - 音频素材：`public/audio/`（`bgm/` 7 首、`ambience/` 5 首、`sfx/` 44 个 + `manifest.json`）；生成与授权见 [`docs/AUDIO.md`](./docs/AUDIO.md)（ACE-Step 1.5 MIT 本地 BGM + Node DSP 自生成 CC0 音效/环境音；`npm run audio:gen|audio:ace|audio:post`）
 - 内容：**5 区域（春/夏/秋/冬/月夜花房）**、**12 武器 / 30 道具**、**8 敌人（含 3 个 Boss：田鼠大王 / 乌鸦领主 / 丰收之神·金穗）**；区域专属装饰（花圃/池塘与睡莲/南瓜地/雪堆/月见花）与季节漂落物（花瓣/绿叶/落叶/雪花/萤火）
 

@@ -54,3 +54,23 @@ test('敌人动作帧解析与兜底', () => {
   assert.equal(resolveEnemyFrame('aphid', 'aphid', 'walk', 0, frames), 'aphid');
   assert.equal(resolveEnemyFrame('ghost', 'missing', 'idle', 0, frames), 'aphid');
 });
+
+
+test('角色待机/倒地动作帧解析', () => {
+  const look = {
+    frames: {
+      char_xiaomi: 1,
+      char_xiaomi_idle: 1,
+      char_xiaomi_death: 1,
+      char_xiaomi_hurt: 1,
+      char_xiaomi_walk1: 1,
+    },
+    overridden: { char_xiaomi: true },
+  };
+  assert.equal(resolvePlayerFrame('xiaomi', 'idle', 0, look), 'char_xiaomi_idle');
+  assert.equal(resolvePlayerFrame('xiaomi', 'death', 0, look), 'char_xiaomi_death');
+  // 缺帧时安全回退
+  const base = { frames: { player: 1, player_walk: 1 }, overridden: {} };
+  assert.equal(resolvePlayerFrame('ahe', 'death', 0, base), 'player');
+  assert.equal(resolvePlayerFrame('ahe', 'idle', 0, base), 'player');
+});
