@@ -1,42 +1,35 @@
-import type { GameAudio } from '../core/audio';
-import { ARENA_W, ARENA_H } from '../render/renderer';
-import { clamp, wetSlowFactor } from './rules';
-import type { Effect, Enemy, PlayerState, Projectile } from './types';
+import { ARENA_W, ARENA_H } from '../core/arena.ts';
+import { clamp, wetSlowFactor } from './rules.ts';
+import type { World } from './world.ts';
+import { ENEMIES, MAX_ACTIVE_ENEMIES } from './content.ts';
 
-/** 敌人 / Boss AI 系统上下文（新增敌人类只需扩展本模块与 content 表） */
-export interface EnemyAIContext {
-  player: PlayerState;
-  enemies: Enemy[];
-  projectiles: Projectile[];
-  effects: Effect[];
-  sfx: GameAudio;
-  time: number;
-  rng(): number;
-  rand(a: number, b: number): number;
-  hurtPlayer(raw: number, srcX?: number, srcY?: number): void;
-  killEnemy(e: Enemy): void;
-  makeEnemy(type: string, x: number, y: number, elite: boolean): Enemy;
-  randomSpawnPos(minR?: number, maxR?: number): { x: number; y: number };
-  spawnSparks(x: number, y: number, color: number, count: number, speed: number): void;
-  updateBossPhase(e: Enemy): number;
+/** 敌人 / Boss AI 系统共享同一个 World 契约 */
+export type EnemyAIContext = World;
+
+/** 统一封装敌人生成：越过同屏上限时直接丢弃，避免 Boss 召唤绕过 260 上限 */
+function addEnemy(ctx: World, type: string, x: number, y: number, elite: boolean): void {
+  if (ctx.enemies.length >= MAX_ACTIVE_ENEMIES) return;
+  ctx.enemies.push(ctx.makeEnemy(type, x, y, elite));
 }
 
 export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
     const p = ctx.player;
-    for (const e of ctx.enemies) {
+    // 快照遍历：本帧新召唤的敌人留到下一帧处理，避免同一帧被重复/即时结算
+    const list = ctx.enemies.slice();
+    for (const e of list) {
       if (e.dead) continue;
       e.flash = Math.max(0, e.flash - dt);
       e.hurtT = Math.max(0, e.hurtT - dt);
       e.spawnT = Math.min(1, e.spawnT + dt);
       if (e.wetTime > 0) {
         e.wetTime -= dt;
-        if (ctx.rng() < dt * 3) ctx.spawnSparks(e.x + ctx.rand(-3, 3), e.y - 2, 0xa6d8ff, 1, 20);
+        if (ctx.particlesEnabled && ctx.fx() < dt * 3) ctx.spawnSparks(e.x + ctx.fxRand(-3, 3), e.y - 2, 0xa6d8ff, 1, 20);
       }
       // 灼烧
       if (e.burnTime > 0) {
         e.burnTime -= dt;
         e.hp -= e.burnDps * dt;
-        if (ctx.rng() < dt * 6) ctx.spawnSparks(e.x + ctx.rand(-3, 3), e.y + ctx.rand(-2, 2), 0xff8a3c, 1, 20);
+        if (ctx.particlesEnabled && ctx.fx() < dt * 6) ctx.spawnSparks(e.x + ctx.fxRand(-3, 3), e.y + ctx.fxRand(-2, 2), 0xff8a3c, 1, 20);
         if (e.hp <= 0) {
           ctx.killEnemy(e);
           continue;
@@ -52,8 +45,9 @@ export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
       const dy = p.y - e.y;
       const dist = Math.hypot(dx, dy) || 1;
       const wetSlow = wetSlowFactor(e.wetTime > 0, e.boss);
+      const ai = ENEMIES[e.type]?.ai ?? 'chase';
 
-      if (e.type === 'sparrow') {
+      if (ai === 'sparrow') {
         const want = 105;
         let mvx = 0;
         let mvy = 0;
@@ -95,7 +89,7 @@ export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
           e.shootTimer -= dt;
           if (e.shootTimer <= 0) e.windup = 0.5;
         }
-      } else if (e.type === 'hedgehog') {
+      } else if (ai === 'hedgehog') {
         if (e.windup > 0) {
           e.windup -= dt;
           if (e.windup <= 0) {
@@ -125,7 +119,7 @@ export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
           e.shootTimer -= dt;
           if (e.shootTimer <= 0 && dist < 260) e.windup = 0.45;
         }
-      } else if (e.type === 'vole') {
+      } else if (ai === 'vole') {
         const ph = ctx.updateBossPhase(e);
         const spdMult = ph === 1 ? 1 : ph === 2 ? 1.25 : 1.5;
         e.spawnTimer -= dt;
@@ -145,7 +139,7 @@ export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
           e.dashTime -= dt;
           e.x += e.dashVx * dt;
           e.y += e.dashVy * dt;
-          if (ctx.rng() < 0.5) ctx.spawnSparks(e.x, e.y - 4, 0xd9c7a0, 1, 30);
+          if (ctx.particlesEnabled && ctx.fx() < 0.5) ctx.spawnSparks(e.x, e.y - 4, 0xd9c7a0, 1, 30);
         } else {
           e.x += (dx / dist) * e.speed * wetSlow * spdMult * dt;
           e.y += (dy / dist) * e.speed * wetSlow * spdMult * dt;
@@ -160,7 +154,7 @@ export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
           e.spawnTimer = ph === 1 ? 3.4 : ph === 2 ? 3.0 : 2.4;
           const n = ph === 1 ? 3 : 4;
           for (let i = 0; i < n; i++) {
-            ctx.enemies.push(ctx.makeEnemy('aphid', e.x + ctx.rand(-24, 24), e.y + ctx.rand(-24, 24), false));
+            addEnemy(ctx, 'aphid', e.x + ctx.rand(-24, 24), e.y + ctx.rand(-24, 24), false);
           }
         }
         if (ph >= 2) {
@@ -189,7 +183,7 @@ export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
             }
           }
         }
-      } else if (e.type === 'crow') {
+      } else if (ai === 'crow') {
         const ph = ctx.updateBossPhase(e);
         e.spawnTimer -= dt;
         e.volleyTimer -= dt;
@@ -233,7 +227,7 @@ export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
           e.dashTime -= dt;
           e.x += e.dashVx * dt;
           e.y += e.dashVy * dt;
-          if (ctx.rng() < 0.5) ctx.spawnSparks(e.x, e.y - 4, 0xcfc6e0, 1, 30);
+          if (ctx.particlesEnabled && ctx.fx() < 0.5) ctx.spawnSparks(e.x, e.y - 4, 0xcfc6e0, 1, 30);
         } else {
           const want = 125;
           let mvx = 0;
@@ -288,10 +282,10 @@ export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
           e.spawnTimer = 4.2;
           for (let i = 0; i < 2; i++) {
             const pos = ctx.randomSpawnPos(80, 160);
-            ctx.enemies.push(ctx.makeEnemy('sparrow', pos.x, pos.y, false));
+            addEnemy(ctx, 'sparrow', pos.x, pos.y, false);
           }
         }
-      } else if (e.type === 'kingsui') {
+      } else if (ai === 'kingsui') {
         const ph = ctx.updateBossPhase(e);
         e.spawnTimer -= dt;
         e.volleyTimer -= dt;
@@ -310,7 +304,7 @@ export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
           e.dashTime -= dt;
           e.x += e.dashVx * dt;
           e.y += e.dashVy * dt;
-          if (ctx.rng() < 0.5) ctx.spawnSparks(e.x, e.y - 4, 0xffe58a, 1, 30);
+          if (ctx.particlesEnabled && ctx.fx() < 0.5) ctx.spawnSparks(e.x, e.y - 4, 0xffe58a, 1, 30);
         } else {
           const spd = e.speed * wetSlow * (ph === 1 ? 1 : ph === 2 ? 1.25 : 1.5);
           e.x += (dx / dist) * spd * dt;
@@ -350,7 +344,7 @@ export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
         if (e.spawnTimer <= 0) {
           e.spawnTimer = ph === 1 ? 5.0 : ph === 2 ? 4.0 : 3.2;
           const pos = ctx.randomSpawnPos(80, 160);
-          ctx.enemies.push(ctx.makeEnemy(ph >= 3 ? 'sparrow' : 'ladybug', pos.x, pos.y, false));
+          addEnemy(ctx, ph >= 3 ? 'sparrow' : 'ladybug', pos.x, pos.y, false);
         }
       } else {
         e.x += (dx / dist) * e.speed * wetSlow * dt;
@@ -360,7 +354,9 @@ export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
       e.x = clamp(e.x, -ARENA_W / 2 + 8, ARENA_W / 2 - 8);
       e.y = clamp(e.y, -ARENA_H / 2 + 8, ARENA_H / 2 - 8);
 
-      if (dist < e.radius + 9 && p.invuln <= 0) {
+      // 移动/夹紧后重新计算距离，避免冲刺类敌人穿透或误判接触
+      const contactDist = Math.hypot(p.x - e.x, p.y - e.y);
+      if (contactDist < e.radius + 9 && p.invuln <= 0) {
         ctx.hurtPlayer(e.damage, e.x, e.y);
       }
     }

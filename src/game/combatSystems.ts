@@ -1,38 +1,10 @@
-import type { GameAudio } from '../core/audio';
-import { ARENA_W, ARENA_H } from '../render/renderer';
-import { CHILI_FUSE } from './rules';
-import type {
-  AfterImage,
-  Effect,
-  Enemy,
-  FloatText,
-  Particle,
-  Pickup,
-  PlayerState,
-  Projectile,
-  ProjectileKind,
-  Zone,
-} from './types';
+import { ARENA_W, ARENA_H } from '../core/arena.ts';
+import { CHILI_FUSE } from './rules.ts';
+import type { Projectile, ProjectileKind } from './types';
+import type { World } from './world.ts';
 
-/** 弹道 / 拾取 / 粒子 / 火焰区域系统上下文 */
-export interface CombatContext {
-  player: PlayerState;
-  enemies: Enemy[];
-  projectiles: Projectile[];
-  pickups: Pickup[];
-  particles: Particle[];
-  effects: Effect[];
-  floatTexts: FloatText[];
-  zones: Zone[];
-  afterimages: AfterImage[];
-  sfx: GameAudio;
-  rng(): number;
-  rand(a: number, b: number): number;
-  hurtEnemy(e: Enemy, raw: number, fire?: boolean, knock?: number): void;
-  hurtPlayer(raw: number, srcX?: number, srcY?: number): void;
-  spawnSparks(x: number, y: number, color: number, count: number, speed: number): void;
-  shake(mag: number, dur?: number): void;
-}
+/** 弹道 / 拾取 / 粒子 / 火焰区域系统共享同一个 World 契约 */
+export type CombatContext = World;
 
 export function updateProjectilesSystem(ctx: CombatContext, dt: number): void {
 
@@ -188,14 +160,14 @@ export function updateParticlesSystem(ctx: CombatContext, dt: number): void {
     for (const z of ctx.zones) {
       z.life -= dt;
       z.tick -= dt;
-      if (ctx.rng() < dt * 10) {
-        const a = ctx.rng() * Math.PI * 2;
-        const r = ctx.rng() * z.radius;
-        ctx.particles.push({
+      if (ctx.particlesEnabled && ctx.fx() < dt * 10) {
+        const a = ctx.fx() * Math.PI * 2;
+        const r = ctx.fx() * z.radius;
+        ctx.spawnParticle({
           x: z.x + Math.cos(a) * r,
           y: z.y + Math.sin(a) * r,
-          vx: ctx.rand(-8, 8),
-          vy: ctx.rand(12, 30),
+          vx: ctx.fxRand(-8, 8),
+          vy: ctx.fxRand(12, 30),
           life: 0.35,
           maxLife: 0.35,
           size: 3,

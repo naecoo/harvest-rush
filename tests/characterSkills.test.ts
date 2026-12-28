@@ -211,6 +211,10 @@ test('蜂巢数值：小蜜 3 只蜂 / 单蜂伤害 5.85 / 自动攻击附近最
     time: 0,
     rand: () => 0.5,
     rng: () => 0.5,
+    fx: () => 0.5,
+    fxRand: (a: number) => a,
+    particlesEnabled: true,
+    spawnParticle: () => {},
     hurtEnemy: (en: Enemy, raw: number) => {
       hits.push({ e: en, raw });
     },

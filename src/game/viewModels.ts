@@ -1,6 +1,9 @@
 /** 纯视图模型构建（角色属性面板 / 图鉴），无 DOM 依赖便于单测与复用 */
-import { CHARACTERS, ENEMIES, ITEMS, WEAPON_IDS, WEAPONS, type Stats } from './content';
-import type { CompendiumView } from './ui';
+import { CHARACTERS, ENEMIES, ITEMS, WEAPON_IDS, WEAPONS, maxWaves, waveDef, xpToNext, type Stats, type ModeId } from './content.ts';
+import { DASH_COOLDOWN } from './rules.ts';
+import type { Enemy, PlayerState } from './types';
+import { bossPhaseLabel } from './rules.ts';
+import type { CompendiumView, HudState } from './viewTypes.ts';
 
 export interface DiscoveredSets {
   weapons: Set<string>;
@@ -41,6 +44,46 @@ export function buildCompendiumView(discovered: DiscoveredSets, hasCrowSprite: b
       items: [ic, items.length],
       enemies: [ec, enemies.length],
     },
+  };
+}
+
+export interface HudInput {
+  player: PlayerState;
+  enemies: Enemy[];
+  wave: number;
+  waveTime: number;
+  mode: ModeId;
+  selectedChar: string;
+}
+
+/** 纯 HUD 视图模型构建（无 DOM / 渲染依赖，便于单测） */
+export function buildHudState(view: HudInput): HudState {
+  const p = view.player;
+  const def = waveDef(view.wave, view.mode);
+  const boss = view.enemies.find((e) => e.boss && !e.dead);
+  const charDef = CHARACTERS.find((c) => c.id === view.selectedChar) ?? CHARACTERS[0];
+  const label = boss ? bossPhaseLabel(boss.bossPhase) : '';
+  return {
+    hp: p.hp,
+    maxHp: p.stats.maxHp,
+    level: p.level,
+    xp: p.xp,
+    xpNeed: xpToNext(p.level),
+    wave: view.wave,
+    waveTotal: maxWaves(view.mode),
+    timeLeft: view.waveTime,
+    isBoss: !!def?.boss,
+    materials: p.materials,
+    dashPct: Math.max(0, Math.min(1, 1 - p.dashCd / DASH_COOLDOWN)),
+    dashSkill: charDef.skill,
+    weapons: p.weapons.map((w) => ({ id: w.id, name: WEAPONS[w.id]?.name ?? w.id, level: w.level })),
+    boss: boss
+      ? {
+          name: (ENEMIES[boss.type]?.name ?? 'BOSS') + (label ? ` · ${label}` : ''),
+          hp: boss.hp,
+          maxHp: boss.maxHp,
+        }
+      : undefined,
   };
 }
 

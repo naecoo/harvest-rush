@@ -35,9 +35,8 @@ test('美术资源完整性：武器/道具图标与敌人基准帧都有配方/
     assert.ok(recipeIds.has('icon_' + it.id), 'recipe icon_' + it.id);
     assert.ok(manifestIds.has('icon_' + it.id), 'manifest icon_' + it.id);
   }
-  const bossTypes = new Set(['vole', 'crow', 'kingsui']);
   for (const type of Object.keys(ENEMIES)) {
-    const base = (bossTypes.has(type) ? 'boss_' : 'enemy_') + type;
+    const base = (ENEMIES[type].boss ? 'boss_' : 'enemy_') + type;
     assert.ok(recipeIds.has(base), 'recipe ' + base);
     assert.ok(manifestIds.has(base), 'manifest ' + base);
   }

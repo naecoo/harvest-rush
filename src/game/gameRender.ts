@@ -1,7 +1,9 @@
 import type { Renderer } from '../render/renderer';
-import type { Ui } from './ui';
-import { CHARACTERS, WEAPONS, ENEMIES, WAVES, waveDef, xpToNext, maxWaves, type ModeId } from './content';
-import { DASH_COOLDOWN, CHILI_FUSE } from './rules';
+import type { HudState } from './viewTypes';
+import { buildHudState } from './viewModels';
+import { CHILI_FUSE } from './rules';
+import type { ModeId } from './content';
+import { CHARACTERS } from './content';
 import type {
   PlayerState,
   Enemy,
@@ -44,8 +46,13 @@ export interface RenderWorld {
   time: number;
 }
 
+/** HUD 刷新的窄端口（渲染层不依赖具体 Ui 类） */
+export interface HudUiPort {
+  updateHud(s: HudState): void;
+}
+
 /** 世界渲染 + HUD 刷新（从 Game 抽离的视图层） */
-export function renderGame(renderer: Renderer, ui: Ui, view: RenderWorld, dt: number): void {
+export function renderGame(renderer: Renderer, ui: HudUiPort, view: RenderWorld, dt: number): void {
     const r = renderer;
     const batch = r.batch;
     const p = view.player;
@@ -359,7 +366,7 @@ export function renderGame(renderer: Renderer, ui: Ui, view: RenderWorld, dt: nu
     // 玩家
     {
       const blink = p.invuln > 0 && Math.floor(p.invuln * 24) % 2 === 0;
-      const baseFrame = view.selectedChar === 'ahe' ? 'player' : `char_${view.selectedChar}`;
+      const baseFrame = CHARACTERS.find((c) => c.id === view.selectedChar)?.frameBase ?? `char_${view.selectedChar}`;
       const aiChar = !!atlas.overridden[baseFrame];
       const dead = view.state === 'gameover' && p.hp <= 0;
       const kind: PlayerAnimKind = dead
@@ -610,32 +617,6 @@ export function renderGame(renderer: Renderer, ui: Ui, view: RenderWorld, dt: nu
 
     // HUD
     if (view.state === 'playing' || view.state === 'levelup' || view.state === 'shop') {
-      const def = waveDef(view.wave, view.mode);
-      const boss = view.enemies.find((e) => e.boss && !e.dead);
-      const charDef = CHARACTERS.find((c) => c.id === view.selectedChar) ?? CHARACTERS[0];
-      ui.updateHud({
-        hp: p.hp,
-        maxHp: p.stats.maxHp,
-        level: p.level,
-        xp: p.xp,
-        xpNeed: xpToNext(p.level),
-        wave: view.wave,
-        waveTotal: maxWaves(view.mode),
-        timeLeft: view.waveTime,
-        isBoss: !!def?.boss,
-        materials: p.materials,
-        dashPct: Math.max(0, Math.min(1, 1 - p.dashCd / DASH_COOLDOWN)),
-        dashSkill: charDef.skill,
-        weapons: p.weapons.map((w) => ({ id: w.id, name: WEAPONS[w.id]?.name ?? w.id, level: w.level })),
-        boss: boss
-          ? {
-              name:
-                (ENEMIES[boss.type]?.name ?? 'BOSS') +
-                (boss.bossPhase === 2 ? ' · 狂怒' : boss.bossPhase >= 3 ? ' · 狂暴' : ''),
-              hp: boss.hp,
-              maxHp: boss.maxHp,
-            }
-          : undefined,
-      });
+      ui.updateHud(buildHudState(view));
     }
 }

@@ -4,35 +4,29 @@
  * - 老田 蛮牛冲撞：沿冲刺路径撞击，重击退 + 震屏
  * - 小蜜 蜂群突袭：向最近至多 5 个敌人齐射蜂刺（伤害随蜂群）
  * - 稻草 稻草替身：原地留下自动脉冲的稻草替身，并延长无敌帧
+ *
+ * 角色 → 技能行为的映射来自 content.ts 的 CharacterDef.skillKind，
+ * 这里只维护行为表，新增角色无需改 trigger 分支。
  */
-import type { GameAudio } from '../core/audio';
 import { ARENA_W, ARENA_H } from '../core/arena.ts';
+import { CHARACTERS, type CharacterSkillKind } from './content.ts';
 import { clamp, DASH_SPEED, DASH_TIME } from './rules.ts';
-import type { Effect, Enemy, PlayerState, Projectile, ScarecrowUnit } from './types';
+import type { World } from './world';
 
-export interface CharacterSkillContext {
-  player: PlayerState;
-  enemies: Enemy[];
-  projectiles: Projectile[];
-  effects: Effect[];
-  scarecrows: ScarecrowUnit[];
-  sfx: GameAudio;
-  hurtEnemy(e: Enemy, raw: number, fire?: boolean, knock?: number): void;
-  spawnSparks(x: number, y: number, color: number, count: number, speed: number): void;
-  shake(mag: number, dur?: number): void;
-  punch(amount: number): void;
-}
+export type CharacterSkillContext = Pick<
+  World,
+  'player' | 'enemies' | 'projectiles' | 'effects' | 'scarecrows' | 'sfx' | 'hurtEnemy' | 'spawnSparks' | 'shake' | 'punch'
+>;
 
 const clampX = (x: number) => clamp(x, -ARENA_W / 2 + 14, ARENA_W / 2 - 14);
 const clampY = (y: number) => clamp(y, -ARENA_H / 2 + 14, ARENA_H / 2 - 14);
 
-export function triggerCharacterSkill(charId: string, ctx: CharacterSkillContext, dirX: number, dirY: number): void {
-  const p = ctx.player;
-  const len = Math.hypot(dirX, dirY) || 1;
-  const ux = dirX / len;
-  const uy = dirY / len;
-  const lv = p.level;
-  if (charId === 'ahe') {
+type SkillHandler = (ctx: CharacterSkillContext, ux: number, uy: number, lv: number) => void;
+
+const SKILL_HANDLERS: Record<CharacterSkillKind, SkillHandler> = {
+  /** 阿禾 回旋收割：范围斩，命中回血（至多 3） */
+  spin(ctx, ux, uy, lv) {
+    const p = ctx.player;
     const radius = 78 + 2 * (lv - 1);
     let hits = 0;
     for (const e of ctx.enemies.slice()) {
@@ -57,9 +51,11 @@ export function triggerCharacterSkill(charId: string, ctx: CharacterSkillContext
     });
     ctx.spawnSparks(p.x, p.y, 0xffe58a, 6 + heal * 2, 110);
     ctx.sfx.slash();
-    return;
-  }
-  if (charId === 'laotian') {
+  },
+
+  /** 老田 蛮牛冲撞：冲刺路径撞击 + 重击退 */
+  charge(ctx, ux, uy, lv) {
+    const p = ctx.player;
     const dashLen = DASH_SPEED * DASH_TIME;
     const ex = clampX(p.x + ux * dashLen);
     const ey = clampY(p.y + uy * dashLen);
@@ -82,9 +78,11 @@ export function triggerCharacterSkill(charId: string, ctx: CharacterSkillContext
     ctx.sfx.mallet();
     ctx.shake(2.4, 0.12);
     ctx.punch(0.03);
-    return;
-  }
-  if (charId === 'xiaomi') {
+  },
+
+  /** 小蜜 蜂群突袭：5 根蜂刺循环分配最近目标 */
+  volley(ctx, ux, uy, lv) {
+    const p = ctx.player;
     const dmg = Math.max(4, (p.beeDamage || 5) * 0.6 + 1.5 * (lv - 1));
     const targets = ctx.enemies
       .filter((e) => !e.dead)
@@ -114,13 +112,24 @@ export function triggerCharacterSkill(charId: string, ctx: CharacterSkillContext
     ctx.effects.push({ kind: 'ring', x: p.x, y: p.y, rot: 0, life: 0.24, maxLife: 0.24, radius: 34, color: 0xffe08a });
     ctx.spawnSparks(p.x, p.y, 0xffe08a, 8, 120);
     ctx.sfx.shoot();
-    return;
-  }
-  if (charId === 'daocao') {
+  },
+
+  /** 稻草 稻草替身：原地留下脉冲替身并延长无敌 */
+  decoy(ctx) {
+    const p = ctx.player;
     ctx.scarecrows.push({ x: clampX(p.x), y: clampY(p.y), life: 3.6, maxLife: 3.6, timer: 0.15, level: 1 });
     p.invuln = Math.max(p.invuln, 0.55);
     ctx.effects.push({ kind: 'ring', x: p.x, y: p.y, rot: 0, life: 0.3, maxLife: 0.3, radius: 26, color: 0xfff2b0 });
     ctx.spawnSparks(p.x, p.y, 0xfff2b0, 6, 90);
     ctx.sfx.scarecrow();
-  }
+  },
+};
+
+export function triggerCharacterSkill(charId: string, ctx: CharacterSkillContext, dirX: number, dirY: number): void {
+  const def = CHARACTERS.find((c) => c.id === charId);
+  if (!def) return;
+  const handler = SKILL_HANDLERS[def.skillKind];
+  if (!handler) return;
+  const len = Math.hypot(dirX, dirY) || 1;
+  handler(ctx, dirX / len, dirY / len, ctx.player.level);
 }

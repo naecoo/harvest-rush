@@ -1,8 +1,6 @@
-import type { GameAudio } from '../core/audio';
-import type { Renderer } from '../render/renderer';
-import { ARENA_W, ARENA_H } from '../render/renderer';
-import { clamp, DASH_SPEED } from './rules';
-import type { Ui, ShopView } from './ui';
+import { ARENA_W, ARENA_H } from '../core/arena.ts';
+import { clamp, DASH_SPEED } from './rules.ts';
+import type { ShopView } from './viewTypes.ts';
 import {
   ITEMS,
   ITEM_MAP,
@@ -16,78 +14,20 @@ import {
   waveDef,
   maxWaves,
   pickWeighted,
-  type ItemDef,
-  type ModeId,
-  type RegionId,
   MAX_ACTIVE_ENEMIES,
-} from './content';
-import { buildOfferPool, pickOffers, pickBoons, toOffer, rerollCost as calcRerollCost } from './economy';
-import type { WeaponContext } from './weapons';
-import type { EnemyAIContext } from './enemyAI';
-import type { CombatContext } from './combatSystems';
-import { updateProjectilesSystem, updatePickupsSystem, updateParticlesSystem } from './combatSystems';
-import { updateWeaponsSystem, updateBeesSystem, updateScarecrowsSystem } from './weapons';
-import { updateEnemyAISystem } from './enemyAI';
-import type { PlayerAnimKind } from './playerAnim';
-import type {
-  AfterImage,
-  Effect,
-  Enemy,
-  FloatText,
-  Offer,
-  Particle,
-  Pickup,
-  PlayerState,
-  Projectile,
-  ScarecrowUnit,
-  State,
-  Zone,
-} from './types';
+  ELITE_TYPE,
+} from './content.ts';
+import { buildOfferPool, pickOffers, pickBoons, toOffer, rerollCost as calcRerollCost } from './economy.ts';
+import { updateProjectilesSystem, updatePickupsSystem, updateParticlesSystem } from './combatSystems.ts';
+import { updateWeaponsSystem, updateBeesSystem, updateScarecrowsSystem } from './weapons.ts';
+import { updateEnemyAISystem } from './enemyAI.ts';
+import type { World } from './world.ts';
 
-/** 游戏流程宿主：由 Game 用 getter/setter 桥接自身状态（便于把流程逻辑与状态容器分离） */
-export interface FlowHost {
-  state: State;
-  player: PlayerState;
-  enemies: Enemy[];
-  projectiles: Projectile[];
-  pickups: Pickup[];
-  particles: Particle[];
-  effects: Effect[];
-  floatTexts: FloatText[];
-  zones: Zone[];
-  afterimages: AfterImage[];
-  scarecrows: ScarecrowUnit[];
-  offers: Offer[];
-  boons: ItemDef[];
-  rerolls: number;
-  wave: number;
-  waveTime: number;
-  spawnTimer: number;
-  afterLevelup: 'play' | 'shop' | 'next';
-  bossJustDied: boolean;
-  heartbeatTimer: number;
-  currentRegion: RegionId | '';
-  mode: ModeId;
-  rng: () => number;
-  sfx: GameAudio;
-  ui: Ui;
-  renderer: Renderer;
-  playerFrame(kind: PlayerAnimKind, phase?: number): string;
-  steerDir(): { x: number; y: number };
-  rand(a: number, b: number): number;
-  spawnSparks(x: number, y: number, color: number, count: number, speed: number): void;
-  seededRoll(key: number, fn: () => void): void;
-  makeEnemy(type: string, x: number, y: number, elite: boolean): Enemy;
-  randomSpawnPos(minR?: number, maxR?: number): { x: number; y: number };
-  spawnEnemy(type: string, elite: boolean): void;
-  discover(kind: 'weapons' | 'items' | 'enemies', id: string): string | void;
-  finish(win: boolean): void;
-  weaponContext(): WeaponContext;
-  enemyAIContext(): EnemyAIContext;
-  combatContext(): CombatContext;
-}
+/** 游戏流程宿主：直接使用共享的 World 契约，不再逐字段镜像 Game */
+export type FlowHost = World;
 
 export function stepFlow(host: FlowHost, dt: number): void {
+    if (host.state !== 'playing') return;
     const p = host.player;
     p.invuln = Math.max(0, p.invuln - dt);
     p.hitFlash = Math.max(0, p.hitFlash - dt * 3);
@@ -124,12 +64,12 @@ export function stepFlow(host: FlowHost, dt: number): void {
           maxLife: 0.22,
         });
       }
-      if (host.rng() < 0.8) {
-        host.particles.push({
-          x: p.x + host.rand(-3, 3),
-          y: p.y + host.rand(-5, 5),
-          vx: -p.dashDirX * 40 + host.rand(-10, 10),
-          vy: -p.dashDirY * 40 + host.rand(-10, 10),
+      if (host.particlesEnabled && host.fx() < 0.8) {
+        host.spawnParticle({
+          x: p.x + host.fxRand(-3, 3),
+          y: p.y + host.fxRand(-5, 5),
+          vx: -p.dashDirX * 40 + host.fxRand(-10, 10),
+          vy: -p.dashDirY * 40 + host.fxRand(-10, 10),
           life: 0.26,
           maxLife: 0.26,
           size: 4,
@@ -144,11 +84,11 @@ export function stepFlow(host: FlowHost, dt: number): void {
       p.stepTimer -= dt;
       if (p.stepTimer <= 0) {
         p.stepTimer = 0.22;
-        host.particles.push({
-          x: p.x + host.rand(-3, 3),
-          y: p.y - 7 + host.rand(-2, 2),
-          vx: -ax.x * 18 + host.rand(-8, 8),
-          vy: -ax.y * 18 + host.rand(-4, 4),
+        host.spawnParticle({
+          x: p.x + host.fxRand(-3, 3),
+          y: p.y - 7 + host.fxRand(-2, 2),
+          vx: -ax.x * 18 + host.fxRand(-8, 8),
+          vy: -ax.y * 18 + host.fxRand(-4, 4),
           life: 0.28,
           maxLife: 0.28,
           size: 3,
@@ -174,10 +114,10 @@ export function stepFlow(host: FlowHost, dt: number): void {
       host.heartbeatTimer = 0.4;
     }
 
-    const wctx = host.weaponContext();
-    updateWeaponsSystem(wctx, dt);
-    updateBeesSystem(wctx, dt);
-    updateScarecrowsSystem(wctx, dt);
+    updateWeaponsSystem(host, dt);
+    updateBeesSystem(host, dt);
+    updateScarecrowsSystem(host, dt);
+    if (host.state !== 'playing') return;
     // 自动洒水器
     if (p.stats.sprinkler > 0) {
       p.sprinklerTimer -= dt;
@@ -192,11 +132,13 @@ export function stepFlow(host: FlowHost, dt: number): void {
         }
       }
     }
-    updateEnemyAISystem(host.enemyAIContext(), dt);
-    const cctx = host.combatContext();
-    updateProjectilesSystem(cctx, dt);
-    updatePickupsSystem(cctx, dt);
-    updateParticlesSystem(cctx, dt);
+    updateEnemyAISystem(host, dt);
+    // 玩家可能在敌人接触/投射物结算中死亡：立即中止本帧，避免同帧波次结算覆盖失败
+    if (host.state !== 'playing') return;
+    updateProjectilesSystem(host, dt);
+    if (host.state !== 'playing') return;
+    updatePickupsSystem(host, dt);
+    updateParticlesSystem(host, dt);
     updateWaveFlow(host, dt);
 
     // 清理
@@ -209,7 +151,7 @@ export function stepFlow(host: FlowHost, dt: number): void {
     host.zones = host.zones.filter((z) => z.life > 0);
     host.afterimages = host.afterimages.filter((a) => a.life > 0);
 
-    if (host.bossJustDied) {
+    if (host.state === 'playing' && host.bossJustDied) {
       host.bossJustDied = false;
       endWaveFlow(host);
       return;
@@ -237,8 +179,9 @@ export function startWaveFlow(host: FlowHost, n: number): void {
     host.ui.showBanner(def?.boss ? 'BOSS 来袭' : regionChanged ? regionName : `第 ${n} 波`);
     if (def?.elite) {
       for (let i = 0; i < def.elite; i++) {
+        if (host.enemies.length >= MAX_ACTIVE_ENEMIES) break;
         const pos = host.randomSpawnPos(160, 240);
-        host.enemies.push(host.makeEnemy('ladybug', pos.x, pos.y, true));
+        host.enemies.push(host.makeEnemy(ELITE_TYPE, pos.x, pos.y, true));
       }
     }
     if (def?.boss) {
@@ -248,6 +191,7 @@ export function startWaveFlow(host: FlowHost, n: number): void {
   }
 
 export function endWaveFlow(host: FlowHost): void {
+    if (host.state !== 'playing') return;
     const maxW = maxWaves(host.mode);
     if (maxW > 0 && host.wave >= maxW) {
       host.finish(true);
@@ -285,6 +229,7 @@ export function endWaveFlow(host: FlowHost): void {
   }
 
 export function updateWaveFlow(host: FlowHost, dt: number): void {
+    if (host.state !== 'playing') return;
     const def = waveDef(host.wave, host.mode);
     if (!def) return;
     host.waveTime -= dt;
@@ -299,7 +244,7 @@ export function updateWaveFlow(host: FlowHost, dt: number): void {
         host.spawnEnemy(pickWeighted(def.types, host.rng), false);
       }
     }
-    if (!def.boss && host.waveTime <= 0) {
+    if (!def.boss && host.waveTime <= 0 && host.state === 'playing') {
       endWaveFlow(host);
     }
   }
@@ -345,7 +290,8 @@ export function showShopFlow(host: FlowHost): void {
   }
 
 export function openLevelUpFlow(host: FlowHost): void {
-    host.seededRoll(host.wave * 131 + host.player.level * 17 + 3, () => {
+    // pendingLevels 参与种子：连续升多级时每次三选一使用不同 key，避免重复选项
+    host.seededRoll(host.wave * 131 + host.player.level * 17 + host.player.pendingLevels * 53 + 3, () => {
       host.boons = pickBoons(host.rng, ITEMS, 3);
     });
     host.state = 'levelup';
@@ -440,6 +386,3 @@ export function chooseBoonFlow(host: FlowHost, i: number): void {
     }
   }
 
-export function calcRerollCostFlow(host: FlowHost): number {
-    return calcRerollCost(host.rerolls);
-  }

@@ -98,26 +98,150 @@ export const ITEMS: ItemDef[] = [
 
 export const ITEM_MAP: Record<string, ItemDef> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 
+export type WeaponSfx = 'slash' | 'shoot' | 'frisbee' | 'mallet' | 'splash' | 'scarecrow';
+
+export interface WeaponProjectileDef {
+  kind: 'seed' | 'boomerang' | 'chili' | 'enemy';
+  speed: number;
+  radius: number;
+  damage: number;
+  life: number;
+  scale: number;
+}
+
+export interface WeaponSummonDef {
+  lifetime: number;
+  maxCount: number;
+  extraAtLevel?: number;
+  searchRange: number;
+  placeTimer: number;
+  idleCooldown: number;
+  placeAttackTimer: number;
+  yOffset: number;
+  placeOffset: number;
+  ringRadius: number;
+  pulseInterval: number;
+  pulseRadius: number;
+  pulseDamage: number;
+  pulseRingRadius: number;
+}
+
 export interface WeaponDef {
   id: string;
   name: string;
   desc: string;
   price: number;
+  /** 行为类型：weapons.ts 按此统一调度，新增同类武器只改数据 */
+  kind: 'arc' | 'projectile' | 'chili' | 'summon' | 'hive';
+  cooldown: number;
+  attackTimer?: number;
+  sound?: WeaponSfx;
+  searchRange?: number;
+  // 近战扇形
+  range?: number;
+  rangePerLevel?: number;
+  arcHalf?: number;
+  damage?: number;
+  knock?: number;
+  fire?: boolean;
+  wetTime?: number;
+  maxTargets?: number;
+  hitSparks?: { color: number; count: number; speed: number };
+  slash?: { offset: number; radius: number; color?: number; life?: number };
+  ring?: { radius: number; color?: number };
+  shake?: { mag: number; dur: number };
+  punch?: number;
+  // 弹道
+  projectile?: WeaponProjectileDef;
+  pattern?: 'aimed' | 'spread' | 'radial';
+  count?: number;
+  countPerLevel?: number;
+  spread?: number;
+  rotateWithTime?: boolean;
+  // 辣椒炸弹
+  jitter?: number;
+  fallbackDist?: number;
+  // 召唤
+  summon?: WeaponSummonDef;
 }
 
 export const WEAPONS: Record<string, WeaponDef> = {
-  sickle: { id: 'sickle', name: '镰刀', desc: '近战扇形', price: 22 },
-  slingshot: { id: 'slingshot', name: '弹弓', desc: '远程自动', price: 24 },
-  beehive: { id: 'beehive', name: '蜂巢', desc: '蜜蜂俯冲蜇刺附近敌人', price: 28 },
-  frisbee: { id: 'frisbee', name: '回旋飞盘', desc: '回旋穿透', price: 26 },
-  chili: { id: 'chili', name: '辣椒炸弹', desc: '范围爆炸灼烧', price: 28 },
-  watering: { id: 'watering', name: '水壶', desc: '扇形湿润减速', price: 20 },
-  mallet: { id: 'mallet', name: '南瓜锤', desc: '重击范围击退', price: 30 },
-  scarecrow: { id: 'scarecrow', name: '稻草人', desc: '放置范围脉冲', price: 30 },
-  pitchfork: { id: 'pitchfork', name: '草叉', desc: '直线穿透 3 敌', price: 26 },
-  peashooter: { id: 'peashooter', name: '豌豆枪', desc: '三连速射', price: 26 },
-  bugnet: { id: 'bugnet', name: '捕虫网', desc: '大范围缠绕减速', price: 22 },
-  sunflower: { id: 'sunflower', name: '太阳花', desc: '环形花瓣弹幕', price: 30 },
+  sickle: {
+    id: 'sickle', name: '镰刀', desc: '近战扇形', price: 22,
+    kind: 'arc', cooldown: 0.45, attackTimer: 0.24, sound: 'slash', searchRange: 160,
+    range: 54, rangePerLevel: 4, arcHalf: 1.0, damage: 8,
+    slash: { offset: 24, radius: 0 },
+  },
+  slingshot: {
+    id: 'slingshot', name: '弹弓', desc: '远程自动', price: 24,
+    kind: 'projectile', cooldown: 0.55, attackTimer: 0.18, sound: 'shoot', searchRange: 420,
+    projectile: { kind: 'seed', speed: 300, radius: 5, damage: 7, life: 1.3, scale: 1.3 },
+    pattern: 'aimed', count: 1,
+  },
+  beehive: {
+    id: 'beehive', name: '蜂巢', desc: '蜜蜂俯冲蜇刺附近敌人', price: 28,
+    kind: 'hive', cooldown: 0.5,
+  },
+  frisbee: {
+    id: 'frisbee', name: '回旋飞盘', desc: '回旋穿透', price: 26,
+    kind: 'projectile', cooldown: 1.0, attackTimer: 0.18, sound: 'frisbee', searchRange: 420,
+    projectile: { kind: 'boomerang', speed: 270, radius: 6, damage: 9, life: 1.5, scale: 1.2 },
+    pattern: 'aimed', count: 1,
+  },
+  chili: {
+    id: 'chili', name: '辣椒炸弹', desc: '范围爆炸灼烧', price: 28,
+    kind: 'chili', cooldown: 1.8, attackTimer: 0.2, sound: 'shoot', searchRange: 300, jitter: 8, fallbackDist: 140,
+    projectile: { kind: 'chili', speed: 0, radius: 6, damage: 14, life: 1.2, scale: 1.4 },
+  },
+  watering: {
+    id: 'watering', name: '水壶', desc: '扇形湿润减速', price: 20,
+    kind: 'arc', cooldown: 0.8, attackTimer: 0.24, sound: 'splash', searchRange: 160,
+    range: 60, rangePerLevel: 4, arcHalf: 0.95, damage: 6, wetTime: 2.5,
+    hitSparks: { color: 0xa6d8ff, count: 3, speed: 60 },
+    slash: { offset: 22, radius: 0, color: 0xa6d8ff },
+  },
+  mallet: {
+    id: 'mallet', name: '南瓜锤', desc: '重击范围击退', price: 30,
+    kind: 'arc', cooldown: 1.65, attackTimer: 0.3, sound: 'mallet', searchRange: 200,
+    range: 78, rangePerLevel: 5, arcHalf: 1.25, damage: 26, knock: 2.4,
+    slash: { offset: 28, radius: 1.7, color: 0xffc25a, life: 0.16 },
+    shake: { mag: 1.5, dur: 0.1 }, punch: 0.022,
+  },
+  scarecrow: {
+    id: 'scarecrow', name: '稻草人', desc: '放置范围脉冲', price: 30,
+    kind: 'summon', cooldown: 3.5, sound: 'scarecrow',
+    summon: {
+      lifetime: 5, maxCount: 1, extraAtLevel: 3, searchRange: 160, placeTimer: 0.35,
+      idleCooldown: 0.6, placeAttackTimer: 0.22, yOffset: 8, placeOffset: 30, ringRadius: 22,
+      pulseInterval: 0.75, pulseRadius: 48, pulseDamage: 6, pulseRingRadius: 46,
+    },
+  },
+  pitchfork: {
+    id: 'pitchfork', name: '草叉', desc: '直线穿透 3 敌', price: 26,
+    kind: 'arc', cooldown: 0.75, attackTimer: 0.22, sound: 'slash', searchRange: 200,
+    range: 88, rangePerLevel: 5, arcHalf: 0.35, damage: 12, knock: 0.7, maxTargets: 3,
+    slash: { offset: 34, radius: 1.25, color: 0xfff2b0 },
+  },
+  peashooter: {
+    id: 'peashooter', name: '豌豆枪', desc: '三连速射', price: 26,
+    kind: 'projectile', cooldown: 0.9, attackTimer: 0.16, sound: 'shoot', searchRange: 420,
+    projectile: { kind: 'seed', speed: 330, radius: 4, damage: 4.5, life: 1.2, scale: 0.95 },
+    pattern: 'spread', count: 3, spread: 0.1,
+  },
+  bugnet: {
+    id: 'bugnet', name: '捕虫网', desc: '大范围缠绕减速', price: 22,
+    kind: 'arc', cooldown: 1.1, attackTimer: 0.22, sound: 'splash', searchRange: 160,
+    range: 52, rangePerLevel: 4, arcHalf: 1.35, damage: 5, wetTime: 1.6,
+    hitSparks: { color: 0xffffff, count: 2, speed: 50 },
+    slash: { offset: 22, radius: 1.5, color: 0xffffff, life: 0.16 },
+  },
+  sunflower: {
+    id: 'sunflower', name: '太阳花', desc: '环形花瓣弹幕', price: 30,
+    kind: 'projectile', cooldown: 2.2, attackTimer: 0.26, sound: 'shoot',
+    projectile: { kind: 'seed', speed: 210, radius: 5, damage: 5, life: 0.72, scale: 1.15 },
+    pattern: 'radial', count: 8, countPerLevel: 2, rotateWithTime: true,
+    ring: { radius: 28, color: 0xffe58a },
+  },
 };
 
 export const WEAPON_IDS = Object.keys(WEAPONS);
@@ -127,6 +251,8 @@ export const MAX_WEAPON_SLOTS = 6;
 export function upgradePrice(level: number, base: number): number {
   return Math.round(base * 0.6 + 10 * level);
 }
+
+export type EnemyAIKind = 'chase' | 'sparrow' | 'hedgehog' | 'vole' | 'crow' | 'kingsui';
 
 export interface EnemyDef {
   type: string;
@@ -138,17 +264,40 @@ export interface EnemyDef {
   drop: number;
   sprite: string;
   scale: number;
+  /** AI 行为表：enemyAI.ts 按此分派 */
+  ai: EnemyAIKind;
+  boss?: boolean;
+  /** Boss 波次血量缩放：基础波次前乘以 belowBaseMult，之后每 20 波 ×1.75 */
+  hpScaling?: { baseWave: number; belowBaseMult: number };
+  /** Boss 阶段 cut-in 帧与标题（二阶段 / 三阶段） */
+  phaseCutin?: [string, string];
+  phaseTitles?: [string, string];
 }
 
+/** 精英怪与普通怪调参 */
+export const ELITE_TUNING = {
+  hpMult: 12,
+  speedMult: 0.8,
+  damageMult: 1.5,
+  dropMult: 5,
+  radiusMult: 1.45,
+} as const;
+export const ELITE_TYPE = 'ladybug';
+export const NORMAL_DROP_MULT = 0.75;
+
 export const ENEMIES: Record<string, EnemyDef> = {
-  snail: { type: 'snail', name: '蜗牛', hp: 26, speed: 26, damage: 8, radius: 8, drop: 4, sprite: 'snail', scale: 1 },
-  aphid: { type: 'aphid', name: '蚜虫', hp: 7, speed: 60, damage: 4, radius: 5, drop: 1, sprite: 'aphid', scale: 1 },
-  ladybug: { type: 'ladybug', name: '瓢虫', hp: 18, speed: 42, damage: 6, radius: 7, drop: 3, sprite: 'ladybug', scale: 1 },
-  sparrow: { type: 'sparrow', name: '麻雀', hp: 14, speed: 46, damage: 6, radius: 7, drop: 3, sprite: 'sparrow', scale: 1 },
-  hedgehog: { type: 'hedgehog', name: '刺猬', hp: 36, speed: 30, damage: 8, radius: 8, drop: 5, sprite: 'hedgehog', scale: 1 },
-  vole: { type: 'vole', name: '田鼠大王', hp: 520, speed: 30, damage: 14, radius: 20, drop: 40, sprite: 'vole', scale: 2 },
-  crow: { type: 'crow', name: '乌鸦领主', hp: 1150, speed: 42, damage: 12, radius: 18, drop: 60, sprite: 'crow', scale: 2.4 },
-  kingsui: { type: 'kingsui', name: '丰收之神 · 金穗', hp: 2000, speed: 34, damage: 14, radius: 20, drop: 80, sprite: 'kingsui', scale: 2.2 },
+  snail: { type: 'snail', name: '蜗牛', hp: 26, speed: 26, damage: 8, radius: 8, drop: 4, sprite: 'snail', scale: 1, ai: 'chase' },
+  aphid: { type: 'aphid', name: '蚜虫', hp: 7, speed: 60, damage: 4, radius: 5, drop: 1, sprite: 'aphid', scale: 1, ai: 'chase' },
+  ladybug: { type: 'ladybug', name: '瓢虫', hp: 18, speed: 42, damage: 6, radius: 7, drop: 3, sprite: 'ladybug', scale: 1, ai: 'chase' },
+  sparrow: { type: 'sparrow', name: '麻雀', hp: 14, speed: 46, damage: 6, radius: 7, drop: 3, sprite: 'sparrow', scale: 1, ai: 'sparrow' },
+  hedgehog: { type: 'hedgehog', name: '刺猬', hp: 36, speed: 30, damage: 8, radius: 8, drop: 5, sprite: 'hedgehog', scale: 1, ai: 'hedgehog' },
+  vole: { type: 'vole', name: '田鼠大王', hp: 520, speed: 30, damage: 14, radius: 20, drop: 40, sprite: 'vole', scale: 2, ai: 'vole', boss: true, hpScaling: { baseWave: 10, belowBaseMult: 0.75 } },
+  crow: { type: 'crow', name: '乌鸦领主', hp: 1150, speed: 42, damage: 12, radius: 18, drop: 60, sprite: 'crow', scale: 2.4, ai: 'crow', boss: true, hpScaling: { baseWave: 20, belowBaseMult: 0.8 } },
+  kingsui: {
+    type: 'kingsui', name: '丰收之神 · 金穗', hp: 2000, speed: 34, damage: 14, radius: 20, drop: 80, sprite: 'kingsui', scale: 2.2,
+    ai: 'kingsui', boss: true, hpScaling: { baseWave: 20, belowBaseMult: 1 },
+    phaseCutin: ['kingsui_phase2', 'kingsui_phase3'], phaseTitles: ['狂怒形态', '神临形态'],
+  },
 };
 
 export interface WaveDef {
@@ -185,6 +334,8 @@ export const WAVES: WaveDef[] = [
   { duration: 50, interval: 1.05, count: 4, types: mix(['aphid', 4], ['ladybug', 2], ['sparrow', 2]), elite: 2, boss: 'kingsui' },
 ];
 
+export type CharacterSkillKind = 'spin' | 'charge' | 'volley' | 'decoy';
+
 export interface CharacterDef {
   id: string;
   name: string;
@@ -192,9 +343,18 @@ export interface CharacterDef {
   desc: string;
   cost: number;
   weapon: string;
-  /** 专属冲刺技名称（HUD 与说明页展示，机制见 characterSkills.ts） */
+  /** 专属冲刺技名称（HUD 与说明页展示） */
   skill: string;
+  /** 专属冲刺技行为表：characterSkills.ts 按此分派 */
+  skillKind: CharacterSkillKind;
+  /** 角色基础立绘帧名（阿禾沿用旧版 player 帧） */
+  frameBase: string;
   apply: (s: Stats) => void;
+}
+
+/** 角色基础帧名查询（未知角色回退到 char_<id>） */
+export function characterFrameBase(id: string): string {
+  return CHARACTERS.find((c) => c.id === id)?.frameBase ?? `char_${id}`;
 }
 
 export const CHARACTERS: CharacterDef[] = [
@@ -205,6 +365,8 @@ export const CHARACTERS: CharacterDef[] = [
     cost: 0,
     weapon: 'sickle',
     skill: '回旋收割',
+    skillKind: 'spin',
+    frameBase: 'player',
     apply: () => {},
   },
   {
@@ -214,6 +376,8 @@ export const CHARACTERS: CharacterDef[] = [
     cost: 0,
     weapon: 'mallet',
     skill: '蛮牛冲撞',
+    skillKind: 'charge',
+    frameBase: 'char_laotian',
     apply: (s) => {
       s.damageMult += 0.15;
       s.maxHp += 20;
@@ -226,6 +390,8 @@ export const CHARACTERS: CharacterDef[] = [
     cost: 30,
     weapon: 'beehive',
     skill: '蜂群突袭',
+    skillKind: 'volley',
+    frameBase: 'char_xiaomi',
     apply: (s) => {
       s.beeBonus += 1;
       s.beeDmgMult += 0.3;
@@ -239,6 +405,8 @@ export const CHARACTERS: CharacterDef[] = [
     cost: 80,
     weapon: 'pitchfork',
     skill: '稻草替身',
+    skillKind: 'decoy',
+    frameBase: 'char_daocao',
     apply: (s) => {
       s.armor += 8;
       s.maxHp += 30;
@@ -262,6 +430,15 @@ export const MODES: ModeDef[] = [
   { id: 'short', name: '短局', desc: '8 波快速一局', winReq: 0 },
   { id: 'daily', name: '每日', desc: '固定种子 · 每日冲分', winReq: 0 },
 ];
+
+/** 模式难度倍率（集中管理，makeEnemy 不再内联魔数） */
+export const MODE_TUNING: Record<ModeId, { hpMult: number; speedMult: number; damageMult: number; dropMult: number }> = {
+  normal: { hpMult: 1, speedMult: 1, damageMult: 1, dropMult: 1 },
+  hard: { hpMult: 1.3, speedMult: 1.1, damageMult: 1.25, dropMult: 1.2 },
+  endless: { hpMult: 1, speedMult: 1, damageMult: 1, dropMult: 1 },
+  short: { hpMult: 1, speedMult: 1, damageMult: 1, dropMult: 1 },
+  daily: { hpMult: 1, speedMult: 1, damageMult: 1, dropMult: 1 },
+};
 
 /** 各模式通关所需波数（无尽模式为 0 表示不设上限） */
 export function maxWaves(mode: ModeId): number {

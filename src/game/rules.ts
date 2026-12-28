@@ -52,6 +52,11 @@ export function bossPhaseFor(hp: number, maxHp: number): number {
   return r > 0.66 ? 1 : r > 0.33 ? 2 : 3;
 }
 
+/** Boss 阶段显示名（HUD 与 cut-in 共用，避免两处各写一套判断） */
+export function bossPhaseLabel(phase: number): string {
+  return phase === 2 ? '狂怒' : phase >= 3 ? '狂暴' : '';
+}
+
 export function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
 }

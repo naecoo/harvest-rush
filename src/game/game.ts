@@ -1,47 +1,36 @@
-import { ARENA_W, ARENA_H, VIEW_W, VIEW_H, type Renderer } from '../render/renderer';
+import { ARENA_W, ARENA_H } from '../core/arena';
+import { VIEW_W, VIEW_H, type Renderer } from '../render/renderer';
 import type { Input } from '../core/input';
 import type { GameAudio } from '../core/audio';
 import {
-  ITEMS,
-  ITEM_MAP,
-  WEAPONS,
-  WEAPON_IDS,
   ENEMIES,
-  WAVES,
+  ELITE_TUNING,
+  NORMAL_DROP_MULT,
+  MODE_TUNING,
   baseStats,
-  xpToNext,
   waveHpMult,
   waveDamageMult,
   waveSpeedMult,
-  pickWeighted,
-  upgradePrice,
-  MAX_WEAPON_SLOTS,
   CHARACTERS,
   MODES,
-  waveDef,
   maxWaves,
   dailyKey,
   dailySeed,
-  regionForWave,
-  REGIONS,
-  type RegionId,
-  type Stats,
+  MAX_ACTIVE_ENEMIES,
   type ItemDef,
   type ModeId,
+  type RegionId,
 } from './content';
-import { Ui, type ShopView, type EndView, type MenuView, type CompendiumView } from './ui';
-import type { State, Weapon, Bee, Enemy, AfterImage, ProjectileKind, Projectile, Zone, Pickup, Particle, Effect, FloatText, Decor, Offer, PlayerState, ScarecrowUnit, SettingsState } from './types';
+import type { Ui } from './ui';
+import type { EndView, MenuView } from './viewTypes';
+import type { State, Enemy, AfterImage, Projectile, Zone, Pickup, Particle, Effect, FloatText, Decor, Offer, PlayerState, ScarecrowUnit, SettingsState } from './types';
 import { storage } from '../platform/storage';
 import { mulberry32 } from './rng';
-import { armorDamage, resolveHit, bossPhaseFor, wetSlowFactor, steerAxis, DASH_COOLDOWN, DASH_TIME, DASH_SPEED, CHILI_FUSE } from './rules';
+import { armorDamage, resolveHit, bossPhaseFor, bossPhaseLabel, steerAxis, DASH_COOLDOWN, DASH_TIME } from './rules';
 import { resolvePlayerFrame, type PlayerAnimKind } from './playerAnim';
-import { resolveEnemyFrame, type EnemyAnimKind } from './enemyAnim';
 import { renderGame } from './gameRender';
 import { buildDecorations } from './decor';
 import { buildCompendiumView, buildStatsView } from './viewModels';
-import { updateWeaponsSystem, updateBeesSystem, updateScarecrowsSystem, type WeaponContext } from './weapons';
-import { updateEnemyAISystem, type EnemyAIContext } from './enemyAI';
-import { updateProjectilesSystem, updatePickupsSystem, updateParticlesSystem, type CombatContext } from './combatSystems';
 import {
   stepFlow,
   startWaveFlow,
@@ -50,12 +39,12 @@ import {
   rerollFlow,
   nextWaveFlow,
   chooseBoonFlow,
-  type FlowHost,
 } from './gameFlow';
 import { META_KEY, SETTINGS_KEY, parseMeta, serializeMeta, parseSettings, serializeSettings } from './meta';
-import { rerollCost as calcRerollCost, badgesEarned, buildOfferPool, pickOffers, pickBoons, toOffer } from './economy';
+import { badgesEarned } from './economy';
 import { triggerCharacterSkill } from './characterSkills';
 import { detectDeviceTier } from '../platform/device';
+import type { World } from './world';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -63,38 +52,44 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 const UNLOCK_ALL = false;
 
 
-export class Game {
-  private state: State = 'menu';
-  private player!: PlayerState;
-  private enemies: Enemy[] = [];
-  private projectiles: Projectile[] = [];
-  private pickups: Pickup[] = [];
-  private particles: Particle[] = [];
-  private effects: Effect[] = [];
-  private floatTexts: FloatText[] = [];
-  private zones: Zone[] = [];
-  private afterimages: AfterImage[] = [];
-  private scarecrows: ScarecrowUnit[] = [];
+export class Game implements World {
+  state: State = 'menu';
+  player!: PlayerState;
+  enemies: Enemy[] = [];
+  projectiles: Projectile[] = [];
+  pickups: Pickup[] = [];
+  particles: Particle[] = [];
+  effects: Effect[] = [];
+  floatTexts: FloatText[] = [];
+  zones: Zone[] = [];
+  afterimages: AfterImage[] = [];
+  scarecrows: ScarecrowUnit[] = [];
   private decor: Decor[] = [];
   private regionDecor: Record<string, Decor[]> = {};
 
-  private wave = 0;
-  private waveTime = 0;
-  private spawnTimer = 0;
+  wave = 0;
+  waveTime = 0;
+  spawnTimer = 0;
   private kills = 0;
-  private offers: Offer[] = [];
-  private boons: ItemDef[] = [];
-  private rerolls = 0;
-  private afterLevelup: 'play' | 'shop' | 'next' = 'play';
-  private bossJustDied = false;
-  private time = 0;
+  offers: Offer[] = [];
+  boons: ItemDef[] = [];
+  rerolls = 0;
+  afterLevelup: 'play' | 'shop' | 'next' = 'play';
+  bossJustDied = false;
+  /** 模拟时钟（只在固定步内推进） */
+  time = 0;
+  private renderTime = 0;
   private accum = 0;
   private paused = false;
   private hitStop = 0;
   private hitStopCooldown = 0;
-  private heartbeatTimer = 0;
-  private rng: () => number = Math.random;
+  heartbeatTimer = 0;
+  /** 玩法 RNG（每日挑战种子确定性依赖它） */
+  rng: () => number = Math.random;
+  /** 表现 RNG（粒子/飘字等，不影响玩法随机流） */
+  private fxRng: () => number = Math.random;
   private runSeed = 0;
+  private runDailyKey = '';
   private dailyBest = { date: '', wave: 0 };
   private discovered = {
     weapons: new Set<string>(),
@@ -109,18 +104,18 @@ export class Game {
   private badges = 0;
   private unlocked = new Set<string>();
   private selectedChar = 'ahe';
-  private mode: ModeId = 'normal';
+  mode: ModeId = 'normal';
   private settings: SettingsState = { master: 2, music: 2, sfx: 2, shake: true, flash: true, particles: true };
   private sfxRemember = 2;
-  private currentRegion: RegionId | '' = '';
+  currentRegion: RegionId | '' = '';
   private settingsReturn: 'menu' | 'pause' = 'menu';
   private inSettings = false;
 
   constructor(
-    private renderer: Renderer,
+    public renderer: Renderer,
     private input: Input,
-    private ui: Ui,
-    private sfx: GameAudio,
+    public ui: Ui,
+    public sfx: GameAudio,
   ) {
     this.loadMeta();
     this.loadSettings();
@@ -134,7 +129,7 @@ export class Game {
     this.renderer.updateCamera(0, 0, 0, true);
   }
 
-  private discover(kind: 'weapons' | 'items' | 'enemies', id: string) {
+  discover(kind: 'weapons' | 'items' | 'enemies', id: string) {
     const set = this.discovered[kind];
     if (!set.has(id)) {
       set.add(id);
@@ -171,6 +166,7 @@ export class Game {
     this.sfx.setAmbience(null);
     const chars = CHARACTERS.map((c) => ({
       id: c.id,
+      portrait: c.frameBase,
       name: c.name,
       cost: c.cost,
       unlocked: UNLOCK_ALL || this.unlocked.has(c.id),
@@ -268,11 +264,13 @@ export class Game {
     this.state = 'menu';
     this.helpOpen = false;
     this.compendiumOpen = false;
-    this.paused = false;
-    this.inSettings = false;
-    this.hitStop = 0;
-    this.hitStopCooldown = 0;
-    this.accum = 0;
+    this.resetRunFields();
+    this.renderer.updateCamera(0, 0, 0, true);
+    this.showMenuView();
+  }
+
+  /** 清空全部单局状态（开局与返回主菜单共用，避免残留波次/商店/升级字段） */
+  private resetRunFields() {
     this.enemies = [];
     this.projectiles = [];
     this.pickups = [];
@@ -280,11 +278,28 @@ export class Game {
     this.effects = [];
     this.floatTexts = [];
     this.zones = [];
-    this.scarecrows = [];
     this.afterimages = [];
+    this.scarecrows = [];
+    this.wave = 0;
+    this.waveTime = 0;
+    this.spawnTimer = 0;
+    this.kills = 0;
+    this.offers = [];
+    this.boons = [];
+    this.rerolls = 0;
+    this.afterLevelup = 'play';
+    this.bossJustDied = false;
+    this.heartbeatTimer = 0;
+    this.currentRegion = '';
+    this.time = 0;
+    this.renderTime = 0;
+    this.accum = 0;
+    this.hitStop = 0;
+    this.hitStopCooldown = 0;
+    this.paused = false;
+    this.inSettings = false;
+    this.runDailyKey = '';
     this.resetPlayer();
-    this.renderer.updateCamera(0, 0, 0, true);
-    this.showMenuView();
   }
 
   selectCharacter(id: string) {
@@ -405,31 +420,12 @@ export class Game {
       const m = MODES.find((x) => x.id === this.mode);
       if (!m || this.wins < m.winReq) this.mode = 'normal';
     }
-    this.runSeed = this.mode === 'daily' ? dailySeed() : (Math.random() * 0xffffffff) >>> 0;
+    const now = new Date();
+    this.runSeed = this.mode === 'daily' ? dailySeed(now) : (Math.random() * 0xffffffff) >>> 0;
     this.rng = mulberry32(this.runSeed);
-    this.resetPlayer();
-    this.enemies = [];
-    this.projectiles = [];
-    this.pickups = [];
-    this.particles = [];
-    this.effects = [];
-    this.wave = 0;
-    this.kills = 0;
-    this.offers = [];
-    this.boons = [];
-    this.rerolls = 0;
-    this.floatTexts = [];
-    this.zones = [];
-    this.afterimages = [];
-    this.scarecrows = [];
-    this.afterLevelup = 'play';
-    this.bossJustDied = false;
-    this.accum = 0;
-    this.paused = false;
-    this.inSettings = false;
-    this.currentRegion = '';
-    this.hitStop = 0;
-    this.hitStopCooldown = 0;
+    this.fxRng = mulberry32((this.runSeed ^ 0x9e3779b9) >>> 0);
+    this.resetRunFields();
+    if (this.mode === 'daily') this.runDailyKey = dailyKey(now);
     this.sfx.unlock();
     this.sfx.setPaused(false);
     this.renderer.updateCamera(0, 0, 0, true);
@@ -456,192 +452,87 @@ export class Game {
     else this.ui.hideOverlay();
   }
 
-  private playerFrame(kind: PlayerAnimKind = 'idle', phase = 0): string {
+  playerFrame(kind: PlayerAnimKind = 'idle', phase = 0): string {
     return resolvePlayerFrame(this.selectedChar, kind, phase, {
       frames: this.renderer.atlas.frames,
       overridden: this.renderer.atlas.overridden,
     });
   }
 
-  private weaponContext(): WeaponContext {
-    return {
-      player: this.player,
-      enemies: this.enemies,
-      projectiles: this.projectiles,
-      effects: this.effects,
-      scarecrows: this.scarecrows,
-      sfx: this.sfx,
-      time: this.time,
-      rand: (a, b) => this.rand(a, b),
-      rng: () => this.rng(),
-      hurtEnemy: (e, raw, fire, knock) => this.hurtEnemy(e, raw, fire, knock),
-      nearestEnemy: (x, y, max) => this.nearestEnemy(x, y, max),
-      spawnSparks: (x, y, c, n, s) => this.spawnSparks(x, y, c, n, s),
-      punch: (a) => this.punch(a),
-      shake: (m, d) => this.shake(m, d),
-    };
-  }
-
-  private enemyAIContext(): EnemyAIContext {
-    return {
-      player: this.player,
-      enemies: this.enemies,
-      projectiles: this.projectiles,
-      effects: this.effects,
-      sfx: this.sfx,
-      time: this.time,
-      rng: () => this.rng(),
-      rand: (a, b) => this.rand(a, b),
-      hurtPlayer: (raw, sx, sy) => this.hurtPlayer(raw, sx, sy),
-      killEnemy: (e) => this.killEnemy(e),
-      makeEnemy: (type, x, y, elite) => this.makeEnemy(type, x, y, elite),
-      randomSpawnPos: (minR, maxR) => this.randomSpawnPos(minR, maxR),
-      spawnSparks: (x, y, c, n, s) => this.spawnSparks(x, y, c, n, s),
-      updateBossPhase: (e) => this.updateBossPhase(e),
-    };
-  }
-
-  private combatContext(): CombatContext {
-    return {
-      player: this.player,
-      enemies: this.enemies,
-      projectiles: this.projectiles,
-      pickups: this.pickups,
-      particles: this.particles,
-      effects: this.effects,
-      floatTexts: this.floatTexts,
-      zones: this.zones,
-      afterimages: this.afterimages,
-      sfx: this.sfx,
-      rng: () => this.rng(),
-      rand: (a, b) => this.rand(a, b),
-      hurtEnemy: (e, raw, fire, knock) => this.hurtEnemy(e, raw, fire, knock),
-      hurtPlayer: (raw, sx, sy) => this.hurtPlayer(raw, sx, sy),
-      spawnSparks: (x, y, c, n, s) => this.spawnSparks(x, y, c, n, s),
-      shake: (m, d) => this.shake(m, d),
-    };
-  }
-
   private step(dt: number) {
-    stepFlow(this.flowHost(), dt);
+    this.time += dt;
+    stepFlow(this, dt);
   }
 
   startWave(n: number) {
-    startWaveFlow(this.flowHost(), n);
+    startWaveFlow(this, n);
   }
 
   endWave() {
-    endWaveFlow(this.flowHost());
+    endWaveFlow(this);
   }
 
   buyOffer(i: number) {
-    buyOfferFlow(this.flowHost(), i);
+    buyOfferFlow(this, i);
   }
 
   reroll() {
-    rerollFlow(this.flowHost());
+    rerollFlow(this);
   }
 
   nextWave() {
-    nextWaveFlow(this.flowHost());
+    nextWaveFlow(this);
   }
 
   chooseBoon(i: number) {
-    chooseBoonFlow(this.flowHost(), i);
+    chooseBoonFlow(this, i);
   }
 
-  private flowHost(): FlowHost {
-    const g = this;
-    return {
-      get state() { return g.state; },
-      set state(v) { g.state = v; },
-      get player() { return g.player; },
-      get enemies() { return g.enemies; },
-      set enemies(v) { g.enemies = v; },
-      get projectiles() { return g.projectiles; },
-      set projectiles(v) { g.projectiles = v; },
-      get pickups() { return g.pickups; },
-      set pickups(v) { g.pickups = v; },
-      get particles() { return g.particles; },
-      set particles(v) { g.particles = v; },
-      get effects() { return g.effects; },
-      set effects(v) { g.effects = v; },
-      get floatTexts() { return g.floatTexts; },
-      set floatTexts(v) { g.floatTexts = v; },
-      get zones() { return g.zones; },
-      set zones(v) { g.zones = v; },
-      get afterimages() { return g.afterimages; },
-      set afterimages(v) { g.afterimages = v; },
-      get scarecrows() { return g.scarecrows; },
-      set scarecrows(v) { g.scarecrows = v; },
-      get offers() { return g.offers; },
-      set offers(v) { g.offers = v; },
-      get boons() { return g.boons; },
-      set boons(v) { g.boons = v; },
-      get rerolls() { return g.rerolls; },
-      set rerolls(v) { g.rerolls = v; },
-      get wave() { return g.wave; },
-      set wave(v) { g.wave = v; },
-      get waveTime() { return g.waveTime; },
-      set waveTime(v) { g.waveTime = v; },
-      get spawnTimer() { return g.spawnTimer; },
-      set spawnTimer(v) { g.spawnTimer = v; },
-      get afterLevelup() { return g.afterLevelup; },
-      set afterLevelup(v) { g.afterLevelup = v; },
-      get bossJustDied() { return g.bossJustDied; },
-      set bossJustDied(v) { g.bossJustDied = v; },
-      get heartbeatTimer() { return g.heartbeatTimer; },
-      set heartbeatTimer(v) { g.heartbeatTimer = v; },
-      get currentRegion() { return g.currentRegion; },
-      set currentRegion(v) { g.currentRegion = v; },
-      get mode() { return g.mode; },
-      get rng() { return g.rng; },
-      get sfx() { return g.sfx; },
-      get ui() { return g.ui; },
-      get renderer() { return g.renderer; },
-      playerFrame: (kind, phase) => g.playerFrame(kind, phase ?? 0),
-      steerDir: () => g.steerDir(),
-      rand: (a, b) => g.rand(a, b),
-      spawnSparks: (x, y, c, n, s) => g.spawnSparks(x, y, c, n, s),
-      seededRoll: (key, fn) => g.seededRoll(key, fn),
-      makeEnemy: (type, x, y, elite) => g.makeEnemy(type, x, y, elite),
-      randomSpawnPos: (minR, maxR) => g.randomSpawnPos(minR, maxR),
-      spawnEnemy: (type, elite) => g.spawnEnemy(type, elite),
-      discover: (kind, id) => g.discover(kind, id),
-      finish: (win) => g.finish(win),
-      weaponContext: () => g.weaponContext(),
-      enemyAIContext: () => g.enemyAIContext(),
-      combatContext: () => g.combatContext(),
-    };
-  }
-
-
-  private shake(mag: number, dur = 0.25) {
+  shake(mag: number, dur = 0.25) {
     if (this.settings.shake) this.renderer.addShake(mag, dur);
   }
 
-  private rand(a: number, b: number) {
+  punch(amount: number) {
+    if (this.settings.shake) this.renderer.zoomPunch(amount);
+  }
+
+  rand(a: number, b: number) {
     return a + this.rng() * (b - a);
   }
 
+  fx(): number {
+    return this.fxRng();
+  }
+
+  fxRand(a: number, b: number) {
+    return a + this.fxRng() * (b - a);
+  }
+
+  get particlesEnabled() {
+    return this.settings.particles;
+  }
+
+  spawnParticle(p: Particle) {
+    if (this.settings.particles) this.particles.push(p);
+  }
+
   /** 使用独立种子流执行一次随机过程（用于每日挑战的商店/天赋确定性） */
-  private seededRoll(key: number, fn: () => void) {
+  seededRoll(key: number, fn: () => void) {
     const saved = this.rng;
     this.rng = mulberry32((this.runSeed ^ Math.imul(key, 0x9e3779b1)) >>> 0);
-    fn();
-    this.rng = saved;
+    try {
+      fn();
+    } finally {
+      this.rng = saved;
+    }
   }
 
   requestDash() {
     if (this.state === 'playing' && !this.paused) this.tryDash();
   }
 
-  private punch(amount: number) {
-    if (this.settings.shake) this.renderer.zoomPunch(amount);
-  }
-
   /** 输入方向：键盘/手柄/触屏/鼠标（按住左键朝光标）统一入口 */
-  private steerDir(): { x: number; y: number } {
+  steerDir(): { x: number; y: number } {
     if (this.input.isUsingMouse) {
       const p = this.player;
       const target = this.input.mouseWorldTarget(this.renderer.camX, this.renderer.camY, VIEW_W, VIEW_H);
@@ -678,7 +569,7 @@ export class Game {
     p.faceLeft = p.dashDirX < 0;
     this.sfx.dash();
     this.spawnSparks(p.x, p.y, 0xfff3d6, 6, 90);
-    triggerCharacterSkill(this.selectedChar, this.weaponContext(), p.dashDirX, p.dashDirY);
+    triggerCharacterSkill(this.selectedChar, this, p.dashDirX, p.dashDirY);
   }
 
   private handleKey(code: string) {
@@ -717,14 +608,16 @@ export class Game {
 
   // ───────────────────────── waves & shop ─────────────────────────
 
-  private finish(win: boolean) {
+  finish(win: boolean) {
+    // 幂等：只有进行中的对局才能结算，避免死亡与波次/Boss 结算同帧互相覆盖
+    if (this.state !== 'playing') return;
     this.state = win ? 'win' : 'gameover';
     if (win) this.wins += 1;
     if (this.wave > this.bestWave) this.bestWave = this.wave;
     const earned = badgesEarned(this.wave, win, this.mode);
     this.badges += earned;
     if (this.mode === 'daily') {
-      const today = dailyKey();
+      const today = this.runDailyKey || dailyKey();
       const reached = win ? maxWaves('daily') : this.wave;
       if (this.dailyBest.date !== today || reached > this.dailyBest.wave) {
         this.dailyBest = { date: today, wave: reached };
@@ -754,7 +647,7 @@ export class Game {
 
   // ───────────────────────── spawning ─────────────────────────
 
-  private randomSpawnPos(minR = 270, maxR = 340): { x: number; y: number } {
+  randomSpawnPos(minR = 270, maxR = 340): { x: number; y: number } {
     const p = this.player;
     const a = this.rng() * Math.PI * 2;
     const r = this.rand(minR, maxR);
@@ -764,37 +657,33 @@ export class Game {
     };
   }
 
-  private makeEnemy(type: string, x: number, y: number, elite: boolean): Enemy {
+  makeEnemy(type: string, x: number, y: number, elite: boolean): Enemy {
     const def = ENEMIES[type];
-    const isBoss = type === 'vole' || type === 'crow' || type === 'kingsui';
+    const isBoss = !!def.boss;
+    const modeTune = MODE_TUNING[this.mode];
     let hp = def.hp * waveHpMult(this.wave);
-    if (isBoss) {
-      const tier = (base: number) => Math.pow(1.75, Math.floor(Math.max(0, this.wave - base) / 20));
-      if (type === 'kingsui') {
-        hp = def.hp * tier(20);
-      } else if (type === 'crow') {
-        hp = def.hp * (this.wave < 20 ? 0.8 : 1) * tier(20);
-      } else {
-        hp = def.hp * (this.wave < 10 ? 0.75 : 1) * tier(10);
-      }
+    if (isBoss && def.hpScaling) {
+      const tier = Math.pow(1.75, Math.floor(Math.max(0, this.wave - def.hpScaling.baseWave) / 20));
+      hp = def.hp * (this.wave < def.hpScaling.baseWave ? def.hpScaling.belowBaseMult : 1) * tier;
     }
-    if (elite) hp *= 12;
-    if (this.mode === 'hard') hp *= 1.3;
+    if (elite) hp *= ELITE_TUNING.hpMult;
+    hp *= modeTune.hpMult;
     const frames = this.renderer.atlas.frames;
-    const sprite = def.sprite === 'crow' && !frames['crow'] ? 'sparrow' : def.sprite === 'kingsui' && !frames['kingsui'] ? 'vole' : def.sprite;
+    const fallback = def.sprite === 'crow' ? 'sparrow' : def.sprite === 'kingsui' ? 'vole' : def.sprite;
+    const sprite = !frames[def.sprite] && fallback !== def.sprite ? fallback : def.sprite;
     return {
       type,
       x,
       y,
       hp,
       maxHp: hp,
-      speed: def.speed * (elite ? 0.8 : 1) * waveSpeedMult(this.wave) * (this.mode === 'hard' ? 1.1 : 1),
-      radius: def.radius * (elite ? 1.45 : 1),
-      damage: def.damage * (elite ? 1.5 : 1) * waveDamageMult(this.wave) * (this.mode === 'hard' ? 1.25 : 1),
+      speed: def.speed * (elite ? ELITE_TUNING.speedMult : 1) * waveSpeedMult(this.wave) * modeTune.speedMult,
+      radius: def.radius * (elite ? ELITE_TUNING.radiusMult : 1),
+      damage: def.damage * (elite ? ELITE_TUNING.damageMult : 1) * waveDamageMult(this.wave) * modeTune.damageMult,
       // 怪潮数量大幅提高，普通怪掉落略降以保持经济/升级节奏
-      drop: def.drop * (elite ? 5 : 1) * (isBoss ? 1 : 0.75) * (this.mode === 'hard' ? 1.2 : 1),
+      drop: def.drop * (elite ? ELITE_TUNING.dropMult : 1) * (isBoss ? 1 : NORMAL_DROP_MULT) * modeTune.dropMult,
       sprite,
-      scale: def.scale * (elite ? 1.45 : 1),
+      scale: def.scale * (elite ? ELITE_TUNING.radiusMult : 1),
       flash: 0,
       hurtT: 0,
       elite,
@@ -822,12 +711,13 @@ export class Game {
     };
   }
 
-  private spawnEnemy(type: string, elite: boolean) {
+  spawnEnemy(type: string, elite: boolean) {
+    if (this.enemies.length >= MAX_ACTIVE_ENEMIES) return;
     const pos = this.randomSpawnPos();
     this.enemies.push(this.makeEnemy(type, pos.x, pos.y, elite));
   }
 
-  private updateBossPhase(e: Enemy): number {
+  updateBossPhase(e: Enemy): number {
     const want = bossPhaseFor(e.hp, e.maxHp);
     if (want > e.bossPhase) {
       e.bossPhase = want;
@@ -840,15 +730,16 @@ export class Game {
       this.sfx.explode();
       e.flash = 0.3;
       this.sfx.setBossPhase(e.bossPhase);
-      const isK = e.type === 'kingsui';
-      const title = isK ? (want >= 3 ? '神临形态' : '狂怒形态') : want >= 3 ? '狂暴形态' : '狂怒形态';
-      const frame = isK ? (want >= 3 ? 'kingsui_phase3' : 'kingsui_phase2') : e.sprite;
-      this.ui.showBossCutin(frame, title, ENEMIES[e.type]?.name ?? 'Boss');
+      const def = ENEMIES[e.type];
+      const idx = want - 2;
+      const title = def?.phaseTitles?.[idx] ?? `${bossPhaseLabel(want)}形态`;
+      const frame = def?.phaseCutin?.[idx] ?? e.sprite;
+      this.ui.showBossCutin(frame, title, def?.name ?? 'Boss');
     }
     return e.bossPhase;
   }
 
-  private nearestEnemy(x: number, y: number, maxDist: number): Enemy | null {
+  nearestEnemy(x: number, y: number, maxDist: number): Enemy | null {
     let best: Enemy | null = null;
     let bestD = maxDist;
     for (const e of this.enemies) {
@@ -864,7 +755,7 @@ export class Game {
 
   // ───────────────────────── combat ─────────────────────────
 
-  private hurtEnemy(e: Enemy, raw: number, fire = false, knock = 1) {
+  hurtEnemy(e: Enemy, raw: number, fire = false, knock = 1) {
     if (e.dead) return;
     const hit = resolveHit(raw, this.player.stats, this.rng(), fire, e.wetTime > 0);
     const dmg = hit.dmg;
@@ -909,7 +800,7 @@ export class Game {
 
   private spawnDamageText(x: number, y: number, amount: number, crit: boolean) {
     this.floatTexts.push({
-      x: x + this.rand(-4, 4),
+      x: x + this.fxRand(-4, 4),
       y,
       vy: 28,
       life: 0.55,
@@ -920,7 +811,7 @@ export class Game {
     });
   }
 
-  private killEnemy(e: Enemy) {
+  killEnemy(e: Enemy) {
     if (e.dead) return;
     e.dead = true;
     this.kills += 1;
@@ -969,12 +860,12 @@ export class Game {
     }
   }
 
-  private spawnSparks(x: number, y: number, color: number, count: number, speed: number) {
+  spawnSparks(x: number, y: number, color: number, count: number, speed: number) {
     if (!this.settings.particles) return;
     for (let i = 0; i < count; i++) {
-      const a = this.rng() * Math.PI * 2;
-      const s = this.rand(speed * 0.3, speed);
-      const life = this.rand(0.22, 0.5);
+      const a = this.fxRng() * Math.PI * 2;
+      const s = this.fxRand(speed * 0.3, speed);
+      const life = this.fxRand(0.22, 0.5);
       this.particles.push({
         x,
         y,
@@ -982,13 +873,13 @@ export class Game {
         vy: Math.sin(a) * s,
         life,
         maxLife: life,
-        size: this.rand(2, 4),
+        size: this.fxRand(2, 4),
         color,
       });
     }
   }
 
-  private hurtPlayer(raw: number, srcX?: number, srcY?: number) {
+  hurtPlayer(raw: number, srcX?: number, srcY?: number) {
     const p = this.player;
     if (p.invuln > 0 || this.state !== 'playing') return;
     const dmg = armorDamage(raw, p.stats.armor);
@@ -1024,7 +915,7 @@ export class Game {
   // ───────────────────────── update ─────────────────────────
 
   update(dt: number) {
-    this.time += dt;
+    this.renderTime += dt;
     if (this.hitStopCooldown > 0) this.hitStopCooldown = Math.max(0, this.hitStopCooldown - dt);
     if (this.state === 'playing') {
       if (this.paused) {
@@ -1072,7 +963,7 @@ export class Game {
       state: this.state,
       wave: this.wave,
       waveTime: this.waveTime,
-      time: this.time,
+      time: this.renderTime,
     }, dt);
   }
 }

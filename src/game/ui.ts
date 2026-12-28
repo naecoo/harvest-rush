@@ -1,106 +1,28 @@
 import { VOLUME_LABELS } from '../core/audio';
 
-export interface HudState {
-  hp: number;
-  maxHp: number;
-  level: number;
-  xp: number;
-  xpNeed: number;
-  wave: number;
-  waveTotal: number;
-  timeLeft: number;
-  isBoss: boolean;
-  materials: number;
-  dashPct: number;
-  dashSkill: string;
-  weapons: { id: string; name: string; level: number }[];
-  boss?: { name: string; hp: number; maxHp: number };
-}
-
-export interface ShopOfferView {
-  id: string;
-  kind: string;
-  name: string;
-  desc: string;
-  price: number;
-  sold: boolean;
-  tag: string;
-  affordable: boolean;
-}
-
-export interface ShopView {
-  wave: number;
-  materials: number;
-  rerollCost: number;
-  offers: ShopOfferView[];
-}
-
-export interface BoonView {
-  id: string;
-  name: string;
-  desc: string;
-}
-
-export interface EndView {
-  win: boolean;
-  wave: number;
-  waveTotal: number;
-  level: number;
-  kills: number;
-  totalMaterials: number;
-  badgesEarned: number;
-  badgesTotal: number;
-  seed: string;
-  modeName: string;
-}
-
-export interface MenuCharView {
-  id: string;
-  name: string;
-  cost: number;
-  unlocked: boolean;
-  selected: boolean;
-}
-
-export interface MenuModeView {
-  id: string;
-  name: string;
-  unlocked: boolean;
-  selected: boolean;
-}
-
-export interface MenuView {
-  bestWave: number;
-  wins: number;
-  badges: number;
-  chars: MenuCharView[];
-  selectedDesc: string;
-  modes: MenuModeView[];
-  selectedModeDesc: string;
-}
-
-export interface SettingsView {
-  master: number;
-  music: number;
-  sfx: number;
-  shake: boolean;
-  flash: boolean;
-  particles: boolean;
-}
-
-export interface CodexEntry {
-  icon: string;
-  name: string;
-  desc: string;
-  found: boolean;
-}
-
-export interface CompendiumView {
-  weapons: CodexEntry[];
-  items: CodexEntry[];
-  enemies: CodexEntry[];
-  counts: { weapons: [number, number]; items: [number, number]; enemies: [number, number] };
-}
+import type {
+  HudState,
+  ShopView,
+  BoonView,
+  EndView,
+  MenuView,
+  SettingsView,
+  CodexEntry,
+  CompendiumView,
+} from './viewTypes';
+export type {
+  HudState,
+  ShopOfferView,
+  ShopView,
+  BoonView,
+  EndView,
+  MenuCharView,
+  MenuModeView,
+  MenuView,
+  SettingsView,
+  CodexEntry,
+  CompendiumView,
+} from './viewTypes';
 
 export interface UiCallbacks {
   onStart: () => void;
@@ -406,7 +328,7 @@ export class Ui {
     this.showOverlay();
     const chars = view.chars
       .map((c) => {
-        const portrait = c.id === 'ahe' ? 'player' : `char_${c.id}`;
+        const portrait = c.portrait;
         const canUnlock = !c.unlocked && view.badges >= c.cost;
         const lockedOut = !c.unlocked && !canUnlock;
         return `

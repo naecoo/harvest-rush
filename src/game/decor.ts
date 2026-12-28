@@ -1,5 +1,5 @@
 import type { Atlas } from '../render/atlas';
-import { ARENA_W, ARENA_H } from '../render/renderer';
+import { ARENA_W, ARENA_H } from '../core/arena';
 import type { Decor } from './types';
 
 /** 程序化场景装饰：公共草坪装饰 + 5 个区域专属装饰（花圃/池塘睡莲/南瓜地/雪堆/月见花） */

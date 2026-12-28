@@ -1,4 +1,6 @@
 /** 角色动作帧解析（纯逻辑，可单测） */
+import { characterFrameBase } from './content.ts';
+
 export type PlayerAnimKind = 'idle' | 'walk' | 'attack' | 'hurt' | 'dash' | 'death';
 
 export interface FrameLookup {
@@ -7,8 +9,8 @@ export interface FrameLookup {
 }
 
 export function resolvePlayerFrame(selectedChar: string, kind: PlayerAnimKind, phase: number, look: FrameLookup): string {
-  const prefix = selectedChar === 'ahe' ? 'char_ahe' : `char_${selectedChar}`;
-  const base = selectedChar === 'ahe' ? 'player' : `char_${selectedChar}`;
+  const prefix = `char_${selectedChar}`;
+  const base = characterFrameBase(selectedChar);
   const has = (n: string) => !!look.frames[n];
   if (kind === 'death') {
     const f = `${prefix}_death`;
@@ -35,7 +37,7 @@ export function resolvePlayerFrame(selectedChar: string, kind: PlayerAnimKind, p
     const f2 = `${prefix}_walk2`;
     if (has(f1) && has(f2)) return Math.floor(phase) % 2 === 0 ? f1 : f2;
     if (has(f1)) return f1;
-    if (!look.overridden?.[base] && selectedChar === 'ahe' && has('player_walk')) {
+    if (!look.overridden?.[base] && base === 'player' && has('player_walk')) {
       return Math.floor(phase) % 2 === 0 ? 'player' : 'player_walk';
     }
   }
