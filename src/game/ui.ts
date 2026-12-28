@@ -309,12 +309,14 @@ export class Ui {
           <button class="btn primary" id="btn-resume">继续</button>
           <button class="btn ghost" id="btn-settings-pause">设置</button>
           <button class="btn ghost" id="btn-restart">重新开始</button>
+          <button class="btn ghost" id="btn-menu-pause">返回主页</button>
         </div>
       </div>
     `;
     this.overlay.querySelector('#btn-resume')?.addEventListener('click', () => this.cb.onResume());
     this.overlay.querySelector('#btn-settings-pause')?.addEventListener('click', () => this.cb.onOpenSettings());
     this.overlay.querySelector('#btn-restart')?.addEventListener('click', () => this.cb.onRestart());
+    this.overlay.querySelector('#btn-menu-pause')?.addEventListener('click', () => this.cb.onMenu());
   }
 
   hideBanner() {
@@ -405,8 +407,10 @@ export class Ui {
     const chars = view.chars
       .map((c) => {
         const portrait = c.id === 'ahe' ? 'player' : `char_${c.id}`;
+        const canUnlock = !c.unlocked && view.badges >= c.cost;
+        const lockedOut = !c.unlocked && !canUnlock;
         return `
-      <button class="char ${c.selected ? 'selected' : ''} ${c.unlocked ? '' : 'locked'}" data-id="${c.id}">
+      <button class="char ${c.selected ? 'selected' : ''} ${c.unlocked ? '' : 'locked'}" data-id="${c.id}" ${lockedOut ? 'disabled' : ''} title="${c.unlocked ? '' : `需要 ${c.cost} 徽章解锁`}">
         <span class="char-portrait">${this.iconFrame(portrait, 1.45)}</span>
         <span class="char-name">${c.name}</span>
         ${c.unlocked ? '' : `<span class="char-cost">${c.cost} 徽章</span>`}
@@ -416,7 +420,7 @@ export class Ui {
     const modes = view.modes
       .map(
         (m) => `
-      <button class="mode ${m.selected ? 'selected' : ''} ${m.unlocked ? '' : 'locked'}" data-id="${m.id}">
+      <button class="mode ${m.selected ? 'selected' : ''} ${m.unlocked ? '' : 'locked'}" data-id="${m.id}" ${m.unlocked ? '' : 'disabled'} title="${m.unlocked ? '' : '尚未解锁'}">
         ${m.name}${m.unlocked ? '' : '<span class="char-cost">锁</span>'}
       </button>`,
       )
@@ -438,10 +442,14 @@ export class Ui {
       </div>
     `;
     this.overlay.querySelectorAll<HTMLButtonElement>('.char').forEach((btn) => {
-      btn.addEventListener('click', () => this.cb.onSelectChar(btn.dataset.id ?? ''));
+      btn.addEventListener('click', () => {
+        if (!btn.disabled) this.cb.onSelectChar(btn.dataset.id ?? '');
+      });
     });
     this.overlay.querySelectorAll<HTMLButtonElement>('.mode').forEach((btn) => {
-      btn.addEventListener('click', () => this.cb.onSelectMode(btn.dataset.id ?? ''));
+      btn.addEventListener('click', () => {
+        if (!btn.disabled) this.cb.onSelectMode(btn.dataset.id ?? '');
+      });
     });
     $('#btn-start').addEventListener('click', () => this.cb.onStart());
     $('#btn-settings').addEventListener('click', () => this.cb.onOpenSettings());

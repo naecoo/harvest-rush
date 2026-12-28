@@ -75,4 +75,6 @@ test('方向导航：同行优先与最近行优先（修复几何误跳）', ()
   ];
   // 从角色卡按下：先去最近的一行（模式行），不跨行跳到操作按钮
   assert.equal(nextFocusIndex(menu, 0, 0, 1), 1);
+  // 纯左右移动只在本行生效：行首再按左不应斜跳到下方操作按钮
+  assert.equal(nextFocusIndex(menu, 1, -1, 0), null);
 });

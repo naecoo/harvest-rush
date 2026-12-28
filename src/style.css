@@ -509,6 +509,11 @@ body {
   opacity: 0.62;
 }
 
+.char:disabled,
+.mode:disabled {
+  cursor: not-allowed;
+}
+
 .char-portrait {
   height: 3.5em;
   display: flex;

@@ -270,6 +270,9 @@ export class Game {
     this.compendiumOpen = false;
     this.paused = false;
     this.inSettings = false;
+    this.hitStop = 0;
+    this.hitStopCooldown = 0;
+    this.accum = 0;
     this.enemies = [];
     this.projectiles = [];
     this.pickups = [];
@@ -394,6 +397,14 @@ export class Game {
   // ───────────────────────── public API ─────────────────────────
 
   startRun() {
+    // 双保险：即使存档/调试状态异常，也不允许用未解锁角色或模式开局
+    if (!UNLOCK_ALL) {
+      if (!this.unlocked.has(this.selectedChar)) {
+        this.selectedChar = CHARACTERS.find((c) => this.unlocked.has(c.id))?.id ?? CHARACTERS[0].id;
+      }
+      const m = MODES.find((x) => x.id === this.mode);
+      if (!m || this.wins < m.winReq) this.mode = 'normal';
+    }
     this.runSeed = this.mode === 'daily' ? dailySeed() : (Math.random() * 0xffffffff) >>> 0;
     this.rng = mulberry32(this.runSeed);
     this.resetPlayer();

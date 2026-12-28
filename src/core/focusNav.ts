@@ -40,10 +40,10 @@ export function nextFocusIndex(rects: RectLike[], current: number, dx: number, d
     for (const c of arr) if (!best || c.score < best.score) best = c;
     return best ? best.i : null;
   };
-  // 纯水平：同一行带优先（例如商店底部“刷新”右键应直达“下一波”，不被更近的斜上方卡片抢走）
+  // 纯水平：只在本行内移动（商店“刷新”右键直达同排“下一波”）；到行首/行尾停住，不再斜跳到其他行
   if (dy === 0 && dx !== 0) {
     const sameRow = cands.filter((c) => Math.abs(c.ddy) <= Math.max(cur.height, rects[c.i].height) * 0.45);
-    if (sameRow.length > 0) return bestOf(sameRow);
+    return sameRow.length > 0 ? bestOf(sameRow) : null;
   }
   // 纯垂直：最近的一行优先（避免从角色卡向下直接跨过模式行跳到更近的操作按钮）
   if (dx === 0 && dy !== 0) {

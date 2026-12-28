@@ -80,12 +80,30 @@ async function main() {
   await page.waitForFunction(() => !!window.game && !document.querySelector('#focus-cursor').classList.contains('hidden'));
   await page.screenshot({ path: join(OUT, '01-menu.png') });
 
-  // 1) 纯键盘：菜单焦点导航到开始游戏
+  // 1) 纯键盘：菜单焦点导航到开始游戏（锁定项禁用且不可聚焦）
   assert.equal(await activeKey(page), 'ahe', '初始焦点应为阿禾');
+  assert.equal(await page.locator('.char[data-id="xiaomi"]').isDisabled(), true, '未解锁角色应禁用');
+  assert.equal(await page.locator('.char[data-id="daocao"]').isDisabled(), true, '未解锁角色应禁用');
+  assert.equal(await page.locator('.mode[data-id="endless"]').isDisabled(), true, '未解锁模式应禁用');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await activeKey(page), 'laotian', '右方向键应到下一个已解锁角色');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await activeKey(page), 'laotian', '应跳过锁定角色');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await activeKey(page), 'ahe', '左方向键回到阿禾');
   await page.keyboard.press('ArrowDown');
   assert.equal(await activeKey(page), 'normal', '下方向键应到模式行');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await activeKey(page), 'hard', '模式行右移');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await activeKey(page), 'short', '应跳过锁定的无尽模式');
   await page.keyboard.press('ArrowLeft');
-  assert.equal(await activeKey(page), 'btn-start', '左方向键应到开始游戏');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await activeKey(page), 'normal', '回到普通模式');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await activeKey(page), 'normal', '行首左移不应斜跳到操作按钮');
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await activeKey(page), 'btn-start', '下方向键应到开始游戏');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.game.state === 'playing');
   assert.ok((await page.locator('#wave-text').textContent()).includes('第 1 / 20 波'));
@@ -145,6 +163,14 @@ async function main() {
   await page.waitForFunction(() => window.game.paused);
   await page.click('#btn-resume');
   await page.waitForFunction(() => !window.game.paused);
+
+  // 5b) 暂停菜单返回主页
+  await page.click('#btn-pause');
+  await page.waitForFunction(() => window.game.paused);
+  await page.click('#btn-menu-pause');
+  await page.waitForSelector('.menu-panel');
+  assert.equal(await page.evaluate(() => window.game.state), 'menu', '暂停菜单应可返回主页');
+  assert.equal(await page.evaluate(() => window.game.paused), false, '返回主页后应取消暂停');
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#btn-help');
