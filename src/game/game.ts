@@ -60,7 +60,7 @@ import { detectDeviceTier } from '../platform/device';
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** 临时开发开关：为 true 时开放全部角色与模式（不做徽章/通关前置校验），正式发布前可改回 false */
-const UNLOCK_ALL = true;
+const UNLOCK_ALL = false;
 
 
 export class Game {

@@ -523,9 +523,15 @@ body {
 }
 
 .char-cost {
-  font-size: 0.58em;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.22em;
+  font-size: 0.56em;
   font-weight: 700;
   color: #b0661c;
+  text-align: center;
+  pointer-events: none;
 }
 
 .char-desc {
@@ -557,6 +563,7 @@ body {
 }
 
 .mode {
+  position: relative;
   font-family: inherit;
   font-size: 0.76em;
   font-weight: 700;
@@ -583,6 +590,15 @@ body {
 
 .mode.locked {
   opacity: 0.55;
+}
+
+.mode .char-cost {
+  left: auto;
+  right: -0.2em;
+  bottom: auto;
+  top: -0.45em;
+  font-size: 0.52em;
+  line-height: 1;
 }
 
 .mode-desc {
