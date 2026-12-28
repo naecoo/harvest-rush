@@ -30,8 +30,8 @@ test('道具池不存在严格上位替代（同类低数值也有额外价值�
       assert.equal(allGe && anyGt, false, `${a.id} 严格压制了 ${b.id}`);
     }
   }
-  // 所有道具都有流派分组，且 30 件齐全
-  assert.equal(ITEMS.length, 30);
+  // 所有道具都有流派分组且 id 唯一
+  assert.equal(new Set(ITEMS.map((it) => it.id)).size, ITEMS.length);
   assert.ok(ITEMS.every((it) => it.family.length > 0));
 });
 

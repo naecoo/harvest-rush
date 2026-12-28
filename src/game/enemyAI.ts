@@ -1,5 +1,5 @@
 import { ARENA_W, ARENA_H } from '../core/arena.ts';
-import { clamp, wetSlowFactor } from './rules.ts';
+import { clamp, wetSlowFactor, TELEGRAPH_TIME } from './rules.ts';
 import type { World } from './world.ts';
 import { ENEMIES, MAX_ACTIVE_ENEMIES } from './content.ts';
 
@@ -87,7 +87,7 @@ export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
           }
         } else {
           e.shootTimer -= dt;
-          if (e.shootTimer <= 0) e.windup = 0.5;
+          if (e.shootTimer <= 0) e.windup = TELEGRAPH_TIME.sparrow;
         }
       } else if (ai === 'hedgehog') {
         if (e.windup > 0) {
@@ -117,7 +117,7 @@ export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
           e.x += (dx / dist) * e.speed * wetSlow * dt;
           e.y += (dy / dist) * e.speed * wetSlow * dt;
           e.shootTimer -= dt;
-          if (e.shootTimer <= 0 && dist < 260) e.windup = 0.45;
+          if (e.shootTimer <= 0 && dist < 260) e.windup = TELEGRAPH_TIME.hedgehog;
         }
       } else if (ai === 'vole') {
         const ph = ctx.updateBossPhase(e);
@@ -251,7 +251,7 @@ export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
             e.windup = ph === 1 ? 0.65 : ph === 2 ? 0.58 : 0.5;
             e.windupKind = 'dash';
           } else if (e.shootTimer <= 0) {
-            e.windup = 0.5;
+            e.windup = TELEGRAPH_TIME.crowShoot;
             e.windupKind = 'shoot';
           }
         }

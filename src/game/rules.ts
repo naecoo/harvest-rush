@@ -6,6 +6,9 @@ export const DASH_TIME = 0.14;
 export const DASH_SPEED = 620;
 export const CHILI_FUSE = 0.42;
 
+/** 敌人攻击前摇时长（秒）：AI 与渲染预警线共用，避免两处分别写死 */
+export const TELEGRAPH_TIME = { sparrow: 0.5, hedgehog: 0.45, crowShoot: 0.5 } as const;
+
 
 export interface HitStats {
   damageMult: number;

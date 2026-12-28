@@ -47,6 +47,11 @@ input.onTouchDash = () => game.requestDash();
 game = new Game(renderer, input, ui, sfx);
 ui.updateMute(!game.soundEnabled);
 
+// 切后台/隐藏页签时自动暂停进行中的对局（避免音频与计时在后台继续）
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) game.pause();
+});
+
 // 全局错误采集 + 致命错误提示条
 let fatalShown = false;
 installDiagnostics(window, () => {

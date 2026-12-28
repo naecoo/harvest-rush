@@ -132,7 +132,6 @@ export class Renderer {
   private groundVao: WebGLVertexArrayObject;
   private grassTex: WebGLTexture;
   private grassThemes: Record<GrassTheme, WebGLTexture>;
-  private region: GrassTheme = 'spring';
   private gCam: WebGLUniformLocation | null;
   private gHalf: WebGLUniformLocation | null;
 
@@ -278,7 +277,6 @@ export class Renderer {
 
   /** 切换区域草地主题 */
   setRegion(theme: GrassTheme) {
-    this.region = theme;
     this.grassTex = this.grassThemes[theme] ?? this.grassThemes.spring;
     this.postTheme = POST_THEMES[theme] ?? POST_THEMES.spring;
   }

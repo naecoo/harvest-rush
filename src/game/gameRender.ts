@@ -1,7 +1,7 @@
 import type { Renderer } from '../render/renderer';
 import type { HudState } from './viewTypes';
 import { buildHudState } from './viewModels';
-import { CHILI_FUSE } from './rules';
+import { CHILI_FUSE, TELEGRAPH_TIME } from './rules';
 import type { ModeId } from './content';
 import { CHARACTERS } from './content';
 import type {
@@ -166,7 +166,7 @@ export function renderGame(renderer: Renderer, ui: HudUiPort, view: RenderWorld,
       if ((e.type === 'sparrow' || e.type === 'hedgehog') && e.windup > 0) {
         const base = Math.atan2(view.player.y - e.y, view.player.x - e.x);
         const len = 130;
-        const total = e.type === 'hedgehog' ? 0.45 : 0.5;
+        const total = e.type === 'hedgehog' ? TELEGRAPH_TIME.hedgehog : TELEGRAPH_TIME.sparrow;
         const prog = 1 - Math.max(0, e.windup) / total;
         const spread = e.type === 'hedgehog' ? [-0.28, 0, 0.28] : [0];
         for (const off of spread) {
@@ -219,7 +219,7 @@ export function renderGame(renderer: Renderer, ui: HudUiPort, view: RenderWorld,
         } else {
           const base = Math.atan2(view.player.y - e.y, view.player.x - e.x);
           const len = 140;
-          const prog = 1 - Math.max(0, e.windup) / 0.5;
+          const prog = 1 - Math.max(0, e.windup) / TELEGRAPH_TIME.crowShoot;
           for (const off of [-0.24, 0, 0.24]) {
             const ang = base + off;
             batch.push({

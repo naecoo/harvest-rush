@@ -684,11 +684,6 @@ const SPRITES: Record<string, string[]> = {
 
 };
 
-const canvasOf = (): [HTMLCanvasElement, CanvasRenderingContext2D] => {
-  const c = document.createElement('canvas');
-  return [c, c.getContext('2d')!];
-};
-
 export function buildAtlas(overrides: Record<string, HTMLImageElement> = {}): Atlas {
   const size = 512;
   const canvas = document.createElement('canvas');

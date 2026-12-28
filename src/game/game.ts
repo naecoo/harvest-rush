@@ -40,7 +40,7 @@ import {
   nextWaveFlow,
   chooseBoonFlow,
 } from './gameFlow';
-import { META_KEY, SETTINGS_KEY, parseMeta, serializeMeta, parseSettings, serializeSettings } from './meta';
+import { META_KEY, SETTINGS_KEY, DEFAULT_SETTINGS, parseMeta, serializeMeta, parseSettings, serializeSettings } from './meta';
 import { badgesEarned } from './economy';
 import { triggerCharacterSkill } from './characterSkills';
 import { detectDeviceTier } from '../platform/device';
@@ -105,7 +105,7 @@ export class Game implements World {
   private unlocked = new Set<string>();
   private selectedChar = 'ahe';
   mode: ModeId = 'normal';
-  private settings: SettingsState = { master: 2, music: 2, sfx: 2, shake: true, flash: true, particles: true };
+  private settings: SettingsState = { ...DEFAULT_SETTINGS };
   private sfxRemember = 2;
   currentRegion: RegionId | '' = '';
   private settingsReturn: 'menu' | 'pause' = 'menu';
@@ -533,7 +533,7 @@ export class Game implements World {
 
   /** 输入方向：键盘/手柄/触屏/鼠标（按住左键朝光标）统一入口 */
   steerDir(): { x: number; y: number } {
-    if (this.input.isUsingMouse) {
+    if (this.input.isMouseDown) {
       const p = this.player;
       const target = this.input.mouseWorldTarget(this.renderer.camX, this.renderer.camY, VIEW_W, VIEW_H);
       return target ? steerAxis(target.x, target.y, p.x, p.y, 6) : { x: 0, y: 0 };
@@ -922,12 +922,14 @@ export class Game implements World {
         this.accum = 0;
         return;
       }
+      // 顿帧只吞掉顿帧时长本身，剩余 dt 继续进入固定步累加器，避免低帧率下吞掉整帧
+      let remaining = dt;
       if (this.hitStop > 0) {
-        this.hitStop = Math.max(0, this.hitStop - dt);
-        this.accum = 0;
-        return;
+        const used = Math.min(remaining, this.hitStop);
+        this.hitStop -= used;
+        remaining -= used;
       }
-      this.accum += dt;
+      this.accum += remaining;
       let steps = 0;
       while (this.accum >= 1 / 60 && steps < 5 && this.state === 'playing') {
         this.accum -= 1 / 60;

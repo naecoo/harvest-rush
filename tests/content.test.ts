@@ -82,11 +82,23 @@ test('pickWeighted 使用种子 RNG 可复现', () => {
 
 test('数据表基础约束', () => {
   assert.ok(WEAPONS.sickle && WEAPONS.watering);
-  assert.equal(Object.keys(WEAPONS).length, 12);
-  assert.equal(ITEMS.length, 30);
-  assert.equal(CHARACTERS.length, 4);
-  assert.equal(MODES.length, 5);
+  assert.equal(new Set(Object.keys(WEAPONS)).size, Object.keys(WEAPONS).length);
+  assert.ok(ITEMS.length > 0 && new Set(ITEMS.map((it) => it.id)).size === ITEMS.length);
+  assert.ok(ITEMS.every((it) => it.family.length > 0));
+  assert.equal(new Set(CHARACTERS.map((c) => c.frameBase)).size, CHARACTERS.length);
+  assert.equal(new Set(CHARACTERS.map((c) => c.skillKind)).size, CHARACTERS.length);
+  assert.ok(MODES.length > 0);
   assert.ok(ENEMIES.kingsui && ENEMIES.kingsui.hp >= 1000);
+  // 行为表字段齐全：武器按 kind 有对应参数、敌人有 ai、Boss 有缩放配置
+  for (const w of Object.values(WEAPONS)) {
+    if (w.kind === 'projectile' || w.kind === 'chili') assert.ok(w.projectile, `${w.id} 缺少 projectile`);
+    if (w.kind === 'summon') assert.ok(w.summon, `${w.id} 缺少 summon`);
+    if (w.kind === 'arc') assert.ok(w.damage && w.arcHalf !== undefined, `${w.id} 缺少 arc 参数`);
+  }
+  for (const e of Object.values(ENEMIES)) {
+    assert.ok(e.ai, `${e.type} 缺少 ai`);
+    if (e.boss) assert.ok(e.hpScaling, `${e.type} 缺少 hpScaling`);
+  }
   const s = baseStats();
   assert.equal(s.maxHp, 100);
   assert.equal(s.evapMult, 1);

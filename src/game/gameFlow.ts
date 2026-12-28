@@ -197,6 +197,13 @@ export function endWaveFlow(host: FlowHost): void {
       host.finish(true);
       return;
     }
+    // Boss 波结束进入商店/升级时，收起 Boss 阶段音层并切回区域音乐
+    const waveDefNow = waveDef(host.wave, host.mode);
+    if (waveDefNow?.boss) {
+      host.sfx.setBossPhase(0);
+      const region = host.currentRegion || 'spring';
+      host.sfx.startMusic(region === 'spring' ? 'field' : region);
+    }
     const p = host.player;
     host.enemies = [];
     host.projectiles = [];
@@ -209,13 +216,7 @@ export function endWaveFlow(host: FlowHost): void {
       p.xp += harvest;
     }
     // 处理收获带来的升级
-    while (true) {
-      const need = xpToNext(p.level);
-      if (p.xp < need) break;
-      p.xp -= need;
-      p.level += 1;
-      p.pendingLevels += 1;
-    }
+    grantPendingLevels(p);
     // 每两波开一次商店，其余波次直接进入下一波
     const shopTime = host.wave % 2 === 0;
     host.afterLevelup = shopTime ? 'shop' : 'next';
@@ -299,17 +300,22 @@ export function openLevelUpFlow(host: FlowHost): void {
     host.ui.showLevelUp(host.player.level, host.boons.map((b) => ({ id: b.id, name: b.name, desc: b.desc })));
   }
 
+function grantPendingLevels(p: World['player']): boolean {
+  let leveled = false;
+  while (true) {
+    const need = xpToNext(p.level);
+    if (p.xp < need) break;
+    p.xp -= need;
+    p.level += 1;
+    p.pendingLevels += 1;
+    leveled = true;
+  }
+  return leveled;
+}
+
 export function checkLevelUpFlow(host: FlowHost): void {
     const p = host.player;
-    let leveled = false;
-    while (true) {
-      const need = xpToNext(p.level);
-      if (p.xp < need) break;
-      p.xp -= need;
-      p.level += 1;
-      p.pendingLevels += 1;
-      leveled = true;
-    }
+    const leveled = grantPendingLevels(p);
     if (leveled && p.pendingLevels > 0 && host.state === 'playing') {
       host.afterLevelup = 'play';
       openLevelUpFlow(host);

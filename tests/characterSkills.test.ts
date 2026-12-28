@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CHARACTERS } from '../src/game/content.ts';
+import { CHARACTERS, WEAPONS } from '../src/game/content.ts';
 import { triggerCharacterSkill, type CharacterSkillContext } from '../src/game/characterSkills.ts';
 import { updateBeesSystem, BEE_ATTACK_INTERVAL } from '../src/game/weapons.ts';
 import type { Enemy, PlayerState, Projectile, ScarecrowUnit, Effect } from '../src/game/types.ts';
@@ -144,9 +144,10 @@ function makeCtx(enemies: Enemy[], beeDamage = 9): {
 test('角色专属：起始武器与冲刺技名称互不重复', () => {
   const weapons = CHARACTERS.map((c) => c.weapon);
   const skills = CHARACTERS.map((c) => c.skill);
-  assert.deepEqual(weapons, ['sickle', 'mallet', 'beehive', 'pitchfork']);
-  assert.equal(new Set(weapons).size, 4);
-  assert.equal(new Set(skills).size, 4);
+  for (const id of weapons) assert.ok(WEAPONS[id], `${id} 应为已定义武器`);
+  assert.equal(new Set(weapons).size, CHARACTERS.length);
+  assert.equal(new Set(skills).size, CHARACTERS.length);
+  assert.equal(new Set(CHARACTERS.map((c) => c.skillKind)).size, CHARACTERS.length);
   for (const c of CHARACTERS) assert.ok(c.desc.includes(c.skill), `${c.id} desc 应展示技能名`);
 });
 

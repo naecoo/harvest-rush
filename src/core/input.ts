@@ -120,7 +120,8 @@ export class Input {
     this.lastMouseMoveY = e.clientY;
     this.mouseX = e.clientX;
     this.mouseY = e.clientY;
-    if (dx * dx + dy * dy >= 16) this.active = 'mouse';
+    // 仅按住鼠标按键时才切换为鼠标设备；单纯移动光标不会抢走键盘/手柄/触屏
+    if (this.mouseDown && dx * dx + dy * dy >= 16) this.active = 'mouse';
   }
 
   private onPointerDown(e: PointerEvent) {

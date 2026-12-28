@@ -38,7 +38,13 @@ function makeEnemy(type: string, x: number, y: number): Enemy {
 function makeWorld(seed = 12345, opts: { particles?: boolean } = {}) {
   const runSeed = seed >>> 0;
   const events: string[] = [];
-  const sfx = new Proxy({}, { get: () => () => {} });
+  const sfxCalls: string[] = [];
+  const sfx = new Proxy({}, {
+    get: (_t, prop) =>
+      (...args: unknown[]) => {
+        sfxCalls.push(`${String(prop)}:${args.join(',')}`);
+      },
+  });
   const ui = {
     hideOverlay: () => events.push('hideOverlay'),
     showBanner: (t: string) => events.push(`banner:${t}`),
@@ -128,6 +134,7 @@ function makeWorld(seed = 12345, opts: { particles?: boolean } = {}) {
     shake: () => {},
   };
   w.events = events;
+  w.sfxCalls = sfxCalls;
   return w;
 }
 
@@ -201,6 +208,16 @@ test('Boss 召唤受同屏上限约束，且同帧不会处理新召唤的敌人
   w2.player.x = 400;
   updateEnemyAISystem(w2, 1 / 60);
   assert.equal(w2.enemies.length, 4);
+});
+
+test('Boss 波结束：收起 Boss 阶段并切回区域音乐', () => {
+  const w = makeWorld();
+  w.wave = 10; // 第 10 波 Boss（田鼠大王），偶数波后进入商店
+  w.currentRegion = 'autumn';
+  endWaveFlow(w);
+  assert.equal(w.state, 'shop');
+  assert.ok(w.sfxCalls.includes('setBossPhase:0'));
+  assert.ok(w.sfxCalls.includes('startMusic:autumn'));
 });
 
 test('弹道系统：友方投射物命中扣血、敌方投射物命中玩家', () => {
