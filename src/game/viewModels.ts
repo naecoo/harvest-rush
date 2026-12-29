@@ -1,9 +1,9 @@
 /** 纯视图模型构建（角色属性面板 / 图鉴），无 DOM 依赖便于单测与复用 */
-import { CHARACTERS, ENEMIES, ITEMS, WEAPON_IDS, WEAPONS, maxWaves, waveDef, xpToNext, type Stats, type ModeId } from './content.ts';
+import { CHARACTERS, ENEMIES, ITEMS, MODES, WEAPON_IDS, WEAPONS, maxWaves, waveDef, xpToNext, dailyKey, type Stats, type ModeId } from './content.ts';
 import { DASH_COOLDOWN } from './rules.ts';
 import type { Enemy, PlayerState } from './types';
 import { bossPhaseLabel } from './rules.ts';
-import type { CompendiumView, HudState } from './viewTypes.ts';
+import type { CompendiumView, HudState, MenuView } from './viewTypes.ts';
 
 export interface DiscoveredSets {
   weapons: Set<string>;
@@ -44,6 +44,54 @@ export function buildCompendiumView(discovered: DiscoveredSets, hasCrowSprite: b
       items: [ic, items.length],
       enemies: [ec, enemies.length],
     },
+  };
+}
+
+export interface MenuInput {
+  unlocked: Set<string>;
+  selectedChar: string;
+  wins: number;
+  mode: ModeId;
+  badges: number;
+  bestWave: number;
+  dailyBest: { date: string; wave: number };
+  unlockAll?: boolean;
+  now?: Date;
+}
+
+/** 主菜单视图模型（纯函数，无 DOM/存档依赖，便于单测） */
+export function buildMenuView(input: MenuInput): MenuView {
+  const unlockAll = !!input.unlockAll;
+  const chars = CHARACTERS.map((c) => ({
+    id: c.id,
+    portrait: c.frameBase,
+    name: c.name,
+    cost: c.cost,
+    unlocked: unlockAll || input.unlocked.has(c.id),
+    selected: input.selectedChar === c.id,
+  }));
+  const sel = CHARACTERS.find((c) => c.id === input.selectedChar) ?? CHARACTERS[0];
+  const modes = MODES.map((m) => ({
+    id: m.id,
+    name: m.name,
+    unlocked: unlockAll || input.wins >= m.winReq,
+    selected: input.mode === m.id,
+  }));
+  const selMode = MODES.find((m) => m.id === input.mode) ?? MODES[0];
+  let modeDesc = `${selMode.name} · ${selMode.desc}`;
+  if (input.mode === 'daily') {
+    const today = dailyKey(input.now);
+    const best = input.dailyBest.date === today ? input.dailyBest.wave : 0;
+    modeDesc = `每日 · 今日最佳 ${best > 0 ? `第 ${best} 波` : '—'}`;
+  }
+  return {
+    bestWave: input.bestWave,
+    wins: input.wins,
+    badges: input.badges,
+    chars,
+    selectedDesc: `${sel.name} · ${sel.desc}`,
+    modes,
+    selectedModeDesc: modeDesc,
   };
 }
 

@@ -4,13 +4,7 @@ import type { Input } from '../core/input';
 import type { GameAudio } from '../core/audio';
 import {
   ENEMIES,
-  ELITE_TUNING,
-  NORMAL_DROP_MULT,
-  MODE_TUNING,
   baseStats,
-  waveHpMult,
-  waveDamageMult,
-  waveSpeedMult,
   CHARACTERS,
   MODES,
   maxWaves,
@@ -22,7 +16,7 @@ import {
   type RegionId,
 } from './content';
 import type { Ui } from './ui';
-import type { EndView, MenuView } from './viewTypes';
+import type { EndView } from './viewTypes';
 import type { State, Enemy, AfterImage, Projectile, Zone, Pickup, Particle, Effect, FloatText, Decor, Offer, PlayerState, ScarecrowUnit, SettingsState } from './types';
 import { storage } from '../platform/storage';
 import { mulberry32 } from './rng';
@@ -30,7 +24,9 @@ import { armorDamage, resolveHit, bossPhaseFor, bossPhaseLabel, steerAxis, DASH_
 import { resolvePlayerFrame, type PlayerAnimKind } from './playerAnim';
 import { renderGame } from './gameRender';
 import { buildDecorations } from './decor';
-import { buildCompendiumView, buildStatsView } from './viewModels';
+import { buildCompendiumView, buildMenuView, buildStatsView } from './viewModels';
+import { createEnemy } from './enemyFactory';
+import { MetaStore, UNLOCK_ALL } from './metaStore';
 import {
   stepFlow,
   startWaveFlow,
@@ -40,16 +36,13 @@ import {
   nextWaveFlow,
   chooseBoonFlow,
 } from './gameFlow';
-import { META_KEY, SETTINGS_KEY, DEFAULT_SETTINGS, parseMeta, serializeMeta, parseSettings, serializeSettings } from './meta';
+import { SETTINGS_KEY, DEFAULT_SETTINGS, parseSettings, serializeSettings } from './meta';
 import { badgesEarned } from './economy';
 import { triggerCharacterSkill } from './characterSkills';
 import { detectDeviceTier } from '../platform/device';
 import type { World } from './world';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-
-/** 临时开发开关：为 true 时开放全部角色与模式（不做徽章/通关前置校验），正式发布前可改回 false */
-const UNLOCK_ALL = false;
 
 
 export class Game implements World {
@@ -90,21 +83,18 @@ export class Game implements World {
   private fxRng: () => number = Math.random;
   private runSeed = 0;
   private runDailyKey = '';
-  private dailyBest = { date: '', wave: 0 };
-  private discovered = {
-    weapons: new Set<string>(),
-    items: new Set<string>(),
-    enemies: new Set<string>(),
-  };
+  private meta = new MetaStore();
   private compendiumOpen = false;
   private helpOpen = false;
 
-  private bestWave = 0;
-  private wins = 0;
-  private badges = 0;
-  private unlocked = new Set<string>();
-  private selectedChar = 'ahe';
-  mode: ModeId = 'normal';
+  get mode(): ModeId {
+    return this.meta.mode;
+  }
+
+  set mode(v: ModeId) {
+    this.meta.mode = v;
+  }
+
   private settings: SettingsState = { ...DEFAULT_SETTINGS };
   private sfxRemember = 2;
   currentRegion: RegionId | '' = '';
@@ -117,7 +107,6 @@ export class Game implements World {
     public ui: Ui,
     public sfx: GameAudio,
   ) {
-    this.loadMeta();
     this.loadSettings();
     this.sfx.setVolume('master', this.settings.master);
     this.sfx.setVolume('music', this.settings.music);
@@ -130,17 +119,17 @@ export class Game implements World {
   }
 
   discover(kind: 'weapons' | 'items' | 'enemies', id: string) {
-    const set = this.discovered[kind];
+    const set = this.meta.discovered[kind];
     if (!set.has(id)) {
       set.add(id);
-      this.saveMeta();
+      this.meta.save();
     }
   }
 
   openCompendium() {
     if (this.state !== 'menu') return;
     this.compendiumOpen = true;
-    this.ui.showCompendium(buildCompendiumView(this.discovered, !!this.renderer.atlas.frames['crow']));
+    this.ui.showCompendium(buildCompendiumView(this.meta.discovered, !!this.renderer.atlas.frames['crow']));
   }
 
   closeCompendium() {
@@ -164,46 +153,26 @@ export class Game implements World {
     this.sfx.setPaused(false);
     this.sfx.startMusic('menu');
     this.sfx.setAmbience(null);
-    const chars = CHARACTERS.map((c) => ({
-      id: c.id,
-      portrait: c.frameBase,
-      name: c.name,
-      cost: c.cost,
-      unlocked: UNLOCK_ALL || this.unlocked.has(c.id),
-      selected: this.selectedChar === c.id,
-    }));
-    const sel = CHARACTERS.find((c) => c.id === this.selectedChar) ?? CHARACTERS[0];
-    const modes = MODES.map((m) => ({
-      id: m.id,
-      name: m.name,
-      unlocked: UNLOCK_ALL || this.wins >= m.winReq,
-      selected: this.mode === m.id,
-    }));
-    const selMode = MODES.find((m) => m.id === this.mode) ?? MODES[0];
-    let modeDesc = `${selMode.name} · ${selMode.desc}`;
-    if (this.mode === 'daily') {
-      const today = dailyKey();
-      const best = this.dailyBest.date === today ? this.dailyBest.wave : 0;
-      modeDesc = `每日 · 今日最佳 ${best > 0 ? `第 ${best} 波` : '—'}`;
-    }
-    const view: MenuView = {
-      bestWave: this.bestWave,
-      wins: this.wins,
-      badges: this.badges,
-      chars,
-      selectedDesc: `${sel.name} · ${sel.desc}`,
-      modes,
-      selectedModeDesc: modeDesc,
-    };
-    this.ui.showMenu(view);
+    this.ui.showMenu(
+      buildMenuView({
+        unlocked: this.meta.unlocked,
+        selectedChar: this.meta.selectedChar,
+        wins: this.meta.wins,
+        mode: this.meta.mode,
+        badges: this.meta.badges,
+        bestWave: this.meta.bestWave,
+        dailyBest: this.meta.dailyBest,
+        unlockAll: UNLOCK_ALL,
+      }),
+    );
   }
 
   selectMode(id: string) {
     if (this.state !== 'menu') return;
     const m = MODES.find((x) => x.id === id);
-    if (!m || (!UNLOCK_ALL && this.wins < m.winReq)) return;
-    this.mode = m.id;
-    this.saveMeta();
+    if (!m || (!UNLOCK_ALL && this.meta.wins < m.winReq)) return;
+    this.meta.mode = m.id;
+    this.meta.save();
     this.showMenuView();
   }
 
@@ -256,7 +225,7 @@ export class Game implements World {
 
   closeSettings() {
     this.inSettings = false;
-    if (this.settingsReturn === 'pause') this.ui.showPause(buildStatsView(this.player.stats, this.selectedChar));
+    if (this.settingsReturn === 'pause') this.ui.showPause(buildStatsView(this.player.stats, this.meta.selectedChar));
     else this.showMenuView();
   }
 
@@ -306,57 +275,21 @@ export class Game implements World {
     if (this.state !== 'menu') return;
     const ch = CHARACTERS.find((c) => c.id === id);
     if (!ch) return;
-    if (!this.unlocked.has(id)) {
+    if (!this.meta.unlocked.has(id)) {
       if (!UNLOCK_ALL) {
-        if (this.badges < ch.cost) return;
-        this.badges -= ch.cost;
+        if (this.meta.badges < ch.cost) return;
+        this.meta.badges -= ch.cost;
         this.sfx.unlock();
         this.sfx.buy();
       }
-      this.unlocked.add(id);
+      this.meta.unlocked.add(id);
     }
-    this.selectedChar = id;
-    this.saveMeta();
+    this.meta.selectedChar = id;
+    this.meta.save();
     this.showMenuView();
   }
 
-  // ───────────────────────── meta ─────────────────────────
-
-  private loadMeta() {
-    const m = parseMeta(storage.get(META_KEY), UNLOCK_ALL);
-    this.bestWave = m.bestWave;
-    this.wins = m.wins;
-    this.badges = m.badges;
-    this.unlocked = new Set(m.unlocked);
-    this.selectedChar = m.selectedChar;
-    this.mode = m.mode;
-    this.dailyBest = m.dailyBest;
-    this.discovered = {
-      weapons: new Set(m.discovered.weapons),
-      items: new Set(m.discovered.items),
-      enemies: new Set(m.discovered.enemies),
-    };
-  }
-
-  private saveMeta() {
-    storage.set(
-      META_KEY,
-      serializeMeta({
-        bestWave: this.bestWave,
-        wins: this.wins,
-        badges: this.badges,
-        unlocked: [...this.unlocked],
-        selectedChar: this.selectedChar,
-        mode: this.mode,
-        dailyBest: this.dailyBest,
-        discovered: {
-          weapons: [...this.discovered.weapons],
-          items: [...this.discovered.items],
-          enemies: [...this.discovered.enemies],
-        },
-      }),
-    );
-  }
+  // ───────────────────────── settings ─────────────────────────
 
   private loadSettings() {
     this.settings = parseSettings(storage.get(SETTINGS_KEY), detectDeviceTier() === 'low');
@@ -370,7 +303,7 @@ export class Game implements World {
 
   private resetPlayer() {
     const stats = baseStats();
-    const ch = CHARACTERS.find((c) => c.id === this.selectedChar) ?? CHARACTERS[0];
+    const ch = CHARACTERS.find((c) => c.id === this.meta.selectedChar) ?? CHARACTERS[0];
     ch.apply(stats);
     this.player = {
       x: 0,
@@ -414,11 +347,11 @@ export class Game implements World {
   startRun() {
     // 双保险：即使存档/调试状态异常，也不允许用未解锁角色或模式开局
     if (!UNLOCK_ALL) {
-      if (!this.unlocked.has(this.selectedChar)) {
-        this.selectedChar = CHARACTERS.find((c) => this.unlocked.has(c.id))?.id ?? CHARACTERS[0].id;
+      if (!this.meta.unlocked.has(this.meta.selectedChar)) {
+        this.meta.selectedChar = CHARACTERS.find((c) => this.meta.unlocked.has(c.id))?.id ?? CHARACTERS[0].id;
       }
       const m = MODES.find((x) => x.id === this.mode);
-      if (!m || this.wins < m.winReq) this.mode = 'normal';
+      if (!m || this.meta.wins < m.winReq) this.mode = 'normal';
     }
     const now = new Date();
     this.runSeed = this.mode === 'daily' ? dailySeed(now) : (Math.random() * 0xffffffff) >>> 0;
@@ -448,12 +381,12 @@ export class Game implements World {
     this.sfx.setPaused(p);
     this.inSettings = false;
     this.accum = 0;
-    if (p) this.ui.showPause(buildStatsView(this.player.stats, this.selectedChar));
+    if (p) this.ui.showPause(buildStatsView(this.player.stats, this.meta.selectedChar));
     else this.ui.hideOverlay();
   }
 
   playerFrame(kind: PlayerAnimKind = 'idle', phase = 0): string {
-    return resolvePlayerFrame(this.selectedChar, kind, phase, {
+    return resolvePlayerFrame(this.meta.selectedChar, kind, phase, {
       frames: this.renderer.atlas.frames,
       overridden: this.renderer.atlas.overridden,
     });
@@ -569,7 +502,7 @@ export class Game implements World {
     p.faceLeft = p.dashDirX < 0;
     this.sfx.dash();
     this.spawnSparks(p.x, p.y, 0xfff3d6, 6, 90);
-    triggerCharacterSkill(this.selectedChar, this, p.dashDirX, p.dashDirY);
+    triggerCharacterSkill(this.meta.selectedChar, this, p.dashDirX, p.dashDirY);
   }
 
   private handleKey(code: string) {
@@ -612,18 +545,18 @@ export class Game implements World {
     // 幂等：只有进行中的对局才能结算，避免死亡与波次/Boss 结算同帧互相覆盖
     if (this.state !== 'playing') return;
     this.state = win ? 'win' : 'gameover';
-    if (win) this.wins += 1;
-    if (this.wave > this.bestWave) this.bestWave = this.wave;
+    if (win) this.meta.wins += 1;
+    if (this.wave > this.meta.bestWave) this.meta.bestWave = this.wave;
     const earned = badgesEarned(this.wave, win, this.mode);
-    this.badges += earned;
+    this.meta.badges += earned;
     if (this.mode === 'daily') {
       const today = this.runDailyKey || dailyKey();
       const reached = win ? maxWaves('daily') : this.wave;
-      if (this.dailyBest.date !== today || reached > this.dailyBest.wave) {
-        this.dailyBest = { date: today, wave: reached };
+      if (this.meta.dailyBest.date !== today || reached > this.meta.dailyBest.wave) {
+        this.meta.dailyBest = { date: today, wave: reached };
       }
     }
-    this.saveMeta();
+    this.meta.save();
     this.sfx.stopMusic();
     this.sfx.setPaused(false);
     if (win) this.sfx.win();
@@ -636,7 +569,7 @@ export class Game implements World {
       kills: this.kills,
       totalMaterials: this.player.totalMaterials,
       badgesEarned: earned,
-      badgesTotal: this.badges,
+      badgesTotal: this.meta.badges,
       seed: this.runSeed.toString(16).toUpperCase().padStart(8, '0'),
       modeName: MODES.find((m) => m.id === this.mode)?.name ?? this.mode,
     };
@@ -658,57 +591,13 @@ export class Game implements World {
   }
 
   makeEnemy(type: string, x: number, y: number, elite: boolean): Enemy {
-    const def = ENEMIES[type];
-    const isBoss = !!def.boss;
-    const modeTune = MODE_TUNING[this.mode];
-    let hp = def.hp * waveHpMult(this.wave);
-    if (isBoss && def.hpScaling) {
-      const tier = Math.pow(1.75, Math.floor(Math.max(0, this.wave - def.hpScaling.baseWave) / 20));
-      hp = def.hp * (this.wave < def.hpScaling.baseWave ? def.hpScaling.belowBaseMult : 1) * tier;
-    }
-    if (elite) hp *= ELITE_TUNING.hpMult;
-    hp *= modeTune.hpMult;
-    const frames = this.renderer.atlas.frames;
-    const fallback = def.sprite === 'crow' ? 'sparrow' : def.sprite === 'kingsui' ? 'vole' : def.sprite;
-    const sprite = !frames[def.sprite] && fallback !== def.sprite ? fallback : def.sprite;
-    return {
-      type,
-      x,
-      y,
-      hp,
-      maxHp: hp,
-      speed: def.speed * (elite ? ELITE_TUNING.speedMult : 1) * waveSpeedMult(this.wave) * modeTune.speedMult,
-      radius: def.radius * (elite ? ELITE_TUNING.radiusMult : 1),
-      damage: def.damage * (elite ? ELITE_TUNING.damageMult : 1) * waveDamageMult(this.wave) * modeTune.damageMult,
-      // 怪潮数量大幅提高，普通怪掉落略降以保持经济/升级节奏
-      drop: def.drop * (elite ? ELITE_TUNING.dropMult : 1) * (isBoss ? 1 : NORMAL_DROP_MULT) * modeTune.dropMult,
-      sprite,
-      scale: def.scale * (elite ? ELITE_TUNING.radiusMult : 1),
-      flash: 0,
-      hurtT: 0,
-      elite,
-      boss: isBoss,
-      shootTimer: this.rand(1, 2.2),
-      dashTimer: this.rand(2.5, 4.5),
-      dashTime: 0,
-      dashVx: 0,
-      dashVy: 0,
-      spawnTimer: 2.5,
-      dead: false,
-      phase: this.rng() * Math.PI * 2,
-      kx: 0,
-      ky: 0,
-      spawnT: 0,
-      windup: 0,
-      dashDirX: 0,
-      dashDirY: 0,
-      burnTime: 0,
-      burnDps: 0,
-      volleyTimer: this.rand(1.5, 3),
-      wetTime: 0,
-      bossPhase: 1,
-      windupKind: '',
-    };
+    return createEnemy(type, x, y, elite, {
+      wave: this.wave,
+      mode: this.mode,
+      rng: () => this.rng(),
+      rand: (a, b) => this.rand(a, b),
+      atlasFrames: this.renderer.atlas.frames,
+    });
   }
 
   spawnEnemy(type: string, elite: boolean) {
@@ -958,7 +847,7 @@ export class Game implements World {
       scarecrows: this.scarecrows,
       decor: this.decor,
       regionDecor: this.regionDecor,
-      selectedChar: this.selectedChar,
+      selectedChar: this.meta.selectedChar,
       settings: this.settings,
       currentRegion: this.currentRegion,
       mode: this.mode,
