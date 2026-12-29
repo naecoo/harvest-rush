@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MetaStore } from '../src/game/metaStore.ts';
+import { SettingsController } from '../src/game/settingsController.ts';
 import { createEnemy } from '../src/game/enemyFactory.ts';
 import { buildMenuView } from '../src/game/viewModels.ts';
 import type { KeyValueStore } from '../src/platform/storage.ts';
@@ -40,6 +41,36 @@ test('MetaStore：存档读写往返、发现记录持久化', () => {
   assert.equal(reloaded.selectedChar, 'xiaomi');
   assert.equal(reloaded.dailyBest.wave, 7);
   assert.equal(reloaded.discovered.weapons.has('sickle'), true);
+});
+
+test('SettingsController：静音记忆、开关切换、持久化与设置页返回路径', () => {
+  const kv = makeStore();
+  const volumes: string[] = [];
+  const sfx = new Proxy({}, {
+    get: (_t, prop) =>
+      (ch: string, level: number) => {
+        volumes.push(`${String(prop)}:${ch}:${level}`);
+      },
+  });
+  const ctl = new SettingsController(sfx as never, kv, {
+    master: 2, music: 2, sfx: 2, shake: true, flash: true, particles: true,
+  });
+  assert.equal(ctl.soundEnabled, true);
+  ctl.toggleSound();
+  assert.equal(ctl.state.sfx, 0);
+  assert.equal(ctl.soundEnabled, false);
+  ctl.toggleSound();
+  assert.equal(ctl.state.sfx, 2);
+  ctl.toggle('master');
+  assert.equal(ctl.state.master, 3);
+  ctl.toggle('particles');
+  assert.equal(ctl.state.particles, false);
+  assert.ok(kv.data.values().next().value?.includes('"particles":false'));
+  assert.ok(volumes.some((v) => v === 'setVolume:sfx:0'));
+  ctl.open('pause');
+  assert.equal(ctl.inSettings, true);
+  assert.equal(ctl.close(), 'pause');
+  assert.equal(ctl.inSettings, false);
 });
 
 test('createEnemy：普通/精英/模式/Boss 波次缩放集中在工厂', () => {

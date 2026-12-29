@@ -17,8 +17,7 @@ import {
 } from './content';
 import type { Ui } from './ui';
 import type { EndView } from './viewTypes';
-import type { State, Enemy, AfterImage, Projectile, Zone, Pickup, Particle, Effect, FloatText, Decor, Offer, PlayerState, ScarecrowUnit, SettingsState } from './types';
-import { storage } from '../platform/storage';
+import type { State, Enemy, AfterImage, Projectile, Zone, Pickup, Particle, Effect, FloatText, Decor, Offer, PlayerState, ScarecrowUnit } from './types';
 import { mulberry32 } from './rng';
 import { armorDamage, resolveHit, bossPhaseFor, bossPhaseLabel, steerAxis, DASH_COOLDOWN, DASH_TIME } from './rules';
 import { resolvePlayerFrame, type PlayerAnimKind } from './playerAnim';
@@ -27,6 +26,7 @@ import { buildDecorations } from './decor';
 import { buildCompendiumView, buildMenuView, buildStatsView } from './viewModels';
 import { createEnemy } from './enemyFactory';
 import { MetaStore, UNLOCK_ALL } from './metaStore';
+import { SettingsController } from './settingsController';
 import {
   stepFlow,
   startWaveFlow,
@@ -36,10 +36,8 @@ import {
   nextWaveFlow,
   chooseBoonFlow,
 } from './gameFlow';
-import { SETTINGS_KEY, DEFAULT_SETTINGS, parseSettings, serializeSettings } from './meta';
 import { badgesEarned } from './economy';
 import { triggerCharacterSkill } from './characterSkills';
-import { detectDeviceTier } from '../platform/device';
 import type { World } from './world';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -95,11 +93,8 @@ export class Game implements World {
     this.meta.mode = v;
   }
 
-  private settings: SettingsState = { ...DEFAULT_SETTINGS };
-  private sfxRemember = 2;
+  private settingsCtl!: SettingsController;
   currentRegion: RegionId | '' = '';
-  private settingsReturn: 'menu' | 'pause' = 'menu';
-  private inSettings = false;
 
   constructor(
     public renderer: Renderer,
@@ -107,10 +102,8 @@ export class Game implements World {
     public ui: Ui,
     public sfx: GameAudio,
   ) {
-    this.loadSettings();
-    this.sfx.setVolume('master', this.settings.master);
-    this.sfx.setVolume('music', this.settings.music);
-    this.sfx.setVolume('sfx', this.settings.sfx);
+    this.settingsCtl = new SettingsController(this.sfx);
+    this.settingsCtl.applyVolumes();
     this.input.onPress = (code) => this.handleKey(code);
     this.resetPlayer();
     this.buildDecor();
@@ -138,7 +131,7 @@ export class Game implements World {
   }
 
   openHelp() {
-    if (this.state !== 'menu' || this.compendiumOpen || this.inSettings) return;
+    if (this.state !== 'menu' || this.compendiumOpen || this.settingsCtl.inSettings) return;
     this.helpOpen = true;
     this.ui.showHelp();
   }
@@ -177,55 +170,37 @@ export class Game implements World {
   }
 
   get soundEnabled() {
-    return this.settings.sfx > 0;
+    return this.settingsCtl.soundEnabled;
+  }
+
+  /** 当前设置（只读视图，供调试/外部读取；修改统一走 toggleSetting） */
+  get settings() {
+    return this.settingsCtl.state;
   }
 
   toggleSound() {
-    if (this.settings.sfx > 0) {
-      this.sfxRemember = this.settings.sfx;
-      this.settings.sfx = 0;
-    } else {
-      this.settings.sfx = this.sfxRemember || 2;
-    }
-    this.sfx.setVolume('sfx', this.settings.sfx);
+    this.settingsCtl.toggleSound();
     this.ui.updateMute(!this.soundEnabled);
-    this.saveSettings();
   }
 
   openSettings() {
-    if (this.state === 'menu') this.settingsReturn = 'menu';
-    else if (this.state === 'playing' && this.paused) this.settingsReturn = 'pause';
-    else return;
-    this.inSettings = true;
-    this.ui.showSettings({ ...this.settings });
+    let ret: 'menu' | 'pause' | null = null;
+    if (this.state === 'menu') ret = 'menu';
+    else if (this.state === 'playing' && this.paused) ret = 'pause';
+    if (!ret) return;
+    this.settingsCtl.open(ret);
+    this.ui.showSettings({ ...this.settingsCtl.state });
   }
 
   toggleSetting(key: string) {
-    if (key === 'master' || key === 'music' || key === 'sfx') {
-      const next = (this.settings[key] + 1) % 4;
-      this.settings[key] = next;
-      this.sfx.setVolume(key, next);
-      if (key === 'sfx') {
-        this.ui.updateMute(!this.soundEnabled);
-        if (next > 0) this.sfxRemember = next;
-      }
-      this.saveSettings();
-    } else if (key === 'shake') {
-      this.settings.shake = !this.settings.shake;
-      this.saveSettings();
-    } else if (key === 'flash') {
-      this.settings.flash = !this.settings.flash;
-      this.saveSettings();
-    } else if (key === 'particles') {
-      this.settings.particles = !this.settings.particles;
-      this.saveSettings();
-    }
-    this.ui.refreshSettings({ ...this.settings });
+    this.settingsCtl.toggle(key);
+    if (key === 'sfx') this.ui.updateMute(!this.soundEnabled);
+    this.ui.refreshSettings({ ...this.settingsCtl.state });
   }
 
   closeSettings() {
-    this.inSettings = false;
-    if (this.settingsReturn === 'pause') this.ui.showPause(buildStatsView(this.player.stats, this.meta.selectedChar));
+    const ret = this.settingsCtl.close();
+    if (ret === 'pause') this.ui.showPause(buildStatsView(this.player.stats, this.meta.selectedChar));
     else this.showMenuView();
   }
 
@@ -266,7 +241,7 @@ export class Game implements World {
     this.hitStop = 0;
     this.hitStopCooldown = 0;
     this.paused = false;
-    this.inSettings = false;
+    this.settingsCtl.inSettings = false;
     this.runDailyKey = '';
     this.resetPlayer();
   }
@@ -290,14 +265,6 @@ export class Game implements World {
   }
 
   // ───────────────────────── settings ─────────────────────────
-
-  private loadSettings() {
-    this.settings = parseSettings(storage.get(SETTINGS_KEY), detectDeviceTier() === 'low');
-  }
-
-  private saveSettings() {
-    storage.set(SETTINGS_KEY, serializeSettings(this.settings));
-  }
 
   // ───────────────────────── setup ─────────────────────────
 
@@ -379,7 +346,7 @@ export class Game implements World {
     if (this.state !== 'playing' || this.paused === p) return;
     this.paused = p;
     this.sfx.setPaused(p);
-    this.inSettings = false;
+    this.settingsCtl.inSettings = false;
     this.accum = 0;
     if (p) this.ui.showPause(buildStatsView(this.player.stats, this.meta.selectedChar));
     else this.ui.hideOverlay();
@@ -422,11 +389,11 @@ export class Game implements World {
   }
 
   shake(mag: number, dur = 0.25) {
-    if (this.settings.shake) this.renderer.addShake(mag, dur);
+    if (this.settingsCtl.state.shake) this.renderer.addShake(mag, dur);
   }
 
   punch(amount: number) {
-    if (this.settings.shake) this.renderer.zoomPunch(amount);
+    if (this.settingsCtl.state.shake) this.renderer.zoomPunch(amount);
   }
 
   rand(a: number, b: number) {
@@ -442,11 +409,11 @@ export class Game implements World {
   }
 
   get particlesEnabled() {
-    return this.settings.particles;
+    return this.settingsCtl.state.particles;
   }
 
   spawnParticle(p: Particle) {
-    if (this.settings.particles) this.particles.push(p);
+    if (this.settingsCtl.state.particles) this.particles.push(p);
   }
 
   /** 使用独立种子流执行一次随机过程（用于每日挑战的商店/天赋确定性） */
@@ -510,7 +477,7 @@ export class Game implements World {
       this.toggleSound();
       return;
     }
-    if (code === 'KeyH' && this.state === 'menu' && !this.compendiumOpen && !this.inSettings && !this.helpOpen) {
+    if (code === 'KeyH' && this.state === 'menu' && !this.compendiumOpen && !this.settingsCtl.inSettings && !this.helpOpen) {
       this.openHelp();
       return;
     }
@@ -522,7 +489,7 @@ export class Game implements World {
       if (code === 'Escape') this.closeCompendium();
       return;
     }
-    if (this.inSettings) {
+    if (this.settingsCtl.inSettings) {
       if (code === 'Escape') this.closeSettings();
       return;
     }
@@ -750,7 +717,7 @@ export class Game implements World {
   }
 
   spawnSparks(x: number, y: number, color: number, count: number, speed: number) {
-    if (!this.settings.particles) return;
+    if (!this.settingsCtl.state.particles) return;
     for (let i = 0; i < count; i++) {
       const a = this.fxRng() * Math.PI * 2;
       const s = this.fxRand(speed * 0.3, speed);
@@ -775,10 +742,10 @@ export class Game implements World {
     p.hp -= dmg;
     p.invuln = 0.6;
     p.hurtTimer = 0.28;
-    p.hitFlash = this.settings.flash ? 0.18 : 0.06;
+    p.hitFlash = this.settingsCtl.state.flash ? 0.18 : 0.06;
     this.shake(4, 0.25);
     this.punch(0.03);
-    if (this.settings.flash) this.ui.flashHurt();
+    if (this.settingsCtl.state.flash) this.ui.flashHurt();
     this.sfx.hurt();
     if (srcX !== undefined && srcY !== undefined) {
       const a = Math.atan2(p.y - srcY, p.x - srcX);
@@ -848,7 +815,7 @@ export class Game implements World {
       decor: this.decor,
       regionDecor: this.regionDecor,
       selectedChar: this.meta.selectedChar,
-      settings: this.settings,
+      settings: this.settingsCtl.state,
       currentRegion: this.currentRegion,
       mode: this.mode,
       state: this.state,
