@@ -1,7 +1,7 @@
 import type { Renderer } from '../render/renderer';
 import { CHILI_FUSE, TELEGRAPH_TIME } from './rules';
 import type { ModeId } from './content';
-import { CHARACTERS } from './content';
+import { CHARACTERS, ENEMIES } from './content';
 import type {
   PlayerState,
   Enemy,
@@ -129,28 +129,12 @@ export function renderGame(renderer: Renderer, view: RenderWorld, dt: number): v
       let bob = 0;
       let rot = 0;
       let sy = 1;
-      switch (e.type) {
-        case 'aphid':
-          bob = Math.abs(Math.sin(ph * 10)) * 2.4;
-          rot = Math.sin(ph * 10) * 0.13;
-          break;
-        case 'ladybug':
-          bob = Math.abs(Math.sin(ph * 7)) * 1.4;
-          rot = Math.sin(ph * 7) * 0.08;
-          break;
-        case 'snail':
-          bob = Math.sin(ph * 3) * 0.8;
-          rot = Math.sin(ph * 3) * 0.04;
-          break;
-        case 'sparrow':
-          bob = Math.sin(ph * 8) * 1.4;
-          sy = 0.92 + Math.abs(Math.sin(ph * 16)) * 0.18;
-          break;
-        case 'vole':
-          bob = Math.abs(Math.sin(ph * 4)) * 2.2;
-          sy = 1 - Math.abs(Math.sin(ph * 4)) * 0.03;
-          rot = Math.sin(ph * 4) * 0.025;
-          break;
+      const bobDef = ENEMIES[e.type]?.bob;
+      if (bobDef) {
+        const t = ph * bobDef.speed;
+        bob = (bobDef.signed ? Math.sin(t) : Math.abs(Math.sin(t))) * bobDef.amp;
+        rot = Math.sin(t) * bobDef.rot;
+        if (bobDef.syAmp) sy = (bobDef.syBase ?? 1) + Math.abs(Math.sin(ph * (bobDef.sySpeed ?? bobDef.speed))) * bobDef.syAmp;
       }
       const w = f.w * e.scale * pop;
       const h = f.h * e.scale * pop * sy;

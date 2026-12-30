@@ -54,6 +54,10 @@ export function hideJoystick(): void {
   if (base) base.style.display = 'none';
 }
 
+export function onDocumentMouseLeave(handler: () => void): void {
+  document.addEventListener('mouseleave', handler);
+}
+
 export function focusedElement(): Element | null {
   return document.activeElement;
 }

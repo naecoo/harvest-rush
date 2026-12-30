@@ -12,6 +12,7 @@ import {
   isOverlayOpen,
   isUiTarget,
   moveJoystick,
+  onDocumentMouseLeave,
   showJoystick,
   stageRect,
 } from '../platform/dom';
@@ -82,7 +83,7 @@ export class Input {
     target.addEventListener('mousedown', (e) => this.onMouseDown(e as MouseEvent));
     target.addEventListener('mouseup', (e) => this.onMouseUp(e as MouseEvent));
     target.addEventListener('mousemove', (e) => this.onMouseMove(e as MouseEvent));
-    document.addEventListener('mouseleave', () => {
+    onDocumentMouseLeave(() => {
       this.mouseDown = false;
     });
     target.addEventListener('pointerdown', (e) => this.onPointerDown(e as PointerEvent));

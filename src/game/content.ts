@@ -315,6 +315,8 @@ export interface EnemyDef {
   /** Boss 阶段 cut-in 帧与标题（二阶段 / 三阶段） */
   phaseCutin?: [string, string];
   phaseTitles?: [string, string];
+  /** 视觉摇摆参数（下沉自 gameRender 的类型分支） */
+  bob?: { speed: number; amp: number; rot: number; signed?: boolean; syBase?: number; syAmp?: number; sySpeed?: number };
 }
 
 /** 精英怪与普通怪调参 */
@@ -329,12 +331,12 @@ export const ELITE_TYPE = 'ladybug';
 export const NORMAL_DROP_MULT = 0.75;
 
 export const ENEMIES: Record<string, EnemyDef> = {
-  snail: { type: 'snail', name: '蜗牛', hp: 26, speed: 26, damage: 8, radius: 8, drop: 4, sprite: 'snail', scale: 1, ai: 'chase' },
-  aphid: { type: 'aphid', name: '蚜虫', hp: 7, speed: 60, damage: 4, radius: 5, drop: 1, sprite: 'aphid', scale: 1, ai: 'chase' },
-  ladybug: { type: 'ladybug', name: '瓢虫', hp: 18, speed: 42, damage: 6, radius: 7, drop: 3, sprite: 'ladybug', scale: 1, ai: 'chase' },
-  sparrow: { type: 'sparrow', name: '麻雀', hp: 14, speed: 46, damage: 6, radius: 7, drop: 3, sprite: 'sparrow', scale: 1, ai: 'sparrow' },
+  snail: { type: 'snail', name: '蜗牛', hp: 26, speed: 26, damage: 8, radius: 8, drop: 4, sprite: 'snail', scale: 1, ai: 'chase', bob: { speed: 3, amp: 0.8, rot: 0.04, signed: true } },
+  aphid: { type: 'aphid', name: '蚜虫', hp: 7, speed: 60, damage: 4, radius: 5, drop: 1, sprite: 'aphid', scale: 1, ai: 'chase', bob: { speed: 10, amp: 2.4, rot: 0.13 } },
+  ladybug: { type: 'ladybug', name: '瓢虫', hp: 18, speed: 42, damage: 6, radius: 7, drop: 3, sprite: 'ladybug', scale: 1, ai: 'chase', bob: { speed: 7, amp: 1.4, rot: 0.08 } },
+  sparrow: { type: 'sparrow', name: '麻雀', hp: 14, speed: 46, damage: 6, radius: 7, drop: 3, sprite: 'sparrow', scale: 1, ai: 'sparrow', bob: { speed: 8, amp: 1.4, rot: 0, signed: true, syBase: 0.92, syAmp: 0.18, sySpeed: 16 } },
   hedgehog: { type: 'hedgehog', name: '刺猬', hp: 36, speed: 30, damage: 8, radius: 8, drop: 5, sprite: 'hedgehog', scale: 1, ai: 'hedgehog' },
-  vole: { type: 'vole', name: '田鼠大王', hp: 520, speed: 30, damage: 14, radius: 20, drop: 40, sprite: 'vole', scale: 2, ai: 'vole', boss: true, hpScaling: { baseWave: 10, belowBaseMult: 0.75 } },
+  vole: { type: 'vole', name: '田鼠大王', hp: 520, speed: 30, damage: 14, radius: 20, drop: 40, sprite: 'vole', scale: 2, ai: 'vole', boss: true, hpScaling: { baseWave: 10, belowBaseMult: 0.75 }, bob: { speed: 4, amp: 2.2, rot: 0.025, syBase: 1, syAmp: -0.03, sySpeed: 4 } },
   crow: { type: 'crow', name: '乌鸦领主', hp: 1150, speed: 42, damage: 12, radius: 18, drop: 60, sprite: 'crow', scale: 2.4, ai: 'crow', boss: true, hpScaling: { baseWave: 20, belowBaseMult: 0.8 } },
   kingsui: {
     type: 'kingsui', name: '丰收之神 · 金穗', hp: 2000, speed: 34, damage: 14, radius: 20, drop: 80, sprite: 'kingsui', scale: 2.2,

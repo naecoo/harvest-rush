@@ -4,8 +4,24 @@ import { WEAPONS, type WeaponDef } from './content.ts';
 import type { Enemy } from './types';
 import type { World } from './world.ts';
 
-/** 武器/召唤物系统共享同一个 World 契约（不再重复声明上下文字段） */
-export type WeaponContext = World;
+/** 武器/召唤物系统所需的最小端口（从 World 收窄，减少与流程/渲染状态的耦合） */
+export type WeaponContext = Pick<
+  World,
+  | 'player'
+  | 'enemies'
+  | 'projectiles'
+  | 'effects'
+  | 'scarecrows'
+  | 'sfx'
+  | 'time'
+  | 'rand'
+  | 'fx'
+  | 'hurtEnemy'
+  | 'nearestEnemy'
+  | 'spawnSparks'
+  | 'punch'
+  | 'shake'
+>;
 
 export function updateWeaponsSystem(ctx: WeaponContext, dt: number): void {
     const p = ctx.player;

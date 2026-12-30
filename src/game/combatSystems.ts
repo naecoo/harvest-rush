@@ -3,8 +3,28 @@ import { CHILI_FUSE } from './rules.ts';
 import type { Projectile, ProjectileKind } from './types';
 import type { World } from './world.ts';
 
-/** 弹道 / 拾取 / 粒子 / 火焰区域系统共享同一个 World 契约 */
-export type CombatContext = World;
+/** 弹道 / 拾取 / 粒子 / 火焰区域系统所需的最小端口 */
+export type CombatContext = Pick<
+  World,
+  | 'player'
+  | 'enemies'
+  | 'projectiles'
+  | 'pickups'
+  | 'particles'
+  | 'effects'
+  | 'floatTexts'
+  | 'zones'
+  | 'afterimages'
+  | 'sfx'
+  | 'fx'
+  | 'fxRand'
+  | 'particlesEnabled'
+  | 'spawnParticle'
+  | 'hurtEnemy'
+  | 'hurtPlayer'
+  | 'spawnSparks'
+  | 'shake'
+>;
 
 export function updateProjectilesSystem(ctx: CombatContext, dt: number): void {
 

@@ -44,7 +44,7 @@ const ui = new Ui(uiRoot, {
   onUiSound: (kind) => (kind === 'move' ? sfx.uiMove() : sfx.uiClick()),
 });
 
-ui.setIconAtlas(renderer.atlas.frames, renderer.atlas.canvas);
+ui.setIconAtlas(renderer.atlas.frames, renderer.atlas.canvas, renderer.atlas.width, renderer.atlas.height);
 input.onTouchDash = () => game.requestDash();
 game = new Game(renderer, input, ui, sfx);
 ui.updateMute(!game.soundEnabled);

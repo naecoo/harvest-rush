@@ -117,6 +117,8 @@ export class Ui {
   private onboardingPage = 0;
   private iconURL = '';
   private iconFrames: Record<string, { x: number; y: number; w: number; h: number }> | null = null;
+  private iconW = 512;
+  private iconH = 512;
 
   constructor(private root: HTMLElement, private cb: UiCallbacks) {
     root.innerHTML = `
@@ -239,9 +241,16 @@ export class Ui {
     this.muteBtn.classList.toggle('off', muted);
   }
 
-  setIconAtlas(frames: Record<string, { x: number; y: number; w: number; h: number }>, canvas: HTMLCanvasElement) {
+  setIconAtlas(
+    frames: Record<string, { x: number; y: number; w: number; h: number }>,
+    canvas: HTMLCanvasElement,
+    width = 512,
+    height = 512,
+  ) {
     this.iconFrames = frames;
     this.iconURL = canvas.toDataURL('image/png');
+    this.iconW = width;
+    this.iconH = height;
   }
 
   private icon(name: string, scale = 1): string {
@@ -251,12 +260,13 @@ export class Ui {
   private iconFrame(frameName: string, scale = 1): string {
     const f = this.iconFrames?.[frameName];
     if (!f || !this.iconURL) return '';
-    const size = 512 * scale;
-    const total = Math.max(1, 512 - f.w);
-    const totalY = Math.max(1, 512 - f.h);
+    const sizeW = this.iconW * scale;
+    const sizeH = this.iconH * scale;
+    const total = Math.max(1, this.iconW - f.w);
+    const totalY = Math.max(1, this.iconH - f.h);
     const posX = (f.x / total) * 100;
     const posY = (f.y / totalY) * 100;
-    return `<i class="ico" style="width:calc(var(--px) * ${f.w * scale});height:calc(var(--px) * ${f.h * scale});background-image:url(${this.iconURL});background-size:calc(var(--px) * ${size}) calc(var(--px) * ${size});background-position:${posX}% ${posY}%"></i>`;
+    return `<i class="ico" style="width:calc(var(--px) * ${f.w * scale});height:calc(var(--px) * ${f.h * scale});background-image:url(${this.iconURL});background-size:calc(var(--px) * ${sizeW}) calc(var(--px) * ${sizeH});background-position:${posX}% ${posY}%"></i>`;
   }
 
   showPause(stats: [string, string][]) {

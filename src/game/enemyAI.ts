@@ -3,11 +3,29 @@ import { clamp, wetSlowFactor, TELEGRAPH_TIME } from './rules.ts';
 import type { World } from './world.ts';
 import { MAX_ACTIVE_ENEMIES } from './content.ts';
 
-/** 敌人 / Boss AI 系统共享同一个 World 契约 */
-export type EnemyAIContext = World;
+/** 敌人 / Boss AI 系统所需的最小端口 */
+export type EnemyAIContext = Pick<
+  World,
+  | 'player'
+  | 'enemies'
+  | 'projectiles'
+  | 'effects'
+  | 'sfx'
+  | 'time'
+  | 'fx'
+  | 'fxRand'
+  | 'particlesEnabled'
+  | 'rand'
+  | 'hurtPlayer'
+  | 'killEnemy'
+  | 'makeEnemy'
+  | 'randomSpawnPos'
+  | 'spawnSparks'
+  | 'updateBossPhase'
+>;
 
 /** 统一封装敌人生成：越过同屏上限时直接丢弃，避免 Boss 召唤绕过 260 上限 */
-function addEnemy(ctx: World, type: string, x: number, y: number, elite: boolean): void {
+function addEnemy(ctx: EnemyAIContext, type: string, x: number, y: number, elite: boolean): void {
   if (ctx.enemies.length >= MAX_ACTIVE_ENEMIES) return;
   ctx.enemies.push(ctx.makeEnemy(type, x, y, elite));
 }
