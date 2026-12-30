@@ -132,8 +132,10 @@ npm run art:conform -- --all         # 去背 → 最近邻缩放 → 调色板�
 
 ## 工程质量
 
-- `npm test`：Node 内置测试运行器（`node --test tests/*.test.ts`，无需额外依赖），**54 项断言**：护甲/暴击/蒸发结算、Boss 阶段阈值、经验/波数/模式/区域/每日种子、加权随机可复现、玩家/敌人动作帧解析（含待机/倒地帧）、手柄映射、PNG 编解码/调色板、存储回退、存档/设置解析与旧版兼容、商店池/三选一/徽章奖励、设备分级、错误环形缓冲、几何焦点导航、性能采样与历史聚合、角色专属冲刺技（4 角色机制/命中范围/回血/替身/蜂刺）、道具无严格上位替代校验、三选一流派去重、湿润增伤/蒸发乘区、创伤式震动衰减/叠加/reset、内容与美术资源完整性校验（含新增角色/Boss立绘/地标资产）、怪潮密度/波次成长曲线/同屏上限、蜂刺溅射、草叉/南瓜锤重做
-- `npm run e2e`：`scripts/e2e.mjs`（playwright-core + 本机/CI Chrome，零浏览器下载）真实键盘+鼠标闭环：菜单焦点→开局→移动/冲刺→暂停/恢复→设置 Tab 焦点陷阱+闪屏开关→HUD 静音→帮助/图鉴→844×390/390×844 视口；截图存 `test-results/`
+- `npm test`：Node 内置测试运行器（`node --test tests/*.test.ts`，无需额外依赖），**71 项测试**：护甲/暴击/蒸发结算、Boss 阶段阈值、经验/波数/模式/区域/每日种子、加权随机可复现、玩家/敌人动作帧解析（含待机/倒地帧）、手柄映射、PNG 编解码/调色板、存储回退、存档/设置解析与旧版兼容、商店池/三选一/徽章奖励、设备分级、错误环形缓冲、几何焦点导航、性能采样与历史聚合、角色专属冲刺技（4 角色机制/命中范围/回血/替身/蜂刺）、道具无严格上位替代校验、三选一流派去重、流派共鸣阈值/不重复触发、新武器行为（橡果弹弓/玉米炮）、HUD/图鉴视图模型、湿润增伤/蒸发乘区、创伤式震动衰减/叠加/reset、内容与美术资源完整性校验（含新增角色/Boss立绘/地标资产）、怪潮密度/波次成长曲线/同屏上限、蜂刺溅射、草叉/南瓜锤重做、MetaStore/SettingsController/inputRouter 与流程状态机测试
+- `npm run typecheck`：仅做 `tsc --noEmit`；`npm run verify`：typecheck + test + build 一键验证
+- `npm run test:coverage`：Node 内置覆盖率报告（当前 all files 约 81% lines / 81% branches）
+- `npm run e2e`：`scripts/e2e.mjs`（playwright-core + 本机/CI Chrome，零浏览器下载）真实键盘+鼠标闭环：首次新手引导→菜单焦点→开局→移动/冲刺→暂停/恢复→设置 Tab 焦点陷阱+闪屏开关→HUD 静音→帮助/图鉴/重看引导→844×390/390×844 视口；截图存 `test-results/`
 - CI（GitHub Actions）：`npm test` → `npm run build` → `npm run e2e` → 部署 Pages
 - 解耦：`src/platform/storage.ts` 存储抽象（localStorage → 内存回退）、`src/platform/device.ts` 设备分级（低端机/`prefers-reduced-motion` 默认关闭粒子）、`src/game/rng.ts` / `rules.ts` / `playerAnim.ts` / `enemyAnim.ts` / `meta.ts`（存档+设置解析、旧版 `selected` 兼容、损坏回退）/ `economy.ts`（商店池、刷新价、三选一、徽章公式）/ `types.ts`（类型集中）、`src/core/diagnostics.ts`（未捕获错误环形缓冲 + 致命提示条）、`src/core/focusNav.ts`（弹窗几何焦点导航）、`src/core/metrics.ts`（每 5 秒写 `hr-perf-last` 平均 FPS/最差帧，并把最近 30 个窗口聚合到 `hr-perf-history`：平均 FPS/最差帧/低帧窗口数；仅本地不上传）、`src/core/shake.ts`（创伤式震动）
 - 系统分层：`gameRender.ts`（`RenderWorld` + `renderGame` 渲染/HUD）、`decor.ts`（公共与 5 区域装饰生成）、`weapons.ts`（`WeaponContext`：12 武器 / 蜜蜂 / 稻草人）、`enemyAI.ts`（`EnemyAIContext`：全部小怪与 3 个 Boss AI）、`combatSystems.ts`（`CombatContext`：弹道/辣椒爆炸/拾取/粒子与火焰区）、`gameFlow.ts`（`FlowHost`：step 编排、波次开始/结束、商店购买/刷新/三选一、升级流程）；`game.ts` 从 2710 行降到约 1057 行（`viewModels.ts` 抽出属性/图鉴纯视图模型），只保留状态容器与薄包装；`platform/audio.ts` 提供 `GameAudio` 文件后端（BGM 交叉淡入淡出/环境音/音效变体/三路音量/暂停压低/程序化兜底，小游戏可替换实现）

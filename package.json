@@ -13,7 +13,10 @@
     "audio:ace": "node scripts/gen-bgm-ace.mjs",
     "audio:post": "node scripts/post-audio.mjs",
     "test": "node --test tests/*.test.ts",
-    "e2e": "node scripts/e2e.mjs"
+    "e2e": "node scripts/e2e.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:coverage": "node --test --experimental-test-coverage tests/*.test.ts",
+    "verify": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
     "playwright-core": "^1.66.1",
