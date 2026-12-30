@@ -12,7 +12,7 @@ function makePlayer(): PlayerState {
   const stats = baseStats();
   return {
     x: 0, y: 0, hp: stats.maxHp, stats,
-    level: 1, xp: 0, pendingLevels: 0, materials: 0, totalMaterials: 0,
+    level: 1, xp: 0, pendingLevels: 0, familyCounts: {}, materials: 0, totalMaterials: 0,
     weapons: [], bees: [], beeDamage: 7,
     invuln: 0, hitFlash: 0, faceLeft: false, moveTime: 0, moving: false,
     attackTimer: 0, hurtTimer: 0, kx: 0, ky: 0, stepTimer: 0,

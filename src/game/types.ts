@@ -188,6 +188,8 @@ export interface PlayerState {
   level: number;
   xp: number;
   pendingLevels: number;
+  /** 已获得各流派道具数量（用于流派共鸣） */
+  familyCounts: Record<string, number>;
   materials: number;
   totalMaterials: number;
   weapons: Weapon[];

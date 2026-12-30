@@ -1,5 +1,5 @@
-import type { ModeId } from './content.ts';
-import type { Offer } from './types.ts';
+import { FAMILY_BONUSES, type ItemDef, type ModeId } from './content.ts';
+import type { Offer, PlayerState } from './types.ts';
 
 export function rerollCost(rerolls: number): number {
   return 10 + 8 * rerolls;
@@ -102,4 +102,19 @@ export function pickBoons<T>(rng: () => number, items: T[], count = 3): T[] {
 
 export function toOffer(o: OfferSeed): Offer {
   return { ...o, sold: false };
+}
+
+/** 获得一件道具：应用基础属性，并在达到同流派件数阈值时触发流派共鸣 */
+export function acquireItem(p: PlayerState, item: ItemDef): string | null {
+  const heal = (n: number) => {
+    p.hp = Math.min(p.stats.maxHp, p.hp + n);
+  };
+  item.apply(p.stats, heal);
+  const count = (p.familyCounts[item.family] = (p.familyCounts[item.family] ?? 0) + 1);
+  const bonus = FAMILY_BONUSES[item.family];
+  if (bonus && count === bonus.threshold) {
+    bonus.apply(p.stats, heal);
+    return item.family;
+  }
+  return null;
 }

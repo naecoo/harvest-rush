@@ -34,6 +34,7 @@ function makePlayer(): PlayerState {
     level: 1,
     xp: 0,
     pendingLevels: 0,
+    familyCounts: {},
     materials: 0,
     totalMaterials: 0,
     weapons: [],

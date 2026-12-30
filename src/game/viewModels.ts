@@ -1,5 +1,5 @@
 /** 纯视图模型构建（角色属性面板 / 图鉴），无 DOM 依赖便于单测与复用 */
-import { CHARACTERS, ENEMIES, ITEMS, MODES, WEAPON_IDS, WEAPONS, maxWaves, waveDef, xpToNext, dailyKey, type Stats, type ModeId } from './content.ts';
+import { CHARACTERS, ENEMIES, FAMILY_BONUSES, ITEMS, MODES, WEAPON_IDS, WEAPONS, maxWaves, waveDef, xpToNext, dailyKey, type Stats, type ModeId } from './content.ts';
 import { DASH_COOLDOWN } from './rules.ts';
 import type { Enemy, PlayerState } from './types';
 import { bossPhaseLabel } from './rules.ts';
@@ -135,10 +135,10 @@ export function buildHudState(view: HudInput): HudState {
   };
 }
 
-export function buildStatsView(stats: Stats, selectedChar: string): [string, string][] {
+export function buildStatsView(stats: Stats, selectedChar: string, familyCounts?: Record<string, number>): [string, string][] {
   const s = stats;
   const ch = CHARACTERS.find((c) => c.id === selectedChar);
-  return [
+  const rows: [string, string][] = [
     ['角色', ch ? ch.name : '阿禾'],
     ['最大生命', `${Math.round(s.maxHp)}`],
     ['伤害', `${Math.round(s.damageMult * 100)}%`],
@@ -157,4 +157,13 @@ export function buildStatsView(stats: Stats, selectedChar: string): [string, str
     ['湿润增伤', `+${Math.round((s.wetDamageMult - 1) * 100)}%`],
     ['蜜蜂', `${s.beeBonus} · +${Math.round((s.beeDmgMult - 1) * 100)}%`],
   ];
+  if (familyCounts) {
+    for (const [family, count] of Object.entries(familyCounts)) {
+      const bonus = FAMILY_BONUSES[family];
+      if (!bonus) continue;
+      const active = count >= bonus.threshold;
+      rows.push([`共鸣·${bonus.name}`, active ? `${count}/${bonus.threshold} · ${bonus.desc}` : `${count}/${bonus.threshold}`]);
+    }
+  }
+  return rows;
 }

@@ -2019,6 +2019,90 @@
       ],
       "outline": "#3a2a2e",
       "fitHeight": true
+    },
+    {
+      "id": "icon_acorn",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a brown acorn with a textured cap",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_corncannon",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a golden corn cob with green husk leaves",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_doll",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a straw voodoo doll with red ribbon",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_pollen",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a yellow pollen sack with white flower puff",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_chilisalt",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a red chili pepper with salt crystals",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
+    },
+    {
+      "id": "icon_barnkey",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a golden barn key",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "outline": "#3a2a2e"
     }
   ]
 }

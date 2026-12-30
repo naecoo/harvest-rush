@@ -219,7 +219,7 @@ export class Game implements World {
 
   closeSettings() {
     const ret = this.settingsCtl.close();
-    if (ret === 'pause') this.ui.showPause(buildStatsView(this.player.stats, this.meta.selectedChar));
+    if (ret === 'pause') this.ui.showPause(buildStatsView(this.player.stats, this.meta.selectedChar, this.player.familyCounts));
     else this.showMenuView();
   }
 
@@ -300,6 +300,7 @@ export class Game implements World {
       level: 1,
       xp: 0,
       pendingLevels: 0,
+      familyCounts: {},
       materials: 0,
       totalMaterials: 0,
       weapons: [{ id: ch.weapon, level: 1, timer: 0 }],
@@ -368,7 +369,7 @@ export class Game implements World {
     this.sfx.setPaused(p);
     this.settingsCtl.inSettings = false;
     this.accum = 0;
-    if (p) this.ui.showPause(buildStatsView(this.player.stats, this.meta.selectedChar));
+    if (p) this.ui.showPause(buildStatsView(this.player.stats, this.meta.selectedChar, this.player.familyCounts));
     else this.ui.hideOverlay();
   }
 

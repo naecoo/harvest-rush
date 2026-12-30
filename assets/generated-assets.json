@@ -2543,6 +2543,114 @@
       "license": "FLUX.2 [klein] 4B (Apache-2.0, Black Forest Labs)",
       "updatedAt": "2026-12-27T03:03:46.498Z",
       "file": "assets/conformed/decor_moon_greenhouse.png"
+    },
+    {
+      "id": "icon_acorn",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a brown acorn with a textured cap",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "procedural-pixel-art",
+      "updatedAt": "2026-12-30T00:00:00.000Z",
+      "file": "assets/conformed/icon_acorn.png",
+      "license": "original procedural pixel art"
+    },
+    {
+      "id": "icon_corncannon",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a golden corn cob with green husk leaves",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "procedural-pixel-art",
+      "updatedAt": "2026-12-30T00:00:00.000Z",
+      "file": "assets/conformed/icon_corncannon.png",
+      "license": "original procedural pixel art"
+    },
+    {
+      "id": "icon_doll",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a straw voodoo doll with red ribbon",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "procedural-pixel-art",
+      "updatedAt": "2026-12-30T00:00:00.000Z",
+      "file": "assets/conformed/icon_doll.png",
+      "license": "original procedural pixel art"
+    },
+    {
+      "id": "icon_pollen",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a yellow pollen sack with white flower puff",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "procedural-pixel-art",
+      "updatedAt": "2026-12-30T00:00:00.000Z",
+      "file": "assets/conformed/icon_pollen.png",
+      "license": "original procedural pixel art"
+    },
+    {
+      "id": "icon_chilisalt",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a red chili pepper with salt crystals",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "procedural-pixel-art",
+      "updatedAt": "2026-12-30T00:00:00.000Z",
+      "file": "assets/conformed/icon_chilisalt.png",
+      "license": "original procedural pixel art"
+    },
+    {
+      "id": "icon_barnkey",
+      "kind": "icon",
+      "prompt": "a small pixel icon of a golden barn key",
+      "gen": [
+        512,
+        512
+      ],
+      "target": [
+        12,
+        12
+      ],
+      "status": "implemented",
+      "generator": "procedural-pixel-art",
+      "updatedAt": "2026-12-30T00:00:00.000Z",
+      "file": "assets/conformed/icon_barnkey.png",
+      "license": "original procedural pixel art"
     }
   ],
   "model": "flux_2_klein_4b_q8p.ckpt",

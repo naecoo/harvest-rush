@@ -94,7 +94,37 @@ export const ITEMS: ItemDef[] = [
   { id: 'wristband', name: '稻草护腕', desc: '伤害 +6% · 攻击速度 +4%', price: 20, family: 'attack', apply: (s) => { s.damageMult += 0.06; s.attackSpeed += 0.04; } },
   { id: 'dew', name: '露珠', desc: '每秒回复 +1', price: 22, family: 'sustain', apply: (s) => { s.regen += 1; } },
   { id: 'horn', name: '丰收号角', desc: '击杀迸发 +2 · 每波收获 +2', price: 24, family: 'burst', apply: (s) => { s.dandelion += 2; s.harvest += 2; } },
+  { id: 'doll', name: '稻草小偶', desc: '受击反伤 +10 · 暴击率 +3% · 移动速度 -2%', price: 20, family: 'thorns', apply: (s) => { s.thorns += 10; s.crit += 0.03; s.moveSpeed -= 0.02; } },
+  { id: 'pollen', name: '花粉袋', desc: '蜜蜂 +1 · 蜜蜂伤害 +20% · 最大生命 -10', price: 22, family: 'bee', apply: (s, heal) => { s.beeBonus += 1; s.beeDmgMult += 0.2; s.maxHp -= 10; heal(-10); } },
+  { id: 'chilisalt', name: '辣椒盐', desc: '灼烧 +2/秒 · 移动速度 +6%', price: 22, family: 'fire', apply: (s) => { s.burn += 2; s.moveSpeed += 0.06; } },
+  { id: 'barnkey', name: '谷仓钥匙', desc: '每波收获 +2 · 暴击率 +4%', price: 22, family: 'harvest', apply: (s) => { s.harvest += 2; s.crit += 0.04; } },
 ];
+
+export interface FamilyBonusDef {
+  id: string;
+  name: string;
+  /** 触发该流派共鸣所需收集的同流派道具件数 */
+  threshold: number;
+  desc: string;
+  apply: (s: Stats, heal: (n: number) => void) => void;
+}
+
+/** 流派共鸣：收集同一流派的道具达到阈值后获得的套装加成 */
+export const FAMILY_BONUSES: Record<string, FamilyBonusDef> = {
+  vitality: { id: 'vitality', name: '生机', threshold: 2, desc: '最大生命 +20', apply: (s, heal) => { s.maxHp += 20; heal(20); } },
+  sustain: { id: 'sustain', name: '回春', threshold: 2, desc: '每秒回复 +0.4', apply: (s) => { s.regen += 0.4; } },
+  crit: { id: 'crit', name: '锐利', threshold: 3, desc: '暴击率 +8%', apply: (s) => { s.crit += 0.08; } },
+  attack: { id: 'attack', name: '强攻', threshold: 3, desc: '伤害 +8%', apply: (s) => { s.damageMult += 0.08; } },
+  move: { id: 'move', name: '轻快', threshold: 2, desc: '移动速度 +6%', apply: (s) => { s.moveSpeed += 0.06; } },
+  pickup: { id: 'pickup', name: '丰收', threshold: 2, desc: '拾取范围 +25', apply: (s) => { s.pickupRange += 25; } },
+  defense: { id: 'defense', name: '坚韧', threshold: 2, desc: '护甲 +4', apply: (s) => { s.armor += 4; } },
+  thorns: { id: 'thorns', name: '荆棘', threshold: 2, desc: '受击反伤 +15', apply: (s) => { s.thorns += 15; } },
+  burst: { id: 'burst', name: '迸发', threshold: 2, desc: '击杀迸发 +2', apply: (s) => { s.dandelion += 2; } },
+  bee: { id: 'bee', name: '蜂群', threshold: 2, desc: '蜜蜂伤害 +20%', apply: (s) => { s.beeDmgMult += 0.2; } },
+  fire: { id: 'fire', name: '烈火', threshold: 2, desc: '灼烧 +1.5/秒', apply: (s) => { s.burn += 1.5; } },
+  water: { id: 'water', name: '润泽', threshold: 3, desc: '湿润与蒸发效果 +20%', apply: (s) => { s.wetDamageMult += 0.2; s.evapMult += 0.2; } },
+  harvest: { id: 'harvest', name: '囤粮', threshold: 2, desc: '每波收获 +2', apply: (s) => { s.harvest += 2; } },
+};
 
 export const ITEM_MAP: Record<string, ItemDef> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 
@@ -241,6 +271,19 @@ export const WEAPONS: Record<string, WeaponDef> = {
     projectile: { kind: 'seed', speed: 210, radius: 5, damage: 5, life: 0.72, scale: 1.15 },
     pattern: 'radial', count: 8, countPerLevel: 2, rotateWithTime: true,
     ring: { radius: 28, color: 0xffe58a },
+  },
+  acorn: {
+    id: 'acorn', name: '橡果弹弓', desc: '五连扇形散射', price: 26,
+    kind: 'projectile', cooldown: 1.2, attackTimer: 0.2, sound: 'shoot', searchRange: 420,
+    projectile: { kind: 'seed', speed: 280, radius: 3.5, damage: 3.5, life: 1.1, scale: 0.85 },
+    pattern: 'spread', count: 5, spread: 0.14,
+  },
+  corncannon: {
+    id: 'corncannon', name: '玉米炮', desc: '重型近战炮击', price: 30,
+    kind: 'arc', cooldown: 1.5, attackTimer: 0.3, sound: 'mallet', searchRange: 220,
+    range: 70, rangePerLevel: 6, arcHalf: 0.9, damage: 18, knock: 1.8,
+    slash: { offset: 26, radius: 1.5, color: 0xffe08a, life: 0.16 },
+    shake: { mag: 2, dur: 0.12 }, punch: 0.025,
   },
 };
 

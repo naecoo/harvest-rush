@@ -17,7 +17,7 @@ import {
   MAX_ACTIVE_ENEMIES,
   ELITE_TYPE,
 } from './content.ts';
-import { buildOfferPool, pickOffers, pickBoons, toOffer, rerollCost as calcRerollCost } from './economy.ts';
+import { acquireItem, buildOfferPool, pickOffers, pickBoons, toOffer, rerollCost as calcRerollCost } from './economy.ts';
 import { updateProjectilesSystem, updatePickupsSystem, updateParticlesSystem } from './combatSystems.ts';
 import { updateWeaponsSystem, updateBeesSystem, updateScarecrowsSystem } from './weapons.ts';
 import { updateEnemyAISystem } from './enemyAI.ts';
@@ -345,7 +345,7 @@ export function buyOfferFlow(host: FlowHost, i: number): void {
       host.discover('weapons', offer.id);
     } else {
       const item = ITEM_MAP[offer.id];
-      if (item) item.apply(p.stats, (n) => (p.hp = Math.min(p.stats.maxHp, p.hp + n)));
+      if (item) acquireItem(p, item);
       host.discover('items', offer.id);
     }
     host.sfx.buy();
@@ -374,7 +374,7 @@ export function chooseBoonFlow(host: FlowHost, i: number): void {
     if (!item) return;
     const p = host.player;
     host.discover('items', item.id);
-    item.apply(p.stats, (n) => (p.hp = Math.min(p.stats.maxHp, p.hp + n)));
+    acquireItem(p, item);
     p.pendingLevels = Math.max(0, p.pendingLevels - 1);
     if (p.pendingLevels > 0) {
       openLevelUpFlow(host);
