@@ -76,19 +76,17 @@ async function main() {
   page.on('requestfailed', (r) => failedRequests.push(r.url()));
 
   await page.goto(URL, { waitUntil: 'domcontentloaded' });
-  // 0) 首次进入：新手引导自动展示，键盘 Enter 翻完 4 页后进入主菜单
+  // 0) 首次进入：新手引导自动展示，键盘 Enter 翻完 3 页后进入主菜单
   await page.waitForSelector('.onboarding-panel');
-  assert.ok((await page.locator('.onboarding-kicker').textContent()).includes('序章'), '首页应为故事线');
+  assert.ok((await page.locator('.onboarding-kicker').textContent()).includes('故事'), '首页应为故事');
   assert.equal(await activeKey(page), 'onboarding-next', '引导页默认聚焦下一步');
   await page.screenshot({ path: join(OUT, '00-onboarding.png') });
   await page.keyboard.press('Enter');
   await sleep(80);
-  assert.ok((await page.locator('.onboarding-kicker').textContent()).includes('第一章'), '第二页应为操作说明');
+  assert.ok((await page.locator('.onboarding-kicker').textContent()).includes('玩法'), '第二页应为玩法');
   await page.keyboard.press('Enter');
   await sleep(80);
-  await page.keyboard.press('Enter');
-  await sleep(80);
-  assert.ok((await page.locator('.onboarding-kicker').textContent()).includes('第三章'), '第四页应为目标与模式');
+  assert.ok((await page.locator('.onboarding-kicker').textContent()).includes('目标'), '第三页应为目标');
   await page.keyboard.press('Enter');
   await page.waitForSelector('#btn-start');
   // 操作说明页可重新打开引导并跳过

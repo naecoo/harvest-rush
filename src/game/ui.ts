@@ -52,78 +52,37 @@ export interface UiCallbacks {
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
 
-const kbd = (t: string) => `<kbd>${t}</kbd>`;
-const helpRow = (keys: string, label: string) =>
-  `<div class="help-row"><span class="help-keys">${keys}</span><span class="help-label">${label}</span></div>`;
-
 const ONBOARDING_SLIDES: { kicker: string; title: string; body: string }[] = [
   {
-    kicker: '序章 · 菜园告急',
-    title: '丰收节的守望',
+    kicker: '故事',
+    title: '守住你的菜园',
     body: `
     <div class="onboarding-story">
-      <p>丰收节前夜，菜园里瓜果飘香，却引来了成群结队的<b>偷菜大军</b>——蜗牛、蚜虫、瓢虫、麻雀和刺猬正从四面八方涌来。</p>
-      <p>你是新来的<b>守园人</b>。从 <b>春·菜园</b> 到 <b>夏·溪畔</b>、<b>秋·果园</b>、<b>冬·温室</b>，再到 <b>月夜花房</b>，你要守住每一季的庄稼，击退一波又一波怪潮。</p>
-      <p>击败 <b>田鼠大王</b> 与 <b>乌鸦领主</b>，并在第 20 波直面 <b>丰收之神 · 金穗</b>——把丰收带回人间。</p>
-    </div>
-    <div class="help-tip">目标：在 20 波怪潮中活下来，并击败最终 Boss。</div>`,
-  },
-  {
-    kicker: '第一章 · 怎么操作',
-    title: '移动、冲刺与选择',
-    body: `
-    <div class="help-grid">
-      <section class="help-card">
-        <h3>键盘 / 鼠标</h3>
-        ${helpRow(`${kbd('W')}${kbd('A')}${kbd('S')}${kbd('D')} / ${kbd('方向键')}`, '移动')}
-        ${helpRow(`${kbd('空格')} / ${kbd('Shift')} / 鼠标右键`, '冲刺')}
-        ${helpRow(`按住${kbd('左键')} 朝光标移动`, '单手鼠标')}
-        ${helpRow(`${kbd('Esc')} / ${kbd('P')}`, '暂停 / 返回')}
-        ${helpRow(`${kbd('1')} ${kbd('2')} ${kbd('3')}`, '升级快速选择')}
-        ${helpRow(`${kbd('M')}`, '音效静音')}
-      </section>
-      <div class="help-col">
-        <section class="help-card">
-          <h3>手柄</h3>
-          ${helpRow('左摇杆 / 十字键', '移动 / 菜单焦点')}
-          ${helpRow(`${kbd('A')} / ${kbd('X')} / ${kbd('RT')}`, '确认 / 冲刺')}
-          ${helpRow(`${kbd('B')} / ${kbd('Start')}`, '返回 / 暂停')}
-        </section>
-        <section class="help-card">
-          <h3>触屏</h3>
-          ${helpRow('按住屏幕拖动', '虚拟摇杆移动')}
-          ${helpRow('右下角「冲刺」按钮', '冲刺')}
-          ${helpRow('点击卡片 / 按钮', '选择与购买')}
-        </section>
-      </div>
-    </div>
-    <div class="help-tip">所有设备都可以独立完成 菜单 → 战斗 → 升级/商店 → 暂停 → 结算 的全流程。</div>`,
-  },
-  {
-    kicker: '第二章 · 怎么玩',
-    title: '自动攻击与构筑成长',
-    body: `
-    <div class="onboarding-points">
-      <div class="onboarding-point"><b>自动攻击</b><span>武器会自动瞄准最近的敌人，你只需要专心走位、躲避弹幕。</span></div>
-      <div class="onboarding-point"><b>冲刺与专属技</b><span>冲刺期间短暂无敌，并触发角色专属技能（范围斩+回血、冲撞击退、蜂群齐射、稻草替身）。</span></div>
-      <div class="onboarding-point"><b>收集收成</b><span>击杀敌人会掉落收成，靠近自动吸取；收成既是经验，也是商店货币。</span></div>
-      <div class="onboarding-point"><b>升级三选一</b><span>经验满后从 3 件道具中选择 1 件（同流派最多一项），按 ${kbd('1')} / ${kbd('2')} / ${kbd('3')} 可快速选择。</span></div>
-      <div class="onboarding-point"><b>波间商店</b><span>每两波后进入商店，购买新武器、升级已有武器（Lv.1 → Lv.4）或购买道具，也可以花费收成刷新。</span></div>
-      <div class="onboarding-point"><b>元素联动</b><span>水壶/捕虫网/洒水器/喷嘴会令敌人湿润减速；火焰油/火把附加灼烧；火命中湿润敌人会触发「蒸发」额外伤害。</span></div>
+      <p>丰收节前夜，<b>偷菜大军</b>闯进了菜园。</p>
+      <p>你是新来的<b>守园人</b>——击退怪潮，击败 <b>丰收之神</b>，守住四季收成。</p>
     </div>`,
   },
   {
-    kicker: '第三章 · 目标与长线',
-    title: '活下去，然后守住四季',
+    kicker: '玩法',
+    title: '走位、冲刺、自动攻击',
     body: `
-    <div class="onboarding-points">
-      <div class="onboarding-point"><b>Boss 节奏</b><span>第 10 波田鼠大王、第 15 波乌鸦领主、第 20 波丰收之神·金穗；普通模式共 20 波。</span></div>
-      <div class="onboarding-point"><b>五种模式</b><span>普通、枯萎季（敌人更强、徽章更多）、短局（8 波）、每日挑战（固定种子冲分）、无尽（通关后继续）。</span></div>
-      <div class="onboarding-point"><b>四名角色</b><span>阿禾、老田、小蜜、稻草，各自拥有不同起始武器与专属冲刺技；小蜜与稻草可用园丁徽章解锁。</span></div>
-      <div class="onboarding-point"><b>元进度</b><span>每局结算都会按到达波次获得园丁徽章；图鉴会记录已发现的武器、道具与敌人。</span></div>
-      <div class="onboarding-point"><b>遇到困难？</b><span>主菜单的「操作说明」和「新手引导」可随时重新查看；设置里可调整音量、震屏、受击闪屏与粒子。</span></div>
-    </div>
-    <div class="help-tip">准备好就出发吧——愿你的菜园四季丰登！</div>`,
+    <ul class="onboarding-list">
+      <li><b>移动</b><span>WASD / 方向键 / 摇杆 / 拖屏</span></li>
+      <li><b>冲刺</b><span>空格 / Shift / 右键 / RT（短暂无敌）</span></li>
+      <li><b>战斗</b><span>武器自动攻击最近的敌人，专注走位</span></li>
+      <li><b>成长</b><span>靠近吸取收成 → 升级三选一 → 每两波逛商店</span></li>
+    </ul>
+    <div class="help-tip">Esc 暂停 · 1/2/3 选升级 · M 静音</div>`,
+  },
+  {
+    kicker: '目标',
+    title: '活过 20 波，击败终 Boss',
+    body: `
+    <ul class="onboarding-list">
+      <li><b>Boss</b><span>第 10 波田鼠大王 · 第 15 波乌鸦领主 · 第 20 波金穗</span></li>
+      <li><b>解锁</b><span>结算获得园丁徽章，解锁新角色与模式</span></li>
+    </ul>
+    <div class="help-tip">主菜单「操作说明」可随时查看完整按键与玩法。</div>`,
   },
 ];
 
