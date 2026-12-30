@@ -241,4 +241,6 @@ export interface MetaData {
   mode: ModeId;
   dailyBest: { date: string; wave: number };
   discovered: { weapons: string[]; items: string[]; enemies: string[] };
+  /** 是否已看过首次进入游戏的新手引导 */
+  onboarded: boolean;
 }

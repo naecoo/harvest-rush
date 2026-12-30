@@ -1521,3 +1521,110 @@ body.gamepad-on .menu-meta::after {
     opacity: 0;
   }
 }
+
+/* ───────── 新手引导页 ───────── */
+.onboarding-panel {
+  width: min(50em, 96%);
+  max-height: 94%;
+  overflow-y: auto;
+  text-align: left;
+}
+
+.onboarding-progress {
+  font-size: 0.6em;
+  color: #8a7b63;
+  text-align: right;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.onboarding-kicker {
+  font-size: 0.66em;
+  font-weight: 800;
+  color: #6b8f4e;
+  letter-spacing: 0.08em;
+}
+
+.onboarding-slide .panel-title {
+  text-align: left;
+  margin: 0.15em 0 0.5em;
+}
+
+.onboarding-story {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  font-size: 0.68em;
+  line-height: 1.6;
+  color: #4a4133;
+}
+
+.onboarding-story p {
+  margin: 0;
+}
+
+.onboarding-story b {
+  color: #3f6b32;
+}
+
+.onboarding-points {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45em;
+  font-size: 0.66em;
+}
+
+.onboarding-point {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12em;
+  padding: 0.5em 0.65em;
+  background: var(--cream-2);
+  border-radius: 0.75em;
+  box-shadow: inset 0 0 0 0.06em var(--line-soft);
+  line-height: 1.45;
+}
+
+.onboarding-point b {
+  color: #3f6b32;
+  font-size: 0.96em;
+}
+
+.onboarding-point span {
+  color: #5a5142;
+}
+
+.onboarding-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  margin-top: 0.85em;
+}
+
+.onboarding-dots {
+  display: flex;
+  gap: 0.32em;
+}
+
+.onboarding-dots span {
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 50%;
+  background: #ddcfb4;
+}
+
+.onboarding-dots span.on {
+  background: #7fae5a;
+  transform: scale(1.15);
+}
+
+.onboarding-actions {
+  display: flex;
+  gap: 0.45em;
+  align-items: center;
+}
+
+.onboarding-actions .btn {
+  min-width: 5em;
+}

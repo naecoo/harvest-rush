@@ -39,6 +39,7 @@ test('存档解析：默认解锁免费角色与模式校验', () => {
   assert.equal(def.bestWave, 0);
   assert.equal(def.selectedChar, 'ahe');
   assert.equal(def.mode, 'normal');
+  assert.equal(def.onboarded, false);
   assert.ok(def.unlocked.includes('ahe') && def.unlocked.includes('laotian'));
   assert.ok(!def.unlocked.includes('xiaomi'));
   const all = parseMeta(null, true);
@@ -77,4 +78,5 @@ test('存档解析：旧版 selected 字段兼容、损坏回退、roundtrip', (
   assert.equal(rt.bestWave, 7);
   assert.equal(rt.mode, 'endless');
   assert.equal(rt.selectedChar, 'xiaomi');
+  assert.equal(parseMeta(JSON.stringify({ onboarded: true }), false).onboarded, true);
 });

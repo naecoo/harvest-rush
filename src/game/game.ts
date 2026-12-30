@@ -85,6 +85,7 @@ export class Game implements World {
   private meta = new MetaStore();
   private compendiumOpen = false;
   private helpOpen = false;
+  private onboardingOpen = false;
 
   get mode(): ModeId {
     return this.meta.mode;
@@ -109,6 +110,7 @@ export class Game implements World {
     this.resetPlayer();
     this.buildDecor();
     this.showMenuView();
+    if (!this.meta.onboarded) this.openOnboarding();
     this.renderer.updateCamera(0, 0, 0, true);
   }
 
@@ -121,7 +123,7 @@ export class Game implements World {
   }
 
   openCompendium() {
-    if (this.state !== 'menu') return;
+    if (this.state !== 'menu' || this.onboardingOpen) return;
     this.compendiumOpen = true;
     this.ui.showCompendium(buildCompendiumView(this.meta.discovered, !!this.renderer.atlas.frames['crow']));
   }
@@ -132,13 +134,28 @@ export class Game implements World {
   }
 
   openHelp() {
-    if (this.state !== 'menu' || this.compendiumOpen || this.settingsCtl.inSettings) return;
+    if (this.state !== 'menu' || this.compendiumOpen || this.settingsCtl.inSettings || this.onboardingOpen) return;
     this.helpOpen = true;
     this.ui.showHelp();
   }
 
   closeHelp() {
     this.helpOpen = false;
+    this.showMenuView();
+  }
+
+  /** 打开新手引导（首次进入游戏自动展示，也可从主菜单重看） */
+  openOnboarding() {
+    if (this.state !== 'menu' || this.compendiumOpen || this.settingsCtl.inSettings || this.onboardingOpen) return;
+    this.helpOpen = false;
+    this.onboardingOpen = true;
+    this.ui.showOnboarding();
+  }
+
+  closeOnboarding() {
+    if (!this.onboardingOpen) return;
+    this.onboardingOpen = false;
+    this.meta.markOnboarded();
     this.showMenuView();
   }
 
@@ -185,6 +202,7 @@ export class Game implements World {
   }
 
   openSettings() {
+    if (this.onboardingOpen) return;
     let ret: 'menu' | 'pause' | null = null;
     if (this.state === 'menu') ret = 'menu';
     else if (this.state === 'playing' && this.paused) ret = 'pause';
@@ -244,6 +262,7 @@ export class Game implements World {
     this.paused = false;
     this.settingsCtl.inSettings = false;
     this.runDailyKey = '';
+    this.onboardingOpen = false;
     this.resetPlayer();
   }
 
@@ -480,6 +499,7 @@ export class Game implements World {
       helpOpen: this.helpOpen,
       compendiumOpen: this.compendiumOpen,
       inSettings: this.settingsCtl.inSettings,
+      onboardingOpen: this.onboardingOpen,
     });
     switch (action.type) {
       case 'toggle-sound':
@@ -496,6 +516,9 @@ export class Game implements World {
         break;
       case 'close-settings':
         this.closeSettings();
+        break;
+      case 'close-onboarding':
+        this.closeOnboarding();
         break;
       case 'toggle-pause':
         this.setPaused(!this.paused);

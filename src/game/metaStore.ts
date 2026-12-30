@@ -20,6 +20,7 @@ export class MetaStore {
     items: new Set<string>(),
     enemies: new Set<string>(),
   };
+  onboarded = false;
 
   private store: KeyValueStore;
 
@@ -37,6 +38,7 @@ export class MetaStore {
     this.selectedChar = m.selectedChar;
     this.mode = m.mode;
     this.dailyBest = m.dailyBest;
+    this.onboarded = m.onboarded;
     this.discovered = {
       weapons: new Set(m.discovered.weapons),
       items: new Set(m.discovered.items),
@@ -53,6 +55,7 @@ export class MetaStore {
       selectedChar: this.selectedChar,
       mode: this.mode,
       dailyBest: this.dailyBest,
+      onboarded: this.onboarded,
       discovered: {
         weapons: [...this.discovered.weapons],
         items: [...this.discovered.items],
@@ -63,6 +66,13 @@ export class MetaStore {
 
   save(): void {
     this.store.set(META_KEY, serializeMeta(this.toData()));
+  }
+
+  /** 标记新手引导已看完（只写一次存档） */
+  markOnboarded(): void {
+    if (this.onboarded) return;
+    this.onboarded = true;
+    this.save();
   }
 
   /** 记录首次发现；返回是否为新发现并立即持久化 */

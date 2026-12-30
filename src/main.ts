@@ -39,6 +39,8 @@ const ui = new Ui(uiRoot, {
   onCloseCompendium: () => game.closeCompendium(),
   onOpenHelp: () => game.openHelp(),
   onCloseHelp: () => game.closeHelp(),
+  onOpenOnboarding: () => game.openOnboarding(),
+  onCloseOnboarding: () => game.closeOnboarding(),
   onUiSound: (kind) => (kind === 'move' ? sfx.uiMove() : sfx.uiClick()),
 });
 

@@ -76,6 +76,27 @@ async function main() {
   page.on('requestfailed', (r) => failedRequests.push(r.url()));
 
   await page.goto(URL, { waitUntil: 'domcontentloaded' });
+  // 0) 首次进入：新手引导自动展示，键盘 Enter 翻完 4 页后进入主菜单
+  await page.waitForSelector('.onboarding-panel');
+  assert.ok((await page.locator('.onboarding-kicker').textContent()).includes('序章'), '首页应为故事线');
+  assert.equal(await activeKey(page), 'onboarding-next', '引导页默认聚焦下一步');
+  await page.screenshot({ path: join(OUT, '00-onboarding.png') });
+  await page.keyboard.press('Enter');
+  await sleep(80);
+  assert.ok((await page.locator('.onboarding-kicker').textContent()).includes('第一章'), '第二页应为操作说明');
+  await page.keyboard.press('Enter');
+  await sleep(80);
+  await page.keyboard.press('Enter');
+  await sleep(80);
+  assert.ok((await page.locator('.onboarding-kicker').textContent()).includes('第三章'), '第四页应为目标与模式');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#btn-start');
+  // 操作说明页可重新打开引导并跳过
+  await page.click('#btn-help');
+  await page.waitForSelector('.help-panel');
+  await page.click('#btn-help-onboarding');
+  await page.waitForSelector('.onboarding-panel');
+  await page.click('#onboarding-skip');
   await page.waitForSelector('#btn-start');
   await page.waitForFunction(() => !!window.game && !document.querySelector('#focus-cursor').classList.contains('hidden'));
   await page.screenshot({ path: join(OUT, '01-menu.png') });
@@ -197,7 +218,7 @@ async function main() {
   assert.deepEqual(errors, [], '浏览器不应有 pageerror / console.error');
   assert.deepEqual(failedRequests, [], '不应有失败请求');
   await ctx.close();
-  console.log('e2e ok: keyboard/mouse/help/compendium/settings/tab-trap/mobile viewports; screenshots in test-results/');
+  console.log('e2e ok: onboarding/keyboard/mouse/help/compendium/settings/tab-trap/mobile viewports; screenshots in test-results/');
 }
 
 try {

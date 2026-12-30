@@ -7,6 +7,7 @@ export interface KeyRouteContext {
   helpOpen: boolean;
   compendiumOpen: boolean;
   inSettings: boolean;
+  onboardingOpen: boolean;
 }
 
 export type KeyAction =
@@ -15,6 +16,7 @@ export type KeyAction =
   | { type: 'close-help' }
   | { type: 'close-compendium' }
   | { type: 'close-settings' }
+  | { type: 'close-onboarding' }
   | { type: 'toggle-pause' }
   | { type: 'dash' }
   | { type: 'choose-boon'; index: number }
@@ -33,6 +35,7 @@ const IGNORE: KeyAction = { type: 'ignore' };
 
 export function routeGameKey(code: string, ctx: KeyRouteContext): KeyAction {
   if (code === 'KeyM') return { type: 'toggle-sound' };
+  if (ctx.onboardingOpen) return code === 'Escape' ? { type: 'close-onboarding' } : IGNORE;
   if (code === 'KeyH' && ctx.state === 'menu' && !ctx.compendiumOpen && !ctx.inSettings && !ctx.helpOpen) {
     return { type: 'open-help' };
   }

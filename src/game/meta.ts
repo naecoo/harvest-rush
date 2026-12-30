@@ -59,6 +59,7 @@ export function defaultMeta(): MetaData {
     mode: 'normal',
     dailyBest: { date: '', wave: 0 },
     discovered: { weapons: [], items: [], enemies: [] },
+    onboarded: false,
   };
 }
 
@@ -88,6 +89,7 @@ export function parseMeta(raw: string | null, unlockAll = false): MetaData {
       out.dailyBest = { date: typeof db.date === 'string' ? db.date : '', wave: num(db.wave, 0) };
       const disc = (d.discovered ?? {}) as Record<string, unknown>;
       out.discovered = { weapons: arr(disc.weapons), items: arr(disc.items), enemies: arr(disc.enemies) };
+      out.onboarded = d.onboarded === true;
     } catch {
       /* corrupted save → defaults */
     }

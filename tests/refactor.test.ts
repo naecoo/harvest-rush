@@ -22,6 +22,7 @@ test('MetaStore：存档读写往返、发现记录持久化', () => {
   const meta = new MetaStore(kv);
   assert.equal(meta.bestWave, 0);
   assert.equal(meta.mode, 'normal');
+  assert.equal(meta.onboarded, false);
   assert.ok(meta.unlocked.has('ahe'));
 
   meta.bestWave = 12;
@@ -31,6 +32,7 @@ test('MetaStore：存档读写往返、发现记录持久化', () => {
   meta.unlocked.add('xiaomi');
   meta.dailyBest = { date: '2026-01-02', wave: 7 };
   meta.save();
+  meta.markOnboarded();
 
   assert.equal(meta.discover('weapons', 'sickle'), true);
   assert.equal(meta.discover('weapons', 'sickle'), false);
@@ -42,6 +44,7 @@ test('MetaStore：存档读写往返、发现记录持久化', () => {
   assert.equal(reloaded.selectedChar, 'xiaomi');
   assert.equal(reloaded.dailyBest.wave, 7);
   assert.equal(reloaded.discovered.weapons.has('sickle'), true);
+  assert.equal(reloaded.onboarded, true);
 });
 
 test('SettingsController：静音记忆、开关切换、持久化与设置页返回路径', () => {
@@ -141,6 +144,7 @@ test('inputRouter：菜单/弹窗/对局/升级按键路由', () => {
     helpOpen: false,
     compendiumOpen: false,
     inSettings: false,
+    onboardingOpen: false,
   };
   assert.deepEqual(routeGameKey('KeyM', base), { type: 'toggle-sound' });
   assert.deepEqual(routeGameKey('Escape', base), { type: 'toggle-pause' });
@@ -157,5 +161,8 @@ test('inputRouter：菜单/弹窗/对局/升级按键路由', () => {
   assert.deepEqual(routeGameKey('Escape', { ...base, state: 'menu', compendiumOpen: true }), { type: 'close-compendium' });
   assert.deepEqual(routeGameKey('Escape', { ...base, inSettings: true }), { type: 'close-settings' });
   assert.deepEqual(routeGameKey('KeyM', { ...base, inSettings: true }), { type: 'toggle-sound' });
+  assert.deepEqual(routeGameKey('Escape', { ...base, onboardingOpen: true }), { type: 'close-onboarding' });
+  assert.deepEqual(routeGameKey('Space', { ...base, onboardingOpen: true }), { type: 'ignore' });
+  assert.deepEqual(routeGameKey('KeyM', { ...base, onboardingOpen: true }), { type: 'toggle-sound' });
   assert.deepEqual(routeGameKey('Escape', { ...base, state: 'menu' }), { type: 'ignore' });
 });
