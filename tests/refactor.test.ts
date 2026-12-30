@@ -4,6 +4,7 @@ import { MetaStore } from '../src/game/metaStore.ts';
 import { SettingsController } from '../src/game/settingsController.ts';
 import { createEnemy } from '../src/game/enemyFactory.ts';
 import { buildMenuView } from '../src/game/viewModels.ts';
+import { routeGameKey } from '../src/game/inputRouter.ts';
 import type { KeyValueStore } from '../src/platform/storage.ts';
 
 function makeStore(): KeyValueStore & { data: Map<string, string> } {
@@ -83,6 +84,7 @@ test('createEnemy：普通/精英/模式/Boss 波次缩放集中在工厂', () =
   });
   const aphid = createEnemy('aphid', 0, 0, false, ctx(1));
   assert.equal(aphid.hp, 7);
+  assert.equal(aphid.ai, 'chase');
   const elite = createEnemy('ladybug', 0, 0, true, ctx(1));
   assert.equal(elite.hp, 18 * 12);
   assert.equal(elite.elite, true);
@@ -130,4 +132,30 @@ test('buildMenuView：模式解锁、每日最佳与锁定角色展示正确', (
     now: new Date(2026, 0, 2),
   });
   assert.equal(expired.selectedModeDesc, '每日 · 今日最佳 —');
+});
+
+test('inputRouter：菜单/弹窗/对局/升级按键路由', () => {
+  const base = {
+    state: 'playing' as const,
+    paused: false,
+    helpOpen: false,
+    compendiumOpen: false,
+    inSettings: false,
+  };
+  assert.deepEqual(routeGameKey('KeyM', base), { type: 'toggle-sound' });
+  assert.deepEqual(routeGameKey('Escape', base), { type: 'toggle-pause' });
+  assert.deepEqual(routeGameKey('KeyP', base), { type: 'toggle-pause' });
+  assert.deepEqual(routeGameKey('Space', base), { type: 'dash' });
+  assert.deepEqual(routeGameKey('ShiftLeft', base), { type: 'dash' });
+  assert.deepEqual(routeGameKey('Space', { ...base, paused: true }), { type: 'ignore' });
+  assert.deepEqual(routeGameKey('Digit2', { ...base, state: 'levelup' }), { type: 'choose-boon', index: 1 });
+  assert.deepEqual(routeGameKey('Numpad3', { ...base, state: 'levelup' }), { type: 'choose-boon', index: 2 });
+  assert.deepEqual(routeGameKey('Digit2', base), { type: 'ignore' });
+  assert.deepEqual(routeGameKey('KeyH', { ...base, state: 'menu' }), { type: 'open-help' });
+  assert.deepEqual(routeGameKey('KeyH', { ...base, state: 'menu', helpOpen: true }), { type: 'ignore' });
+  assert.deepEqual(routeGameKey('Escape', { ...base, helpOpen: true }), { type: 'close-help' });
+  assert.deepEqual(routeGameKey('Escape', { ...base, state: 'menu', compendiumOpen: true }), { type: 'close-compendium' });
+  assert.deepEqual(routeGameKey('Escape', { ...base, inSettings: true }), { type: 'close-settings' });
+  assert.deepEqual(routeGameKey('KeyM', { ...base, inSettings: true }), { type: 'toggle-sound' });
+  assert.deepEqual(routeGameKey('Escape', { ...base, state: 'menu' }), { type: 'ignore' });
 });

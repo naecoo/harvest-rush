@@ -1,4 +1,5 @@
 import { VOLUME_LABELS } from '../core/audio';
+import { hasBodyClass } from '../platform/dom';
 
 import type {
   HudState,
@@ -70,6 +71,7 @@ export class Ui {
   private focusCursor: HTMLElement;
   private focusAnchor: HTMLElement | null = null;
   private bossCutin: HTMLElement;
+  private hurtFlash: HTMLElement;
   private cutinTimer = 0;
   private bossWrap: HTMLElement;
   private bossName: HTMLElement;
@@ -131,6 +133,7 @@ export class Ui {
     this.muteBtn = $('#btn-mute');
     this.focusCursor = $('#focus-cursor');
     this.bossCutin = $('#boss-cutin');
+    this.hurtFlash = $('#hurt-flash');
     $('#btn-pause').addEventListener('click', () => this.cb.onPause());
     this.muteBtn.addEventListener('click', () => this.cb.onToggleMute());
     document.addEventListener('focusin', (e) => {
@@ -140,9 +143,7 @@ export class Ui {
         t instanceof HTMLButtonElement &&
         !t.disabled &&
         this.root.contains(t) &&
-        (document.body.classList.contains('gamepad-on') ||
-          document.body.classList.contains('kb-nav') ||
-          t.matches(':focus-visible'))
+        (hasBodyClass('gamepad-on') || hasBodyClass('kb-nav') || t.matches(':focus-visible'))
       ) {
         this.cb.onUiSound('move');
       }
@@ -254,11 +255,9 @@ export class Ui {
   }
 
   flashHurt() {
-    const el = document.querySelector<HTMLElement>('#hurt-flash');
-    if (!el) return;
-    el.classList.remove('show');
-    void el.offsetWidth;
-    el.classList.add('show');
+    this.hurtFlash.classList.remove('show');
+    void this.hurtFlash.offsetWidth;
+    this.hurtFlash.classList.add('show');
   }
 
   /** Boss 阶段切换：中央立绘/图标 cut-in（约 1.1s 后自动淡出） */

@@ -23,7 +23,7 @@ function makePlayer(): PlayerState {
 function makeEnemy(type: string, x: number, y: number): Enemy {
   const def = ENEMIES[type];
   return {
-    type, x, y,
+    type, ai: def.ai, x, y,
     hp: def.hp, maxHp: def.hp, speed: def.speed, radius: def.radius,
     damage: def.damage, drop: def.drop, sprite: def.sprite, scale: def.scale,
     flash: 0, elite: false, boss: !!def.boss, shootTimer: 99, dashTimer: 99,

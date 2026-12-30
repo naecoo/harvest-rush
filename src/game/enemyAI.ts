@@ -1,7 +1,7 @@
 import { ARENA_W, ARENA_H } from '../core/arena.ts';
 import { clamp, wetSlowFactor, TELEGRAPH_TIME } from './rules.ts';
 import type { World } from './world.ts';
-import { ENEMIES, MAX_ACTIVE_ENEMIES } from './content.ts';
+import { MAX_ACTIVE_ENEMIES } from './content.ts';
 
 /** 敌人 / Boss AI 系统共享同一个 World 契约 */
 export type EnemyAIContext = World;
@@ -45,7 +45,7 @@ export function updateEnemyAISystem(ctx: EnemyAIContext, dt: number): void {
       const dy = p.y - e.y;
       const dist = Math.hypot(dx, dy) || 1;
       const wetSlow = wetSlowFactor(e.wetTime > 0, e.boss);
-      const ai = ENEMIES[e.type]?.ai ?? 'chase';
+      const ai = e.ai;
 
       if (ai === 'sparrow') {
         const want = 105;

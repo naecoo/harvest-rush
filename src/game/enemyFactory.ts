@@ -35,6 +35,7 @@ export function createEnemy(type: string, x: number, y: number, elite: boolean, 
   const sprite = !frames[def.sprite] && fallback !== def.sprite ? fallback : def.sprite;
   return {
     type,
+    ai: def.ai,
     x,
     y,
     hp,

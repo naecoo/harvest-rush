@@ -1,6 +1,4 @@
 import type { Renderer } from '../render/renderer';
-import type { HudState } from './viewTypes';
-import { buildHudState } from './viewModels';
 import { CHILI_FUSE, TELEGRAPH_TIME } from './rules';
 import type { ModeId } from './content';
 import { CHARACTERS } from './content';
@@ -46,13 +44,8 @@ export interface RenderWorld {
   time: number;
 }
 
-/** HUD 刷新的窄端口（渲染层不依赖具体 Ui 类） */
-export interface HudUiPort {
-  updateHud(s: HudState): void;
-}
-
-/** 世界渲染 + HUD 刷新（从 Game 抽离的视图层） */
-export function renderGame(renderer: Renderer, ui: HudUiPort, view: RenderWorld, dt: number): void {
+/** 世界渲染（纯绘制；HUD 更新由 Game 通过 buildHudState 负责） */
+export function renderGame(renderer: Renderer, view: RenderWorld, dt: number): void {
     const r = renderer;
     const batch = r.batch;
     const p = view.player;
@@ -163,12 +156,12 @@ export function renderGame(renderer: Renderer, ui: HudUiPort, view: RenderWorld,
       const h = f.h * e.scale * pop * sy;
 
       // 攻击预警线
-      if ((e.type === 'sparrow' || e.type === 'hedgehog') && e.windup > 0) {
+      if ((e.ai === 'sparrow' || e.ai === 'hedgehog') && e.windup > 0) {
         const base = Math.atan2(view.player.y - e.y, view.player.x - e.x);
         const len = 130;
-        const total = e.type === 'hedgehog' ? TELEGRAPH_TIME.hedgehog : TELEGRAPH_TIME.sparrow;
+        const total = e.ai === 'hedgehog' ? TELEGRAPH_TIME.hedgehog : TELEGRAPH_TIME.sparrow;
         const prog = 1 - Math.max(0, e.windup) / total;
-        const spread = e.type === 'hedgehog' ? [-0.28, 0, 0.28] : [0];
+        const spread = e.ai === 'hedgehog' ? [-0.28, 0, 0.28] : [0];
         for (const off of spread) {
           const ang = base + off;
           batch.push({
@@ -184,7 +177,7 @@ export function renderGame(renderer: Renderer, ui: HudUiPort, view: RenderWorld,
           });
         }
       }
-      if (e.type === 'vole' && e.windup > 0) {
+      if (e.ai === 'vole' && e.windup > 0) {
         const ang = Math.atan2(e.dashDirY, e.dashDirX);
         const len = 130;
         const pulse = 0.5 + 0.5 * Math.sin(view.time * 24);
@@ -200,7 +193,7 @@ export function renderGame(renderer: Renderer, ui: HudUiPort, view: RenderWorld,
           order: -e.y + 0.25,
         });
       }
-      if (e.type === 'crow' && e.windup > 0) {
+      if (e.ai === 'crow' && e.windup > 0) {
         const pulse = 0.5 + 0.5 * Math.sin(view.time * 24);
         if (e.windupKind === 'dash') {
           const ang = Math.atan2(e.dashDirY, e.dashDirX);
@@ -237,7 +230,7 @@ export function renderGame(renderer: Renderer, ui: HudUiPort, view: RenderWorld,
         }
       }
 
-      if (e.type === 'kingsui' && e.windup > 0) {
+      if (e.ai === 'kingsui' && e.windup > 0) {
         const ang = Math.atan2(e.dashDirY, e.dashDirX);
         const len = 140;
         const pulse = 0.5 + 0.5 * Math.sin(view.time * 24);
@@ -335,7 +328,7 @@ export function renderGame(renderer: Renderer, ui: HudUiPort, view: RenderWorld,
               ? 0xff9a8a
               : e.bossPhase === 2
                 ? 0xffc2b0
-                : e.type === 'crow' && !atlas.frames['crow']
+                : e.ai === 'crow' && !atlas.frames['crow']
                   ? 0x9a93c2
                   : undefined
             : e.wetTime > 0
@@ -615,8 +608,4 @@ export function renderGame(renderer: Renderer, ui: HudUiPort, view: RenderWorld,
     batch.end();
     r.render();
 
-    // HUD
-    if (view.state === 'playing' || view.state === 'levelup' || view.state === 'shop') {
-      ui.updateHud(buildHudState(view));
-    }
 }

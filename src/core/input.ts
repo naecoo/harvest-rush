@@ -1,5 +1,20 @@
 import { readGamepad, type PadState } from './pad';
 import { isConfirmKey, keyNavDir, keyboardFocusTarget } from './focusNav';
+import {
+  activeOverlay,
+  bodyClass,
+  focusableButtons,
+  focusElement,
+  focusedElement,
+  hideJoystick,
+  isButtonElement,
+  isDashButtonTarget,
+  isOverlayOpen,
+  isUiTarget,
+  moveJoystick,
+  showJoystick,
+  stageRect,
+} from '../platform/dom';
 
 export class Input {
   private down = new Set<string>();
@@ -44,7 +59,7 @@ export class Input {
   constructor(target: Window) {
     target.addEventListener('keydown', (e) => {
       this.active = 'keyboard';
-      document.body.classList.add('kb-nav');
+      bodyClass('kb-nav', true);
       // 弹窗/菜单打开时：WASD/方向键移动焦点，Enter/空格确认
       if (this.handleOverlayKey(e)) return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
@@ -86,18 +101,13 @@ export class Input {
     });
   }
 
-  private stageRect() {
-    return (document.getElementById('stage') ?? document.body).getBoundingClientRect();
-  }
-
   private onMouseDown(e: MouseEvent) {
     if (performance.now() - this.lastTouchAt < 800) return;
     this.active = 'mouse';
-    document.body.classList.remove('kb-nav');
+    bodyClass('kb-nav', false);
     this.mouseX = e.clientX;
     this.mouseY = e.clientY;
-    const el = e.target as HTMLElement | null;
-    if (el && typeof el.closest === 'function' && el.closest('button, a, input, .overlay')) return;
+    if (isUiTarget(e.target)) return;
     if (e.button === 0) {
       this.mouseDown = true;
       e.preventDefault();
@@ -128,30 +138,21 @@ export class Input {
     if (e.pointerType === 'mouse') return;
     this.lastTouchAt = performance.now();
     this.active = 'touch';
-    document.body.classList.remove('kb-nav');
-    document.body.classList.add('touch-mode');
-    const el = e.target as HTMLElement | null;
-    if (el && el.closest('#dash-btn')) {
+    bodyClass('kb-nav', false);
+    bodyClass('touch-mode', true);
+    if (isDashButtonTarget(e.target)) {
       e.preventDefault();
       this.onTouchDash?.();
       return;
     }
     if (this.touchId !== null) return;
-    if (el && el.closest('button, .overlay')) return;
+    if (isUiTarget(e.target)) return;
     this.touchId = e.pointerId;
     this.touchStartX = e.clientX;
     this.touchStartY = e.clientY;
     this.joyX = 0;
     this.joyY = 0;
-    const rect = this.stageRect();
-    const base = document.getElementById('joy-base');
-    if (base) {
-      base.style.display = 'flex';
-      base.style.left = `${e.clientX - rect.left}px`;
-      base.style.top = `${e.clientY - rect.top}px`;
-    }
-    const knob = document.getElementById('joy-knob');
-    if (knob) knob.style.transform = 'translate(0px, 0px)';
+    showJoystick(e.clientX, e.clientY);
   }
 
   private onPointerMove(e: PointerEvent) {
@@ -161,14 +162,13 @@ export class Input {
     this.active = 'touch';
     const dx = e.clientX - this.touchStartX;
     const dy = e.clientY - this.touchStartY;
-    const rect = this.stageRect();
+    const rect = stageRect();
     const maxR = Math.max(36, rect.width * 0.075);
     const len = Math.hypot(dx, dy);
     const k = len > maxR ? maxR / len : 1;
     const kx = dx * k;
     const ky = dy * k;
-    const knob = document.getElementById('joy-knob');
-    if (knob) knob.style.transform = `translate(${kx}px, ${ky}px)`;
+    moveJoystick(kx, ky);
     this.joyX = kx / maxR;
     this.joyY = -ky / maxR;
   }
@@ -179,8 +179,7 @@ export class Input {
     this.touchId = null;
     this.joyX = 0;
     this.joyY = 0;
-    const base = document.getElementById('joy-base');
-    if (base) base.style.display = 'none';
+    hideJoystick();
   }
 
   get isMouseDown() {
@@ -190,7 +189,7 @@ export class Input {
   /** 鼠标左键按住时，把光标位置换算成世界坐标目标点；未按住返回 null */
   mouseWorldTarget(camX: number, camY: number, viewW: number, viewH: number, force = false): { x: number; y: number } | null {
     if (!force && !this.mouseDown) return null;
-    const rect = this.stageRect();
+    const rect = stageRect();
     if (!rect.width || !rect.height) return null;
     const nx = (this.mouseX - rect.left) / rect.width;
     const ny = (this.mouseY - rect.top) / rect.height;
@@ -224,12 +223,12 @@ export class Input {
       this.hasGamepad = false;
       this.padState = readGamepad(null);
       this.dpadPrev = { up: false, down: false, left: false, right: false };
-      if (was) document.body.classList.remove('gamepad-on');
+      if (was) bodyClass('gamepad-on', false);
       return;
     }
     this.hasGamepad = true;
     this.gamepadId = pad.id;
-    document.body.classList.add('gamepad-on');
+    bodyClass('gamepad-on', true);
     const s = readGamepad(pad);
     this.padState = s;
     const prev = this.padPrev;
@@ -253,10 +252,10 @@ export class Input {
     this.padAxisActive = s.x !== 0 || s.y !== 0;
     if (padActive) {
       this.active = 'gamepad';
-      document.body.classList.remove('kb-nav');
+      bodyClass('kb-nav', false);
     }
-    const overlay = document.getElementById('overlay');
-    const menuOpen = !!overlay && !overlay.classList.contains('hidden') && overlay.innerHTML.trim().length > 0;
+    const overlay = activeOverlay();
+    const menuOpen = isOverlayOpen(overlay);
     if (menuOpen && overlay) {
       if (s.confirm && !prev.confirm) {
         this.ensureFocus(overlay)?.click();
@@ -282,17 +281,15 @@ export class Input {
   }
 
   private focusables(overlay: HTMLElement): HTMLButtonElement[] {
-    return Array.from(overlay.querySelectorAll<HTMLButtonElement>('button:not([disabled])')).filter(
-      (b) => b.getClientRects().length > 0,
-    );
+    return focusableButtons(overlay);
   }
 
   private ensureFocus(overlay: HTMLElement): HTMLButtonElement | null {
-    const active = document.activeElement;
-    if (active instanceof HTMLButtonElement && overlay.contains(active) && !active.disabled) return active;
+    const active = focusedElement();
+    if (isButtonElement(active) && overlay.contains(active) && !active.disabled) return active;
     const list = this.focusables(overlay);
     if (list.length === 0) return null;
-    list[0].focus({ preventScroll: true });
+    focusElement(list[0]);
     return list[0];
   }
 
@@ -346,13 +343,11 @@ export class Input {
       return { left: r.left, top: r.top, width: r.width, height: r.height };
     });
     const idx = keyboardFocusTarget(rects, curIdx, dx, dy);
-    if (idx !== null && list[idx]) list[idx].focus({ preventScroll: true });
+    if (idx !== null && list[idx]) focusElement(list[idx]);
   }
 
   private overlayEl(): HTMLElement | null {
-    const overlay = document.getElementById('overlay');
-    if (!overlay || overlay.classList.contains('hidden') || overlay.innerHTML.trim().length === 0) return null;
-    return overlay;
+    return activeOverlay();
   }
 
   /**
@@ -371,7 +366,7 @@ export class Input {
       const idx = list.indexOf(cur);
       const step = e.shiftKey ? -1 : 1;
       const next = list[(idx + step + list.length) % list.length] ?? list[0];
-      next.focus({ preventScroll: true });
+      focusElement(next);
       return true;
     }
     const dir = keyNavDir(e.code);

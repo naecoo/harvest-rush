@@ -23,7 +23,8 @@ import { armorDamage, resolveHit, bossPhaseFor, bossPhaseLabel, steerAxis, DASH_
 import { resolvePlayerFrame, type PlayerAnimKind } from './playerAnim';
 import { renderGame } from './gameRender';
 import { buildDecorations } from './decor';
-import { buildCompendiumView, buildMenuView, buildStatsView } from './viewModels';
+import { buildCompendiumView, buildHudState, buildMenuView, buildStatsView } from './viewModels';
+import { routeGameKey } from './inputRouter';
 import { createEnemy } from './enemyFactory';
 import { MetaStore, UNLOCK_ALL } from './metaStore';
 import { SettingsController } from './settingsController';
@@ -473,37 +474,39 @@ export class Game implements World {
   }
 
   private handleKey(code: string) {
-    if (code === 'KeyM') {
-      this.toggleSound();
-      return;
+    const action = routeGameKey(code, {
+      state: this.state,
+      paused: this.paused,
+      helpOpen: this.helpOpen,
+      compendiumOpen: this.compendiumOpen,
+      inSettings: this.settingsCtl.inSettings,
+    });
+    switch (action.type) {
+      case 'toggle-sound':
+        this.toggleSound();
+        break;
+      case 'open-help':
+        this.openHelp();
+        break;
+      case 'close-help':
+        this.closeHelp();
+        break;
+      case 'close-compendium':
+        this.closeCompendium();
+        break;
+      case 'close-settings':
+        this.closeSettings();
+        break;
+      case 'toggle-pause':
+        this.setPaused(!this.paused);
+        break;
+      case 'dash':
+        this.tryDash();
+        break;
+      case 'choose-boon':
+        this.chooseBoon(action.index);
+        break;
     }
-    if (code === 'KeyH' && this.state === 'menu' && !this.compendiumOpen && !this.settingsCtl.inSettings && !this.helpOpen) {
-      this.openHelp();
-      return;
-    }
-    if (this.helpOpen) {
-      if (code === 'Escape') this.closeHelp();
-      return;
-    }
-    if (this.compendiumOpen) {
-      if (code === 'Escape') this.closeCompendium();
-      return;
-    }
-    if (this.settingsCtl.inSettings) {
-      if (code === 'Escape') this.closeSettings();
-      return;
-    }
-    if (code === 'Escape' || code === 'KeyP') {
-      if (this.state === 'playing') this.setPaused(!this.paused);
-      return;
-    }
-    if (code === 'Space' || code === 'ShiftLeft' || code === 'ShiftRight') {
-      if (this.state === 'playing' && !this.paused) this.tryDash();
-      return;
-    }
-    if (this.state !== 'levelup') return;
-    const map: Record<string, number> = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 };
-    if (code in map) this.chooseBoon(map[code]);
   }
 
   // ───────────────────────── waves & shop ─────────────────────────
@@ -801,7 +804,7 @@ export class Game implements World {
   // ───────────────────────── render ─────────────────────────
 
   render(dt: number) {
-    renderGame(this.renderer, this.ui, {
+    const view = {
       player: this.player,
       enemies: this.enemies,
       projectiles: this.projectiles,
@@ -822,6 +825,11 @@ export class Game implements World {
       wave: this.wave,
       waveTime: this.waveTime,
       time: this.renderTime,
-    }, dt);
+    };
+    renderGame(this.renderer, view, dt);
+    // HUD 刷新由 Game 统一驱动，渲染层不再持有 Ui 依赖
+    if (this.state === 'playing' || this.state === 'levelup' || this.state === 'shop') {
+      this.ui.updateHud(buildHudState(view));
+    }
   }
 }

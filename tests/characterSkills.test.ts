@@ -60,6 +60,7 @@ function makePlayer(): PlayerState {
 function makeEnemy(x: number, y: number): Enemy {
   return {
     type: 'aphid',
+    ai: 'chase',
     x,
     y,
     hp: 100,
