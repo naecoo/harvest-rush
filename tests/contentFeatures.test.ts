@@ -46,6 +46,17 @@ test('流派共鸣：同流派达到阈值触发一次且不重复，生命类�
   assert.equal(acquireItem(w, ITEM_MAP.nozzle), null);
   assert.equal(w.familyCounts.water, 4);
   assert.ok(Math.abs(w.stats.evapMult - 1.7) < 1e-9);
+
+  // 最大生命降低只夹紧当前生命，不会因低血量扣成负数
+  const low = makePlayer();
+  low.hp = 5;
+  acquireItem(low, ITEM_MAP.pollen);
+  assert.equal(low.stats.maxHp, 90);
+  assert.equal(low.hp, 5);
+  const full = makePlayer();
+  acquireItem(full, ITEM_MAP.pollen);
+  assert.equal(full.stats.maxHp, 90);
+  assert.equal(full.hp, 90);
 });
 
 test('流派数据不变量：有 2 件以上道具的流派都有可达共鸣；新增内容完整', () => {
@@ -177,8 +188,8 @@ test('新武器行为：橡果弹弓五连散射、玉米炮重型扇形炮击',
     const { ctx, hits, events } = makeCtx(p, [e]);
     updateWeaponsSystem(ctx, 1 / 60);
     assert.equal(hits.length, 1);
-    assert.equal(hits[0].raw, 18);
-    assert.equal(e.hp, 82);
+    assert.equal(hits[0].raw, 24);
+    assert.equal(e.hp, 76);
     assert.equal(p.attackTimer, 0.3);
     assert.ok(ctx.effects.some((ef) => ef.kind === 'slash'));
     assert.ok(events.includes('mallet') && events.includes('shake') && events.includes('punch'));

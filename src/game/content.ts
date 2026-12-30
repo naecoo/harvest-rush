@@ -95,7 +95,7 @@ export const ITEMS: ItemDef[] = [
   { id: 'dew', name: '露珠', desc: '每秒回复 +1', price: 22, family: 'sustain', apply: (s) => { s.regen += 1; } },
   { id: 'horn', name: '丰收号角', desc: '击杀迸发 +2 · 每波收获 +2', price: 24, family: 'burst', apply: (s) => { s.dandelion += 2; s.harvest += 2; } },
   { id: 'doll', name: '稻草小偶', desc: '受击反伤 +10 · 暴击率 +3% · 移动速度 -2%', price: 20, family: 'thorns', apply: (s) => { s.thorns += 10; s.crit += 0.03; s.moveSpeed -= 0.02; } },
-  { id: 'pollen', name: '花粉袋', desc: '蜜蜂 +1 · 蜜蜂伤害 +20% · 最大生命 -10', price: 22, family: 'bee', apply: (s, heal) => { s.beeBonus += 1; s.beeDmgMult += 0.2; s.maxHp -= 10; heal(-10); } },
+  { id: 'pollen', name: '花粉袋', desc: '蜜蜂 +1 · 蜜蜂伤害 +20% · 最大生命 -10', price: 22, family: 'bee', apply: (s, heal) => { s.beeBonus += 1; s.beeDmgMult += 0.2; s.maxHp -= 10; heal(0); } },
   { id: 'chilisalt', name: '辣椒盐', desc: '灼烧 +2/秒 · 移动速度 +6%', price: 22, family: 'fire', apply: (s) => { s.burn += 2; s.moveSpeed += 0.06; } },
   { id: 'barnkey', name: '谷仓钥匙', desc: '每波收获 +2 · 暴击率 +4%', price: 22, family: 'harvest', apply: (s) => { s.harvest += 2; s.crit += 0.04; } },
 ];
@@ -279,10 +279,10 @@ export const WEAPONS: Record<string, WeaponDef> = {
     pattern: 'spread', count: 5, spread: 0.14,
   },
   corncannon: {
-    id: 'corncannon', name: '玉米炮', desc: '重型近战炮击', price: 30,
-    kind: 'arc', cooldown: 1.5, attackTimer: 0.3, sound: 'mallet', searchRange: 220,
-    range: 70, rangePerLevel: 6, arcHalf: 0.9, damage: 18, knock: 1.8,
-    slash: { offset: 26, radius: 1.5, color: 0xffe08a, life: 0.16 },
+    id: 'corncannon', name: '玉米炮', desc: '远程重炮击退', price: 30,
+    kind: 'arc', cooldown: 1.5, attackTimer: 0.3, sound: 'mallet', searchRange: 240,
+    range: 96, rangePerLevel: 7, arcHalf: 0.55, damage: 24, knock: 2.6,
+    slash: { offset: 30, radius: 1.55, color: 0xffe08a, life: 0.16 },
     shake: { mag: 2, dur: 0.12 }, punch: 0.025,
   },
 };

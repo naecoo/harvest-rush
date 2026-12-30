@@ -107,7 +107,7 @@ export function toOffer(o: OfferSeed): Offer {
 /** 获得一件道具：应用基础属性，并在达到同流派件数阈值时触发流派共鸣 */
 export function acquireItem(p: PlayerState, item: ItemDef): string | null {
   const heal = (n: number) => {
-    p.hp = Math.min(p.stats.maxHp, p.hp + n);
+    p.hp = Math.max(0, Math.min(p.stats.maxHp, p.hp + n));
   };
   item.apply(p.stats, heal);
   const count = (p.familyCounts[item.family] = (p.familyCounts[item.family] ?? 0) + 1);

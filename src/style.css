@@ -768,7 +768,25 @@ body {
 
 .pause-panel {
   width: min(34em, 94%);
+  max-height: 94%;
+  display: flex;
+  flex-direction: column;
   text-align: center;
+}
+
+/* 属性 + 流派共鸣行数较多时可滚动，避免按钮被挤出面板 */
+.pause-panel .stats {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.pause-panel .stats > div {
+  min-width: 0;
+}
+
+.pause-panel .stats b {
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .stats {
